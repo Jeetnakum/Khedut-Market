@@ -144,7 +144,7 @@ const HeroSection = () => {
             {/* Submit Button */}
             <button type="submit" className="hero-pdf1__submit-btn">
               <span>🔍</span>
-              <span>{lang === 'gu' ? 'શોધો / Search' : 'Search'}</span>
+              <span>{lang === 'gu' ? 'શોધો' : 'Search'}</span>
             </button>
           </form>
 
@@ -171,17 +171,17 @@ const HeroSection = () => {
         {/* 5. 3-Stat Boxes */}
         <div className="hero-pdf1__stats-grid">
           <div className="hero-pdf1__stat-box">
-            <div className="stat-number">૫૫,૦૦૦+</div>
+            <div className="stat-number">{lang === 'gu' ? '૫૫,૦૦૦+' : '55,000+'}</div>
             <div className="stat-desc">{lang === 'gu' ? 'નોંધાયેલ ખેડૂતો' : 'Registered Farmers'}</div>
           </div>
 
           <div className="hero-pdf1__stat-box">
-            <div className="stat-number">૪૫૦+</div>
+            <div className="stat-number">{lang === 'gu' ? '૪૫૦+' : '450+'}</div>
             <div className="stat-desc">{lang === 'gu' ? 'APMC દૈનિક ભાવ' : 'Daily APMC Rates'}</div>
           </div>
 
           <div className="hero-pdf1__stat-box">
-            <div className="stat-number">૦% કમિશન</div>
+            <div className="stat-number">{lang === 'gu' ? '૦% કમિશન' : '0% Commission'}</div>
             <div className="stat-desc">{lang === 'gu' ? 'ખેડૂત માટે કોઈ ચાર્જ નહિ' : 'Zero Commission for Farmers'}</div>
           </div>
         </div>

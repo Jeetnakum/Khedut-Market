@@ -39,7 +39,7 @@ const Footer = () => {
       <div className="footer-pdf1__bottom">
         <div className="footer-pdf1__bottom-inner">
           <div className="footer-pdf1__brand">
-            🌾 <strong>{lang === 'gu' ? 'ગુજરાત કિસાન બજાર (Gujarat Kisan Bazaar)' : 'Gujarat Kisan Bazaar'}</strong>
+            🌾 <strong>{lang === 'gu' ? 'ગુજરાત કિસાન બજાર' : 'Gujarat Kisan Bazaar'}</strong>
             <span className="footer-copy-text">
               {lang === 'gu'
                 ? '© 2025 ગુજરાત કિસાન બજાર. સર્વાધિકાર સુરક્ષિત. APMC સહાયક પોર્ટલ.'
@@ -49,11 +49,11 @@ const Footer = () => {
 
           <div className="footer-pdf1__links">
             <Link to="/about" className="footer-link">
-              {lang === 'gu' ? 'ગોપનીયતા નીતિ (Privacy)' : 'Privacy Policy'}
+              {lang === 'gu' ? 'ગોપનીયતા નીતિ' : 'Privacy Policy'}
             </Link>
             <span className="footer-link-sep">•</span>
             <Link to="/about" className="footer-link">
-              {lang === 'gu' ? 'નિયમો અને શરતો (Terms)' : 'Terms & Conditions'}
+              {lang === 'gu' ? 'નિયમો અને શરતો' : 'Terms & Conditions'}
             </Link>
             <span className="footer-link-sep">•</span>
             <a href="tel:1800543388" className="footer-link">
@@ -61,7 +61,7 @@ const Footer = () => {
             </a>
             <span className="footer-link-sep">•</span>
             <Link to="/prices" className="footer-link">
-              {lang === 'gu' ? 'APMC સૂચિ (Mandi List)' : 'APMC Directory'}
+              {lang === 'gu' ? 'APMC મંડી સૂચિ' : 'APMC Directory'}
             </Link>
           </div>
         </div>

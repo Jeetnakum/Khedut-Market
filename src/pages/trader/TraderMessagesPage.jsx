@@ -8,6 +8,7 @@ import './TraderMessagesPage.css';
 export default function TraderMessagesPage() {
   const { lang } = useLanguage();
   const { user } = useAuth();
+  const isGu = lang === 'gu';
 
   const [deals, setDeals] = useState([]);
   const [selectedDealId, setSelectedDealId] = useState('APMC-AGR-8812');
@@ -56,6 +57,7 @@ export default function TraderMessagesPage() {
     deals[0] || {
       id: 'APMC-AGR-8812',
       cropGu: 'સૌરાષ્ટ્ર શંકર-૬ કપાસ',
+      cropEn: 'Saurashtra Shankar-6 Cotton',
       grade: 'Grade A (ઉત્તમ)',
       volumeQtl: 350,
       volumeMan: 1750,
@@ -64,6 +66,7 @@ export default function TraderMessagesPage() {
       totalDealValue: 3010000,
       farmer: {
         name: 'રમેશભાઈ કાનજીભાઈ પટેલ',
+        nameEn: 'Rameshbhai Kanjibhai Patel',
         rating: '★ ૪.૯ (૪૮ સોદા સફળ)',
         village: 'જેતપુર, જિ. રાજકોટ',
         phone: '+91 98254 78210',
@@ -88,7 +91,7 @@ export default function TraderMessagesPage() {
 
     const newMsg = traderService.sendChatMessage(selectedDealId, {
       sender: 'trader',
-      senderName: 'ગણેશ ટ્રેડિંગ (તમે)',
+      senderName: isGu ? 'ગણેશ ટ્રેડિંગ (તમે)' : 'Ganesh Trading (You)',
       text: text.trim(),
       time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     });
@@ -96,57 +99,65 @@ export default function TraderMessagesPage() {
     setChatMessages((prev) => [...prev, newMsg]);
     setInputText('');
 
-    // Simulate farmer reply after 1.5s
+    // Simulate farmer reply
     setTimeout(() => {
-      const farmerReplies = [
+      const farmerRepliesGu = [
         'હા શેઠ, ડ્રાઇવરનો નંબર અને ગાડીનો નંબર નોંધી લીધો છે. માલ લોડિંગ માટે મજૂરો હાજર છે.',
         'બરાબર છે શેઠ, તોલમાપ શ્રી ખોડિયાર ધર્મકાંટા પર જ કરાવીશું.',
         'કાંટાની ડિજિટલ સ્લિપ WhatsApp અને અહીં પોર્ટલ બંને પર મોકલી આપીશ.',
       ];
-      const randomReply = farmerReplies[Math.floor(Math.random() * farmerReplies.length)];
+      const farmerRepliesEn = [
+        'Yes sir, noted the driver and truck registration number. Labor is ready for loading.',
+        'Acknowledged, we will conduct weighment at Shree Khodiyar digital weighbridge.',
+        'I will upload the digital weighbridge slip here and send via WhatsApp.',
+      ];
+      const list = isGu ? farmerRepliesGu : farmerRepliesEn;
+      const randomReply = list[Math.floor(Math.random() * list.length)];
       const fMsg = traderService.sendChatMessage(selectedDealId, {
         sender: 'farmer',
-        senderName: activeDeal.farmer?.name || 'ખેડૂત',
+        senderName: isGu ? (activeDeal.farmer?.name || 'ખેડૂત') : (activeDeal.farmer?.nameEn || activeDeal.farmer?.name || 'Farmer'),
         text: randomReply,
         time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       });
       setChatMessages((prev) => [...prev, fMsg]);
-      toast.success('ખેડૂત તરફથી નવો સંદેશ આવ્યો!', { icon: '💬' });
+      toast.success(isGu ? 'ખેડૂત તરફથી નવો સંદેશ આવ્યો!' : 'New message from farmer!', { icon: '💬' });
     }, 1500);
   };
 
   const handleDownloadContract = () => {
+    const cropTitle = isGu ? activeDeal.cropGu : (activeDeal.cropEn || activeDeal.cropGu);
+    const farmerTitle = isGu ? activeDeal.farmer?.name : (activeDeal.farmer?.nameEn || activeDeal.farmer?.name);
     const contractText = `=====================================================
-ગુજરાત રાજ્ય કૃષિ માર્કેટિંગ બોર્ડ (APMC)
-સત્તાવાર ડિજિટલ ખરીદ કરાર (DIGITAL AGREEMENT)
-કરાર ક્રમાંક: ${activeDeal.id}
-તારીખ: ${new Date().toLocaleDateString('gu-IN')}
+${isGu ? 'ગુજરાત રાજ્ય કૃષિ માર્કેટિંગ બોર્ડ (APMC)' : 'Gujarat State Agricultural Marketing Board (APMC)'}
+${isGu ? 'સત્તાવાર ડિજિટલ ખરીદ કરાર' : 'OFFICIAL DIGITAL PURCHASE AGREEMENT'}
+${isGu ? 'કરાર ક્રમાંક:' : 'Agreement ID:'} ${activeDeal.id}
+${isGu ? 'તારીખ:' : 'Date:'} ${new Date().toLocaleDateString(isGu ? 'gu-IN' : 'en-IN')}
 =====================================================
 
-૧. ખરીદનાર (વેપારી પેઢી):
-શ્રી જીનિંગ એન્ડ પ્રોસેસિંગ ઇન્ડસ્ટ્રીઝ / ગણેશ ટ્રેડિંગ કું.
-APMC લાયસન્સ નં: #RJT-421 (ગોંડલ & રાજકોટ માન્ય)
+${isGu ? '૧. ખરીદનાર (વેપારી પેઢી):' : '1. Buyer (Procuring Firm):'}
+Shree Ginning & Processing Industries / Ganesh Trading Co.
+APMC License: #RJT-421
 GSTIN: 24AAACS1234F1Z8
 
-૨. વેચનાર (ખેડૂત):
-નામ: ${activeDeal.farmer?.name}
-સરનામું: ${activeDeal.farmer?.village}
-જમીન ચકાસણી: ૭/૧૨ & ૮-અ e-Dhara પ્રમાણિત
+${isGu ? '૨. વેચનાર (ખેડૂત):' : '2. Seller (Farmer):'}
+Name: ${farmerTitle}
+Address: ${activeDeal.farmer?.village}
+Verification: 7/12 & 8-A e-Dhara Verified
 
-૩. સોદાની વિગત:
-- પાકનું નામ: ${activeDeal.cropGu} (${activeDeal.grade})
-- કુલ જથ્થો: ${activeDeal.volumeQtl} ક્વિન્ટલ (${activeDeal.volumeMan} મણ)
-- સંમત થયેલ ભાવ: ₹${activeDeal.agreedPriceMan} / ૨૦ કિગ્રા (મણ)
-- કુલ કરાર મૂલ્ય: ₹${activeDeal.totalDealValue?.toLocaleString('en-IN')}
+${isGu ? '૩. સોદાની વિગત:' : '3. Lot & Pricing Details:'}
+- Crop: ${cropTitle} (${activeDeal.grade})
+- Volume: ${activeDeal.volumeQtl} Quintals (${activeDeal.volumeMan || activeDeal.volumeQtl * 5} Man)
+- Agreed Rate: ₹${activeDeal.agreedPriceMan} / 20 kg
+- Total Deal Value: ₹${activeDeal.totalDealValue?.toLocaleString('en-IN')}
 
-૪. ડિલિવરી અને તોલમાપ શરતો:
+${isGu ? '૪. ડિલિવરી અને તોલમાપ શરતો:' : '4. Delivery & Logistics Terms:'}
 ${activeDeal.deliveryTermsGu}
-તોલમાપ કેન્દ્ર: શ્રી ખોડિયાર ધર્મકાંટો, જેતપુર બાયપાસ.
+Weighment Center: Shree Khodiyar Weighbridge, Jetpur Bypass.
 
-૫. ચૂકવણી ગેરંટી:
-APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ વજન સ્લિપ મળ્યાના ૨૪ કલાકમાં સીધા RTGS ખાતામાં.
+${isGu ? '૫. ચૂકવણી ગેરંટી:' : '5. Payment Guarantee:'}
+Direct RTGS settlement within 24 hours of weighbridge receipt under APMC Escrow Protection.
 
-ડિજિટલ ઈ-સહી: Verified & Sealed by APMC Digital System.
+Digital Seal: Sealed by APMC Digital System.
 =====================================================`;
 
     const blob = new Blob([contractText], { type: 'text/plain;charset=utf-8;' });
@@ -157,21 +168,31 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success('ડિજિટલ ખરીદ કરાર ડાઉનલોડ થઈ ગયો છે!', { icon: '📄' });
+    toast.success(isGu ? 'ડિજિટલ ખરીદ કરાર ડાઉનલોડ થઈ ગયો છે!' : 'Digital purchase contract downloaded!', { icon: '📄' });
   };
 
   const handleUploadSlip = () => {
     traderService.updateDealStatus(selectedDealId, { weighSlipUploaded: true });
     setShowSlipModal(false);
     loadDeals();
-    toast.success('૫૦ ટન કમ્પ્યુટરાઇઝ્ડ કાંટાની વેઇટ સ્લિપ સફળતાપૂર્વક અપલોડ થઈ!', { icon: '⚖️' });
+    toast.success(
+      isGu
+        ? '૫૦ ટન કમ્પ્યુટરાઇઝ્ડ કાંટાની વેઇટ સ્લિપ સફળતાપૂર્વક અપલોડ થઈ!'
+        : '50-Ton weighbridge slip uploaded successfully!',
+      { icon: '⚖️' }
+    );
   };
 
   const handleProcessRtgs = () => {
     traderService.updateDealStatus(selectedDealId, { rtgsProcessed: true, status: 'completed' });
     setShowRtgsModal(false);
     loadDeals();
-    toast.success('RTGS ચૂકવણી ₹30,10,000 સફળતાપૂર્વક પ્રોસેસ થઈ ગઈ!', { icon: '🏛️' });
+    toast.success(
+      isGu
+        ? 'RTGS ચૂકવણી ₹30,10,000 સફળતાપૂર્વક પ્રોસેસ થઈ ગઈ!'
+        : 'RTGS payment of ₹30,10,000 processed successfully!',
+      { icon: '🏛️' }
+    );
   };
 
   // Filter threads
@@ -181,12 +202,15 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
     if (filterTab === 'completed' && d.status !== 'completed') return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchFarmer = (d.farmer?.name || '').toLowerCase().includes(q);
-      const matchCrop = (d.cropGu || '').toLowerCase().includes(q);
+      const matchFarmer = (d.farmer?.name || '').toLowerCase().includes(q) || (d.farmer?.nameEn || '').toLowerCase().includes(q);
+      const matchCrop = (d.cropGu || '').toLowerCase().includes(q) || (d.cropEn || '').toLowerCase().includes(q);
       if (!matchFarmer && !matchCrop) return false;
     }
     return true;
   });
+
+  const activeCropTitle = isGu ? activeDeal.cropGu : (activeDeal.cropEn || activeDeal.cropGu);
+  const activeFarmerTitle = isGu ? (activeDeal.farmer?.name || 'રમેશભાઈ કાનજીભાઈ પટેલ') : (activeDeal.farmer?.nameEn || activeDeal.farmer?.name || 'Rameshbhai K. Patel');
 
   return (
     <div className="trader-messages-page">
@@ -194,10 +218,14 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
       <div className="deal-breadcrumb-strip">
         <div className="deal-breadcrumb-container">
           <span className="deal-breadcrumb-text">
-            વેપારી ડેસ્કબોર્ડ (Trader Desk) &gt; સક્રિય સોદા વાટાઘાટ &gt; સોદો #{activeDeal.id}
+            {isGu
+              ? `વેપારી ડેસ્કબોર્ડ > સક્રિય સોદા વાટાઘાટ > સોદો #${activeDeal.id}`
+              : `Trader Desk > Active Negotiations > Deal #${activeDeal.id}`}
           </span>
           <span className="deal-verified-firm-badge">
-            🛡️ સત્તાવાર વેપારી મંડી ખાતું: ગણેશ ટ્રેડિંગ કું. (શ્રી જીનિંગ)
+            {isGu
+              ? '🛡️ સત્તાવાર વેપારી મંડી ખાતું: ગણેશ ટ્રેડિંગ કું. (શ્રી જીનિંગ)'
+              : '🛡️ Official Trader Account: Ganesh Trading Co. (Shree Ginning)'}
           </span>
         </div>
       </div>
@@ -210,7 +238,7 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
             <span className="search-icon">🔍</span>
             <input
               type="text"
-              placeholder="ખેડૂત અથવા પાક શોધો..."
+              placeholder={isGu ? 'ખેડૂત અથવા પાક શોધો...' : 'Search farmer or crop...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -223,25 +251,25 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
               className={`deal-tab-btn ${filterTab === 'all' ? 'active' : ''}`}
               onClick={() => setFilterTab('all')}
             >
-              બધા ({deals.length})
+              {isGu ? `બધા (${deals.length})` : `All (${deals.length})`}
             </button>
             <button
               className={`deal-tab-btn ${filterTab === 'counter' ? 'active' : ''}`}
               onClick={() => setFilterTab('counter')}
             >
-              કાઉન્ટર ઓફર (૧)
+              {isGu ? 'કાઉન્ટર ઓફર (૧)' : 'Counter Offers (1)'}
             </button>
             <button
               className={`deal-tab-btn ${filterTab === 'accepted' ? 'active' : ''}`}
               onClick={() => setFilterTab('accepted')}
             >
-              સ્વીકારેલ ડીલ (૨)
+              {isGu ? 'સ્વીકારેલ ડીલ (૨)' : 'Accepted Deals (2)'}
             </button>
             <button
               className={`deal-tab-btn ${filterTab === 'completed' ? 'active' : ''}`}
               onClick={() => setFilterTab('completed')}
             >
-              પૂર્ણ થયેલ
+              {isGu ? 'પૂર્ણ થયેલ' : 'Completed'}
             </button>
           </div>
 
@@ -251,6 +279,8 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
               const isSelected = deal.id === selectedDealId;
               const isAccepted = deal.status === 'accepted';
               const isCounter = deal.status === 'counter';
+              const dCrop = isGu ? deal.cropGu : (deal.cropEn || deal.cropGu);
+              const dFarmer = isGu ? deal.farmer?.name : (deal.farmer?.nameEn || deal.farmer?.name);
 
               return (
                 <div
@@ -264,46 +294,50 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                         isAccepted ? 'avatar-green' : isCounter ? 'avatar-orange' : 'avatar-blue'
                       }`}
                     >
-                      {deal.farmer?.avatar || deal.farmer?.name?.slice(0, 1) || 'ખે'}
+                      {deal.farmer?.avatar || (isGu ? 'ખે' : 'F')}
                     </div>
                   </div>
 
                   <div className="thread-content-col">
                     <div className="thread-top-line">
                       <span className="thread-farmer-name">
-                        {deal.farmer?.name?.split(' ')[0] || deal.farmer?.name} પટેલ ✓
+                        {dFarmer} ✓
                       </span>
-                      <span className="thread-time">{deal.lastUpdate || '૧૧:૪૫ AM'}</span>
+                      <span className="thread-time">{deal.lastUpdate || '11:45 AM'}</span>
                     </div>
 
                     <div className="thread-sub-location">
-                      {deal.farmer?.village?.split('(')[0] || 'જેતપુર, રાજકોટ'}
+                      {deal.farmer?.village?.split('(')[0] || 'Jetpur, Rajkot'}
                     </div>
 
                     <div className="thread-crop-line">
-                      <span className="crop-title">{deal.cropGu?.split('(')[0]}</span>
-                      <span className="crop-vol">{deal.volumeQtl} ક્વિન્ટલ</span>
+                      <span className="crop-title">{dCrop?.split('(')[0]}</span>
+                      <span className="crop-vol">{deal.volumeQtl} {isGu ? 'ક્વિન્ટલ' : 'Qtl'}</span>
                     </div>
 
                     <div className="thread-badge-line">
                       {isAccepted && (
                         <span className="thread-status-badge badge-accepted">
-                          ✓ ડીલ સ્વીકારેલ: ₹{deal.agreedPriceMan}/મણ
+                          {isGu
+                            ? `✓ ડીલ સ્વીકારેલ: ₹${deal.agreedPriceMan}/મણ`
+                            : `✓ Deal Accepted: ₹${deal.agreedPriceMan}/20kg`}
                         </span>
                       )}
                       {isCounter && (
                         <span className="thread-status-badge badge-counter">
-                          💬 ખેડૂતનો પ્રત્યુત્તર: ₹{deal.farmerCounterMan || 5420}
+                          {isGu
+                            ? `💬 ખેડૂતનો પ્રત્યુત્તર: ₹${deal.farmerCounterMan || 5420}`
+                            : `💬 Farmer Counter: ₹${deal.farmerCounterMan || 5420}`}
                         </span>
                       )}
                       {deal.status === 'pending' && (
                         <span className="thread-status-badge badge-sample">
-                          🧪 નમૂનો જોઈ લીધો છે
+                          {isGu ? '🧪 નમૂનો જોઈ લીધો છે' : '🧪 Sample Verified'}
                         </span>
                       )}
                       {deal.status === 'completed' && (
                         <span className="thread-status-badge badge-completed">
-                          સોદો સંપન્ન ✓
+                          {isGu ? 'સોદો સંપન્ન ✓' : 'Deal Completed ✓'}
                         </span>
                       )}
                     </div>
@@ -320,24 +354,24 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
           <div className="deal-farmer-header">
             <div className="farmer-header-info">
               <div className="farmer-big-avatar">
-                {activeDeal.farmer?.avatar || 'ર'}
+                {activeDeal.farmer?.avatar || (isGu ? 'ર' : 'R')}
               </div>
               <div className="farmer-header-details">
                 <div className="farmer-title-row">
                   <h2 className="farmer-main-name">
-                    {activeDeal.farmer?.name || 'રમેશભાઈ કાનજીભાઈ પટેલ'}
+                    {activeFarmerTitle}
                   </h2>
                   <span className="farmer-land-verified-tag">
-                    🛡️ ૭/૧૨ & ૮-અ વેરિફાઇડ ખેડૂત
+                    {isGu ? '🛡️ ૭/૧૨ & ૮-અ વેરિફાઇડ ખેડૂત' : '🛡️ 7/12 & 8-A Verified Farmer'}
                   </span>
                 </div>
                 <div className="farmer-meta-row">
                   <span className="farmer-rating">
-                    ★ ૪.૯ (૪૮ સોદા સફળ)
+                    {isGu ? '★ ૪.૯ (૪૮ સોદા સફળ)' : '★ 4.9 (48 completed deals)'}
                   </span>
                   <span className="meta-sep">•</span>
                   <span className="farmer-address">
-                    {activeDeal.farmer?.village || 'જેતપુર, જિ. રાજકોટ'}
+                    {activeDeal.farmer?.village || (isGu ? 'જેતપુર, જિ. રાજકોટ' : 'Jetpur, Rajkot Dist.')}
                   </span>
                   <span className="meta-sep">•</span>
                   <span className="farmer-phone-masked">
@@ -352,13 +386,13 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                 href={`tel:${activeDeal.farmer?.phone || '+919825478210'}`}
                 className="header-action-btn call-btn"
               >
-                📞 કોલ કરો
+                📞 {isGu ? 'કોલ કરો' : 'Call'}
               </a>
               <button
                 className="header-action-btn profile-btn"
                 onClick={() => setShowFarmerProfileModal(true)}
               >
-                👤 ખેડૂત પ્રોફાઇલ જુઓ
+                👤 {isGu ? 'ખેડૂત પ્રોફાઇલ જુઓ' : 'Farmer Profile'}
               </button>
             </div>
           </div>
@@ -369,45 +403,52 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
               <div className="agreement-title-group">
                 <span className="agreement-icon">📋</span>
                 <div>
-                  <h3 className="agreement-title">સત્તાવાર ડિજિટલ ખરીદ કરાર</h3>
+                  <h3 className="agreement-title">
+                    {isGu ? 'સત્તાવાર ડિજિટલ ખરીદ કરાર' : 'Official Digital Purchase Agreement'}
+                  </h3>
                   <span className="agreement-sub">
                     Confirmed Digital Deal Agreement #{activeDeal.id}
                   </span>
                 </div>
               </div>
               <div className="agreement-locked-badge">
-                <span>🛡️ સ્વીકારેલ ડીલ (DEAL LOCKED)</span>
+                <span>{isGu ? '🛡️ સ્વીકારેલ ડીલ (DEAL LOCKED)' : '🛡️ Confirmed Deal (DEAL LOCKED)'}</span>
               </div>
             </div>
 
             {/* 4 Columns Stats Grid */}
             <div className="agreement-grid-4cols">
               <div className="agreement-col">
-                <span className="col-label">પાક વિગત (Crop)</span>
-                <span className="col-main-val">{activeDeal.cropGu}</span>
-                <span className="col-sub-pill">{activeDeal.grade || 'Grade A (ઉત્તમ)'}</span>
+                <span className="col-label">{isGu ? 'પાક વિગત' : 'Crop Details'}</span>
+                <span className="col-main-val">{activeCropTitle}</span>
+                <span className="col-sub-pill">{activeDeal.grade || (isGu ? 'ગ્રેડ A (ઉત્તમ)' : 'Grade A')}</span>
               </div>
 
               <div className="agreement-col">
-                <span className="col-label">કુલ જથ્થો (Quantity)</span>
-                <span className="col-main-val">{activeDeal.volumeQtl} ક્વિન્ટલ</span>
-                <span className="col-sub-text">({activeDeal.volumeMan || activeDeal.volumeQtl * 5} મણ)</span>
+                <span className="col-label">{isGu ? 'કુલ જથ્થો' : 'Total Quantity'}</span>
+                <span className="col-main-val">{activeDeal.volumeQtl} {isGu ? 'ક્વિન્ટલ' : 'Qtl'}</span>
+                <span className="col-sub-text">({activeDeal.volumeMan || activeDeal.volumeQtl * 5} {isGu ? 'મણ' : 'Man'})</span>
               </div>
 
               <div className="agreement-col">
-                <span className="col-label">સંમત ભાવ (Agreed Rate)</span>
+                <span className="col-label">{isGu ? 'સંમત ભાવ' : 'Agreed Rate'}</span>
                 <span className="col-main-val price-gold">
-                  ₹{activeDeal.agreedPriceMan?.toLocaleString('en-IN')} <span className="rate-unit">/ ૨૦ કિગ્રા</span>
+                  ₹{activeDeal.agreedPriceMan?.toLocaleString('en-IN')}{' '}
+                  <span className="rate-unit">{isGu ? '/ ૨૦ કિગ્રા' : '/ 20 kg'}</span>
                 </span>
-                <span className="col-sub-text">બજાર દર: ₹{activeDeal.marketRateMan || 1680}</span>
+                <span className="col-sub-text">
+                  {isGu ? 'બજાર દર:' : 'Market Rate:'} ₹{activeDeal.marketRateMan || 1680}
+                </span>
               </div>
 
               <div className="agreement-col">
-                <span className="col-label">કુલ સોદા મૂલ્ય (Total Deal Value)</span>
+                <span className="col-label">{isGu ? 'કુલ સોદા મૂલ્ય' : 'Total Deal Value'}</span>
                 <span className="col-main-val total-green">
                   ₹{activeDeal.totalDealValue?.toLocaleString('en-IN')}
                 </span>
-                <span className="col-sub-pill escrow-pill">એસ્કો ગેરંટી ઉપલબ્ધ</span>
+                <span className="col-sub-pill escrow-pill">
+                  {isGu ? 'એસ્કો ગેરંટી ઉપલબ્ધ' : 'Escrow Protected'}
+                </span>
               </div>
             </div>
 
@@ -415,20 +456,23 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
             <div className="agreement-delivery-row">
               <span className="truck-icon">🚛</span>
               <span className="delivery-text">
-                {activeDeal.deliveryTermsGu ||
-                  'ખેડૂતના ગોડાઉનથી સીધો ઉપાડ (જેતપુર-ધોરાજી હાઇવે, રાજકોટ). વાહન ભાડું: વેપારી પક્ષે.'}
+                {isGu
+                  ? (activeDeal.deliveryTermsGu || 'ખેડૂતના ગોડાઉનથી સીધો ઉપાડ (જેતપુર-ધોરાજી હાઇવે, રાજકોટ). વાહન ભાડું: વેપારી પક્ષે.')
+                  : 'Direct farm-gate pickup from warehouse (Jetpur-Dhoraji Highway, Rajkot). Freight handled by buyer.'}
               </span>
             </div>
 
             {/* Execution Milestones */}
             <div className="agreement-milestones-row">
-              <span className="milestone-title">સોદા પ્રક્રિયા સ્થિતિ (EXECUTION MILESTONES):</span>
+              <span className="milestone-title">
+                {isGu ? 'સોદા પ્રક્રિયા સ્થિતિ:' : 'EXECUTION MILESTONES:'}
+              </span>
               <div className="milestones-steps-bar">
                 <div className="milestone-step done">
                   <div className="step-circle">✓</div>
                   <div className="step-text">
-                    <strong>ભાવ સંમતિ</strong>
-                    <span>૧૦:૩૦ AM</span>
+                    <strong>{isGu ? 'ભાવ સંમતિ' : 'Price Agreed'}</strong>
+                    <span>10:30 AM</span>
                   </div>
                 </div>
                 <div className="step-connector done"></div>
@@ -436,26 +480,26 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                 <div className="milestone-step done">
                   <div className="step-circle">✓</div>
                   <div className="step-text">
-                    <strong>ડીલ કન્ફર્મ</strong>
-                    <span>ઇ-સહી થયેલ</span>
+                    <strong>{isGu ? 'ડીલ કન્ફર્મ' : 'Deal Confirmed'}</strong>
+                    <span>{isGu ? 'ઇ-સહી થયેલ' : 'E-Signed'}</span>
                   </div>
                 </div>
                 <div className="step-connector active"></div>
 
                 <div className="milestone-step active">
-                  <div className="step-circle">৩</div>
+                  <div className="step-circle">3</div>
                   <div className="step-text">
-                    <strong>વાહન રવાના & તોલમાપ</strong>
-                    <span>વેઇટ સ્લિપ બાકી</span>
+                    <strong>{isGu ? 'વાહન રવાના & તોલમાપ' : 'Dispatch & Weighing'}</strong>
+                    <span>{isGu ? 'વેઇટ સ્લિપ બાકી' : 'Slip Pending'}</span>
                   </div>
                 </div>
                 <div className="step-connector"></div>
 
                 <div className="milestone-step pending">
-                  <div className="step-circle">৪</div>
+                  <div className="step-circle">4</div>
                   <div className="step-text">
-                    <strong>RTGS ચૂકવણી</strong>
-                    <span>તોલ બાદ ત્વરિત</span>
+                    <strong>{isGu ? 'RTGS ચૂકવણી' : 'RTGS Settlement'}</strong>
+                    <span>{isGu ? 'તોલ બાદ ત્વરિત' : 'Instant upon Slip'}</span>
                   </div>
                 </div>
               </div>
@@ -467,19 +511,19 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                 className="agreement-btn download-contract-btn"
                 onClick={handleDownloadContract}
               >
-                📥 ડિજિટલ કરાર ડાઉનલોડ (Download Contract PDF)
+                📥 {isGu ? 'ડિજિટલ કરાર ડાઉનલોડ' : 'Download Agreement PDF'}
               </button>
               <button
                 className="agreement-btn upload-slip-btn"
                 onClick={() => setShowSlipModal(true)}
               >
-                📄 વેઇટ સ્લિપ અપલોડ કરો (Upload Weighbridge Slip)
+                📄 {isGu ? 'વેઇટ સ્લિપ અપલોડ કરો' : 'Upload Weighbridge Slip'}
               </button>
               <button
                 className="agreement-btn process-rtgs-btn"
                 onClick={() => setShowRtgsModal(true)}
               >
-                🏛️ ચૂકવણી પ્રોસેસ કરો (Process RTGS)
+                🏛️ {isGu ? 'ચૂકવણી પ્રોસેસ કરો' : 'Process RTGS Payment'}
               </button>
             </div>
           </div>
@@ -487,12 +531,12 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
           {/* 3. Live Chat Messages Area */}
           <div className="deal-chat-feed">
             <div className="chat-date-separator">
-              <span>આજે, ૧૨ ઓગસ્ટ ૨૦૨૫</span>
+              <span>{isGu ? 'આજે, ૧૨ ઓગસ્ટ ૨૦૨૫' : 'Today, 12 August 2025'}</span>
             </div>
 
             {chatMessages.length === 0 ? (
               <div className="chat-welcome-notice">
-                <span>💬 ખેડૂત સાથે સીધી વાતચીત શરૂ કરો...</span>
+                <span>💬 {isGu ? 'ખેડૂત સાથે સીધી વાતચીત શરૂ કરો...' : 'Start direct conversation with farmer...'}</span>
               </div>
             ) : (
               chatMessages.map((msg, index) => {
@@ -504,16 +548,16 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                   >
                     {!isTrader && (
                       <div className="chat-avatar-mini">
-                        {activeDeal.farmer?.avatar || 'ર'}
+                        {activeDeal.farmer?.avatar || (isGu ? 'ર' : 'R')}
                       </div>
                     )}
 
                     <div className={`chat-bubble ${isTrader ? 'trader-bubble' : 'farmer-bubble'}`}>
                       <div className="bubble-header-row">
                         <span className="bubble-sender-name">
-                          {isTrader ? 'ગણેશ ટ્રેડિંગ (તમે)' : activeDeal.farmer?.name || 'રમેશભાઈ પટેલ'}
+                          {isTrader ? (isGu ? 'ગણેશ ટ્રેડિંગ (તમે)' : 'Ganesh Trading (You)') : activeFarmerTitle}
                         </span>
-                        <span className="bubble-timestamp">{msg.time || '૧૦:૧૨ AM'}</span>
+                        <span className="bubble-timestamp">{msg.time || '10:12 AM'}</span>
                       </div>
 
                       <p className="bubble-message-text">{msg.text}</p>
@@ -525,7 +569,7 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                         </div>
                       )}
 
-                      {/* Attachments preview if specific cotton test message */}
+                      {/* Attachments preview */}
                       {msg.attachment && (
                         <div className="chat-attachment-card">
                           <div
@@ -541,7 +585,7 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                               }}
                             />
                             <span className="attachment-reading-pill">
-                              🧪 મોઇશ્ચર રીડિંગ: ૭.૮% (ઉત્તમ ગ્રેડ)
+                              🧪 {isGu ? 'મોઇશ્ચર રીડિંગ: ૭.૮% (ઉત્તમ ગ્રેડ)' : 'Moisture Reading: 7.8% (Grade A)'}
                             </span>
                           </div>
                           <div className="attachment-meta-line">
@@ -550,19 +594,19 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                               className="view-large-btn"
                               onClick={() => setShowImagePreview(true)}
                             >
-                              મોટું જુઓ 🔍
+                              {isGu ? 'મોટું જુઓ 🔍' : 'View Full 🔍'}
                             </button>
                           </div>
                         </div>
                       )}
 
-                      {/* Weighbridge location pin if attached */}
+                      {/* Weighbridge location pin */}
                       {msg.locationPin && (
                         <div className="chat-weighbridge-pin">
                           <div className="pin-text">
                             <span className="pin-icon">📍</span>
-                            <strong>શ્રી ખોડિયાર ધર્મકાંટો (તોલમાપ કેન્દ્ર)</strong>
-                            <p>જેતપુર બાયપાસ, સર્વે નં. ૪૪</p>
+                            <strong>{isGu ? 'શ્રી ખોડિયાર ધર્મકાંટો (તોલમાપ કેન્દ્ર)' : 'Shree Khodiyar Weighbridge'}</strong>
+                            <p>{isGu ? 'જેતપુર બાયપાસ, સર્વે નં. ૪૪' : 'Jetpur Bypass, Survey No. 44'}</p>
                           </div>
                           <a
                             href="https://maps.google.com/?q=Jetpur,Gujarat"
@@ -570,7 +614,7 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                             rel="noreferrer"
                             className="pin-map-btn"
                           >
-                            🗺️ નકશો
+                            🗺️ {isGu ? 'નકશો' : 'Map'}
                           </a>
                         </div>
                       )}
@@ -578,7 +622,7 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
 
                     {isTrader && (
                       <div className="chat-avatar-mini trader-avatar-mini">
-                        ગ
+                        {isGu ? 'ગ' : 'G'}
                       </div>
                     )}
                   </div>
@@ -590,31 +634,31 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
 
           {/* 4. Quick Suggestion Chips */}
           <div className="deal-quick-replies-bar">
-            <span className="quick-label">ત્વરિત સંદેશા:</span>
+            <span className="quick-label">{isGu ? 'ત્વરિત સંદેશા:' : 'Quick Replies:'}</span>
             <div className="quick-chips-scroll">
               <button
                 className="quick-chip"
-                onClick={() => handleSendMessage('કાલે સવારે ગાડી મોકલીએ છીએ')}
+                onClick={() => handleSendMessage(isGu ? 'કાલે સવારે ગાડી મોકલીએ છીએ' : 'Sending truck tomorrow morning')}
               >
-                કાલે સવારે ગાડી મોકલીએ છીએ
+                {isGu ? 'કાલે સવારે ગાડી મોકલીએ છીએ' : 'Sending truck tomorrow morning'}
               </button>
               <button
                 className="quick-chip"
-                onClick={() => handleSendMessage('લેબ રિપોર્ટ મંજૂર છે')}
+                onClick={() => handleSendMessage(isGu ? 'લેબ રિપોર્ટ મંજૂર છે' : 'Lab report is approved')}
               >
-                લેબ રિપોર્ટ મંજૂર છે
+                {isGu ? 'લેબ રિપોર્ટ મંજૂર છે' : 'Lab report is approved'}
               </button>
               <button
                 className="quick-chip"
-                onClick={() => handleSendMessage('રૂબરૂ તોલમાપ કરાવીશું')}
+                onClick={() => handleSendMessage(isGu ? 'રૂબરૂ તોલમાપ કરાવીશું' : 'Will conduct joint weighment')}
               >
-                રૂબરૂ તોલમાપ કરાવીશું
+                {isGu ? 'રૂબરૂ તોલમાપ કરાવીશું' : 'Will conduct joint weighment'}
               </button>
               <button
                 className="quick-chip"
-                onClick={() => handleSendMessage('ડ્રાઇવરનો મોબાઇલ નંબર મોકલો')}
+                onClick={() => handleSendMessage(isGu ? 'ડ્રાઇવરનો મોબાઇલ નંબર મોકલો' : 'Please send driver mobile number')}
               >
-                ડ્રાઇવરનો મોબાઇલ નંબર મોકલો
+                {isGu ? 'ડ્રાઇવરનો મોબાઇલ નંબર મોકલો' : 'Please send driver mobile number'}
               </button>
             </div>
           </div>
@@ -623,16 +667,20 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
           <div className="deal-chat-input-bar">
             <button
               className="chat-attach-btn"
-              title="કાગળ અથવા ફોટો જોડો"
+              title={isGu ? 'કાગળ અથવા ફોટો જોડો' : 'Attach document or photo'}
               onClick={() => {
-                toast.info('ફાઇલ એટેચમેન્ટ: લેબ રિપોર્ટ અથવા બિલ જોડો');
+                toast.info(isGu ? 'ફાઇલ એટેચમેન્ટ: લેબ રિપોર્ટ અથવા બિલ જોડો' : 'Attach Lab report or bill');
               }}
             >
               📎
             </button>
             <input
               type="text"
-              placeholder={`ભાવ ઓફર લખો અથવા ${activeDeal.farmer?.name?.split(' ')[0] || 'ખેડૂત'}ને સંદેશો મોકલો...`}
+              placeholder={
+                isGu
+                  ? `ભાવ ઓફર લખો અથવા ${activeFarmerTitle}ને સંદેશો મોકલો...`
+                  : `Type offer or send message to ${activeFarmerTitle}...`
+              }
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={(e) => {
@@ -641,8 +689,8 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
             />
             <button
               className="chat-mic-btn"
-              title="વૉઇસ ટાઇપિંગ"
-              onClick={() => toast('માઇક્રોફોન સક્રિય થયું', { icon: '🎙️' })}
+              title={isGu ? 'વૉઇસ ટાઇપિંગ' : 'Voice Typing'}
+              onClick={() => toast(isGu ? 'માઇક્રોફોન સક્રિય થયું' : 'Microphone activated', { icon: '🎙️' })}
             >
               🎙️
             </button>
@@ -651,21 +699,21 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
               onClick={() => handleSendMessage()}
               disabled={!inputText.trim()}
             >
-              મોકલો ▷
+              {isGu ? 'મોકલો ▷' : 'Send ▷'}
             </button>
           </div>
 
           {/* Bottom Logistics Note */}
           <div className="deal-bottom-logistics-strip">
             <span className="truck-mini-icon">🚛</span>
-            <span>APMC લોજિસ્ટિક્સ સહાય ઉપલબ્ધ -</span>
+            <span>{isGu ? 'APMC લોજિસ્ટિક્સ સહાય ઉપલબ્ધ -' : 'APMC Logistics Assistance Available -'}</span>
             <button
               className="logistics-details-link"
               onClick={() =>
-                toast('ગોંડલ-જેતપુર રૂટ પર 25T અને 50T ટ્રક ટ્રાન્સપોર્ટ સુવિધા ઉપલબ્ધ છે.')
+                toast(isGu ? 'ગોંડલ-જેતપુર રૂટ પર 25T અને 50T ટ્રક ટ્રાન્સપોર્ટ સુવિધા ઉપલબ્ધ છે.' : '25T and 50T truck transport available on Gondal-Jetpur route.')
               }
             >
-              વિગતો
+              {isGu ? 'વિગતો' : 'Details'}
             </button>
           </div>
         </div>
@@ -676,7 +724,7 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
         <div className="modal-backdrop" onClick={() => setShowSlipModal(false)}>
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>📄 ૫૦ ટન કમ્પ્યુટરાઇઝ્ડ વેઇટ સ્લિપ અપલોડ કરો</h3>
+              <h3>📄 {isGu ? '૫૦ ટન કમ્પ્યુટરાઇઝ્ડ વેઇટ સ્લિપ અપલોડ કરો' : 'Upload 50T Computerized Weighbridge Slip'}</h3>
               <button className="modal-close-btn" onClick={() => setShowSlipModal(false)}>
                 ✕
               </button>
@@ -684,28 +732,29 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
             <div className="modal-form">
               <div className="weigh-center-preview">
                 <p>
-                  <strong>તોલમાપ કેન્દ્ર:</strong> શ્રી ખોડિયાર ધર્મકાંટો (જેતપુર બાયપાસ)
+                  <strong>{isGu ? 'તોલમાપ કેન્દ્ર:' : 'Weighment Center:'}</strong>{' '}
+                  {isGu ? 'શ્રી ખોડિયાર ધર્મકાંટો (જેતપુર બાયપાસ)' : 'Shree Khodiyar Weighbridge (Jetpur Bypass)'}
                 </p>
                 <p>
-                  <strong>લૉટ / વાહન:</strong> GJ-03-BW-9942 &nbsp;|&nbsp; <strong>અંદાજિત જથ્થો:</strong>{' '}
-                  ૩૫૦ ક્વિન્ટલ
+                  <strong>{isGu ? 'લૉટ / વાહન:' : 'Lot / Vehicle:'}</strong> GJ-03-BW-9942 &nbsp;|&nbsp;{' '}
+                  <strong>{isGu ? 'અંદાજિત જથ્થો:' : 'Est. Volume:'}</strong> 350 {isGu ? 'ક્વિન્ટલ' : 'Qtl'}
                 </p>
               </div>
 
               <div className="form-group">
-                <label>નેટ વજન (Net Weight in Quintal) *</label>
-                <input type="number" defaultValue="350.25" placeholder="દા.ત. 350.25" />
+                <label>{isGu ? 'નેટ વજન (ક્વિન્ટલમાં) *' : 'Net Weight in Quintals *'}</label>
+                <input type="number" defaultValue="350.25" placeholder="e.g. 350.25" />
               </div>
 
               <div className="form-group">
-                <label>ધર્મકાંટા સ્લિપ નંબર *</label>
-                <input type="text" defaultValue="WB-RJT-88421" placeholder="દા.ત. WB-12345" />
+                <label>{isGu ? 'ધર્મકાંટા સ્લિપ નંબર *' : 'Weighbridge Slip Serial *'}</label>
+                <input type="text" defaultValue="WB-RJT-88421" placeholder="e.g. WB-12345" />
               </div>
 
               <div className="file-upload-dropzone">
                 <span className="dropzone-icon">📤</span>
-                <p>વેઇટ સ્લિપનો ફોટો અથવા સ્કેન PDF અહીં ડ્રેગ કરો અથવા બ્રાઉઝ કરો</p>
-                <span className="dropzone-hint">JPG, PNG, PDF (મહત્તમ ૫ MB)</span>
+                <p>{isGu ? 'વેઇટ સ્લિપનો ફોટો અથવા સ્કેન PDF અહીં અપલોડ કરો' : 'Drag & drop weighbridge slip photo or PDF'}</p>
+                <span className="dropzone-hint">{isGu ? 'JPG, PNG, PDF (મહત્તમ ૫ MB)' : 'JPG, PNG, PDF (Max 5 MB)'}</span>
               </div>
 
               <div className="modal-actions-row">
@@ -714,14 +763,14 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                   className="modal-cancel-btn"
                   onClick={() => setShowSlipModal(false)}
                 >
-                  રદ કરો
+                  {isGu ? 'રદ કરો' : 'Cancel'}
                 </button>
                 <button
                   type="button"
                   className="modal-submit-btn"
                   onClick={handleUploadSlip}
                 >
-                  સ્લિપ કન્ફર્મ કરો ▷
+                  {isGu ? 'સ્લિપ કન્ફર્મ કરો ▷' : 'Confirm Slip ▷'}
                 </button>
               </div>
             </div>
@@ -734,31 +783,37 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
         <div className="modal-backdrop" onClick={() => setShowRtgsModal(false)}>
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>🏛️ ખેડૂતના ખાતામાં RTGS ચૂકવણી પ્રોસેસ કરો</h3>
+              <h3>🏛️ {isGu ? 'ખેડૂતના ખાતામાં RTGS ચૂકવણી પ્રોસેસ કરો' : 'Process RTGS Settlement to Farmer'}</h3>
               <button className="modal-close-btn" onClick={() => setShowRtgsModal(false)}>
                 ✕
               </button>
             </div>
             <div className="modal-form">
               <div className="rtgs-account-box">
-                <span className="rtgs-label">ખેડૂત બેંક વિગત (ચકાસાયેલ APMC ખાતું):</span>
-                <h4>{activeDeal.farmer?.name}</h4>
-                <p>બેંક ઓફ બરોડા - જેતપુર શાખા</p>
-                <p className="account-masked">ખાતા નં: •••••••••••૪૪૧૨ &nbsp;|&nbsp; IFSC: BARB0JETPUR</p>
+                <span className="rtgs-label">
+                  {isGu ? 'ખેડૂત બેંક વિગત (ચકાસાયેલ APMC ખાતું):' : 'Farmer Bank Account (APMC Verified):'}
+                </span>
+                <h4>{activeFarmerTitle}</h4>
+                <p>Bank of Baroda - Jetpur Branch</p>
+                <p className="account-masked">A/C: •••••••••••4412 &nbsp;|&nbsp; IFSC: BARB0JETPUR</p>
               </div>
 
               <div className="rtgs-amount-box">
-                <span>કુલ ચૂકવણી રકમ:</span>
+                <span>{isGu ? 'કુલ ચૂકવણી રકમ:' : 'Total Settlement Amount:'}</span>
                 <strong className="rtgs-big-amount">
                   ₹{activeDeal.totalDealValue?.toLocaleString('en-IN')}
                 </strong>
-                <span className="rtgs-words">ત્રીસ લાખ દસ હજાર રૂપિયા પૂરા</span>
+                <span className="rtgs-words">
+                  {isGu ? 'ત્રીસ લાખ દસ હજાર રૂપિયા પૂરા' : 'Thirty Lakh Ten Thousand Rupees Only'}
+                </span>
               </div>
 
               <div className="rtgs-escrow-note">
                 <span className="shield-icon">🛡️</span>
                 <p>
-                  તમારા એસ્કો ડિપોઝિટ ગેરંટી બેલેન્સમાંથી રકમ ખેડૂતના ખાતામાં તુરંત ક્રેડિટ થશે.
+                  {isGu
+                    ? 'તમારા એસ્કો ડિપોઝિટ ગેરંટી બેલેન્સમાંથી રકમ ખેડૂતના ખાતામાં તુરંત ક્રેડિટ થશે.'
+                    : 'Amount will be instantly transferred to the farmer account from your verified Escrow balance.'}
                 </p>
               </div>
 
@@ -768,14 +823,14 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                   className="modal-cancel-btn"
                   onClick={() => setShowRtgsModal(false)}
                 >
-                  બંધ કરો
+                  {isGu ? 'બંધ કરો' : 'Close'}
                 </button>
                 <button
                   type="button"
                   className="modal-submit-btn"
                   onClick={handleProcessRtgs}
                 >
-                  RTGS રવાના કરો ▷
+                  {isGu ? 'RTGS રવાના કરો ▷' : 'Execute RTGS ▷'}
                 </button>
               </div>
             </div>
@@ -788,15 +843,18 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
         <div className="modal-backdrop" onClick={() => setShowImagePreview(false)}>
           <div className="image-preview-modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>🔬 લેબ મોઇશ્ચર ટેસ્ટ & કપાસ ક્વોલિટી વિઝ્યુઅલ</h3>
+              <h3>🔬 {isGu ? 'લેબ મોઇશ્ચર ટેસ્ટ & કપાસ ક્વોલિટી વિઝ્યુઅલ' : 'Lab Moisture Test & Quality Inspection'}</h3>
               <button className="modal-close-btn" onClick={() => setShowImagePreview(false)}>
                 ✕
               </button>
             </div>
             <div className="modal-preview-body">
-              <img src="/crops/cotton.jpg" alt="Cotton Full Inspection" />
+              <img src="/crops/cotton.jpg" alt="Cotton Inspection" />
               <div className="preview-caption">
-                <strong>રિપોર્ટ સ્પેક્સ:</strong> સ્ટેપલ ૨૯.૫ mm • મોઇશ્ચર ૭.૮% • માઇક્રોનેર ૪.૧ • કચરો ૧.૫% થી ઓછો.
+                <strong>{isGu ? 'રિપોર્ટ સ્પેક્સ:' : 'Report Specs:'}</strong>{' '}
+                {isGu
+                  ? 'સ્ટેપલ ૨૯.૫ mm • મોઇશ્ચર ૭.૮% • માઇક્રોનેર ૪.૧ • કચરો ૧.૫% થી ઓછો.'
+                  : 'Staple: 29.5 mm • Moisture: 7.8% • Micronaire: 4.1 • Trash: < 1.5%.'}
               </div>
             </div>
           </div>
@@ -808,7 +866,7 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
         <div className="modal-backdrop" onClick={() => setShowFarmerProfileModal(false)}>
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>👤 ખેડૂત અધિકૃત પ્રોફાઇલ</h3>
+              <h3>👤 {isGu ? 'ખેડૂત અધિકૃત પ્રોફાઇલ' : 'Verified Farmer Profile'}</h3>
               <button
                 className="modal-close-btn"
                 onClick={() => setShowFarmerProfileModal(false)}
@@ -819,32 +877,34 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
             <div className="modal-call-body">
               <div className="farmer-badge-card">
                 <div className="farmer-avatar-circle">
-                  {activeDeal.farmer?.avatar || 'ર'}
+                  {activeDeal.farmer?.avatar || (isGu ? 'ર' : 'R')}
                 </div>
                 <div>
-                  <h4>{activeDeal.farmer?.name}</h4>
+                  <h4>{activeFarmerTitle}</h4>
                   <p>{activeDeal.farmer?.village}</p>
-                  <span className="verified-pill">🛡️ ૭/૧૨ & ૮-અ e-Dhara પ્રમાણિત</span>
+                  <span className="verified-pill">
+                    {isGu ? '🛡️ ૭/૧૨ & ૮-અ e-Dhara પ્રમાણિત' : '🛡️ 7/12 & 8-A e-Dhara Verified'}
+                  </span>
                 </div>
               </div>
 
               <div className="farmer-profile-stats">
                 <div className="p-stat">
-                  <span>કુલ સફળ સોદા:</span>
-                  <strong>૪૮ સફળ સોદા</strong>
+                  <span>{isGu ? 'કુલ સફળ સોદા:' : 'Successful Deals:'}</span>
+                  <strong>{isGu ? '૪૮ સફળ સોદા' : '48 Deals'}</strong>
                 </div>
                 <div className="p-stat">
-                  <span>વેપારી રેટિંગ:</span>
-                  <strong className="green-txt">★ ૪.૯ / ૫.૦</strong>
+                  <span>{isGu ? 'વેપારી રેટિંગ:' : 'Buyer Rating:'}</span>
+                  <strong className="green-txt">★ 4.9 / 5.0</strong>
                 </div>
                 <div className="p-stat">
-                  <span>જમીન ધારણ:</span>
-                  <strong>૧૮ વીઘા</strong>
+                  <span>{isGu ? 'જમીન ધારણ:' : 'Land Holding:'}</span>
+                  <strong>{isGu ? '૧૮ વીઘા' : '18 Vigha'}</strong>
                 </div>
               </div>
 
               <div className="phone-display-box">
-                <span className="phone-label">સંપર્ક નંબર:</span>
+                <span className="phone-label">{isGu ? 'સંપર્ક નંબર:' : 'Contact Mobile:'}</span>
                 <span className="phone-number">{activeDeal.farmer?.phone || '+91 98254 78210'}</span>
               </div>
 
@@ -854,7 +914,7 @@ APMC સુરક્ષિત એસ્કો ગેરંટી હેઠળ �
                   className="modal-submit-btn"
                   onClick={() => setShowFarmerProfileModal(false)}
                 >
-                  બંધ કરો
+                  {isGu ? 'બંધ કરો' : 'Close'}
                 </button>
               </div>
             </div>

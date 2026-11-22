@@ -10,6 +10,7 @@ export default function TraderProfileSettings() {
   const { lang } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const isGu = lang === 'gu';
 
   const [profile, setProfile] = useState(traderService.getProfile());
 
@@ -56,10 +57,12 @@ export default function TraderProfileSettings() {
     });
 
     setProfile(updated);
-    toast.success('તમારી વેપારી પ્રોફાઇલ અને APMC સેટિંગ્સ સફળતાપૂર્વક સાચવવામાં આવ્યા!', {
-      icon: '💾',
-      duration: 3500,
-    });
+    toast.success(
+      isGu
+        ? 'તમારી વેપારી પ્રોફાઇલ અને APMC સેટિંગ્સ સફળતાપૂર્વક સાચવવામાં આવ્યા!'
+        : 'Trader profile and APMC settings saved successfully!',
+      { icon: '💾', duration: 3500 }
+    );
   };
 
   const handleDepositEscrow = (e) => {
@@ -68,13 +71,16 @@ export default function TraderProfileSettings() {
     const newBal = (profile.escrowBalance || 2500000) + amt;
     const updated = traderService.updateProfile({
       escrowBalance: newBal,
-      escrowBalanceText: `₹${(newBal / 100000).toFixed(2)} લાખ`,
+      escrowBalanceText: `₹${(newBal / 100000).toFixed(2)} Lakh`,
     });
     setProfile(updated);
     setShowEscrowModal(false);
-    toast.success(`₹${amt.toLocaleString('en-IN')} એસ્કો ગેરંટી બેલેન્સમાં સફળતાપૂર્વક જમા થયા!`, {
-      icon: '🏛️',
-    });
+    toast.success(
+      isGu
+        ? `₹${amt.toLocaleString('en-IN')} એસ્કો ગેરંટી બેલેન્સમાં સફળતાપૂર્વક જમા થયા!`
+        : `₹${amt.toLocaleString('en-IN')} successfully deposited to Escrow Guarantee balance!`,
+      { icon: '🏛️' }
+    );
   };
 
   return (
@@ -83,10 +89,12 @@ export default function TraderProfileSettings() {
       <div className="profile-breadcrumb-strip">
         <div className="profile-breadcrumb-container">
           <span className="profile-breadcrumb-text">
-            બજાર પેજ &gt; વેપારી પેનલ &gt; બિઝનેસ પ્રોફાઇલ અને APMC વેરિફિકેશન
+            {isGu
+              ? 'બજાર પેજ > વેપારી પેનલ > બિઝનેસ પ્રોફાઇલ અને APMC વેરિફિકેશન'
+              : 'Marketplace > Trader Desk > Business Profile & APMC Settings'}
           </span>
           <span className="profile-live-sync-badge">
-            ● APMC પોર્ટલ સર્વર સક્રિય (2025 Live Sync)
+            ● {isGu ? 'APMC પોર્ટલ સર્વર સક્રિય (2025 Live Sync)' : 'APMC Portal Server Active (2025 Live Sync)'}
           </span>
         </div>
       </div>
@@ -96,15 +104,19 @@ export default function TraderProfileSettings() {
         <div className="profile-header-bar">
           <div className="profile-header-left">
             <h1 className="profile-main-title">
-              વેપારી બિઝનેસ પ્રોફાઇલ અને વેરિફિકેશન (Trader Business Profile & APMC Settings)
+              {isGu
+                ? 'વેપારી બિઝનેસ પ્રોફાઇલ અને વેરિફિકેશન'
+                : 'Trader Business Profile & APMC Settings'}
             </h1>
             <p className="profile-main-subtitle">
-              તમારી પેઢીની માહિતી, સરકારી APMC લાયસન્સ, જીએસટી અને બેંક વિગતોનું સંચાલન.
+              {isGu
+                ? 'તમારી પેઢીની માહિતી, સરકારી APMC લાયસન્સ, જીએસટી અને બેંક વિગતોનું સંચાલન.'
+                : 'Manage firm credentials, APMC mandi license, GSTIN compliance, and escrow account.'}
             </p>
           </div>
           <div className="profile-header-right">
             <span className="license-status-badge">
-              🛡️ લાયસન્સ સ્ટેટસ: સત્તાવાર માન્ય
+              {isGu ? '🛡️ લાયસન્સ સ્ટેટસ: સત્તાવાર માન્ય' : '🛡️ License Status: Officially Active'}
             </span>
           </div>
         </div>
@@ -117,29 +129,32 @@ export default function TraderProfileSettings() {
             </div>
             <div className="company-banner-info">
               <h2 className="company-name">
-                {profile.companyNameGu} ({profile.companyNameEn})
+                {isGu ? profile.companyNameGu : (profile.companyNameEn || profile.companyNameGu)}
               </h2>
               <div className="proprietor-name">
-                👤 સંચાલક / પ્રોપરાઇટર: <strong>{profile.proprietor}</strong>
+                👤 {isGu ? 'સંચાલક / પ્રોપરાઇટર:' : 'Proprietor / Director:'}{' '}
+                <strong>{profile.proprietor}</strong>
               </div>
               <div className="license-tagline-badge">
-                ✓ {profile.tagline}
+                ✓ {isGu ? profile.tagline : 'APMC Category-A Licensed Bulk Buyer & Processor'}
               </div>
             </div>
           </div>
 
           <div className="company-banner-right">
             <div className="gstin-box">
-              <span className="gstin-label">GSTIN નંબર</span>
+              <span className="gstin-label">{isGu ? 'GSTIN નંબર' : 'GSTIN Number'}</span>
               <div className="gstin-val-row">
                 <span className="gstin-number">{profile.gstin}</span>
-                <span className="gstin-active-tag">સક્રિય</span>
+                <span className="gstin-active-tag">{isGu ? 'સક્રિય' : 'Active'}</span>
               </div>
             </div>
             <div className="address-box">
-              <span className="address-label">પ્રક્રિયા પ્લાન્ટ અને વેરહાઉસ સરનામું</span>
+              <span className="address-label">
+                {isGu ? 'પ્રક્રિયા પ્લાન્ટ અને વેરહાઉસ સરનામું' : 'Processing Plant & Warehouse Address'}
+              </span>
               <p className="address-text">
-                📍 {profile.address}
+                📍 {isGu ? profile.address : 'Survey No. 421/B, Jetpur-Gondal Highway, Rajkot District, Gujarat'}
               </p>
             </div>
           </div>
@@ -152,43 +167,55 @@ export default function TraderProfileSettings() {
             <div className="section-card-header">
               <div className="section-header-title">
                 <div className="section-icon-box green-icon-box">🏢</div>
-                <h3>વિભાગ ૧: બિઝનેસ અને કાનૂની વિગતો (Company & Legal Credentials)</h3>
+                <h3>{isGu ? 'વિભાગ ૧: બિઝનેસ અને કાનૂની વિગતો' : 'Section 1: Company & Legal Credentials'}</h3>
               </div>
-              <span className="section-verified-badge">સંપૂર્ણ ચકાસાયેલ ✓</span>
+              <span className="section-verified-badge">
+                {isGu ? 'સંપૂર્ણ ચકાસાયેલ ✓' : 'Fully Verified ✓'}
+              </span>
             </div>
 
             <div className="section-card-body">
               <div className="info-field-row">
-                <span className="field-title">પેઢીનો પ્રકાર (Business Constitution)</span>
+                <span className="field-title">
+                  {isGu ? 'પેઢીનો પ્રકાર' : 'Business Constitution'}
+                </span>
                 <div className="field-display-box">
-                  <span>{profile.businessConstitution}</span>
+                  <span>{isGu ? profile.businessConstitution : 'Private Limited (Pvt. Ltd.)'}</span>
                   <span className="field-meta-icon">📑</span>
                 </div>
               </div>
 
               <div className="info-field-row">
-                <span className="field-title">APMC મુખ્ય યાર્ડ અધિકારક્ષેત્ર (Licensed Mandis)</span>
+                <span className="field-title">
+                  {isGu ? 'APMC મુખ્ય યાર્ડ અધિકારક્ષેત્ર' : 'Licensed Mandi Yards'}
+                </span>
                 <div className="field-display-box highlight-mandi">
-                  <span>🏛️ {profile.licensedMandis.split('(')[0]}</span>
+                  <span>🏛️ {isGu ? profile.licensedMandis.split('(')[0] : 'Rajkot & Gondal APMC Yards'}</span>
                   <span className="multi-mandi-tag">Multi-mandi licensed</span>
                 </div>
               </div>
 
               <div className="info-field-row">
-                <span className="field-title">લાયસન્સ માન્યતા મુદત (APMC Validity Date)</span>
+                <span className="field-title">
+                  {isGu ? 'લાયસન્સ માન્યતા મુદત' : 'APMC Validity Date'}
+                </span>
                 <div className="field-display-box">
-                  <span>📅 {profile.apmcValidity.split('•')[0]}</span>
-                  <span className="years-left-tag">૨ વર્ષ શેષ</span>
+                  <span>📅 {isGu ? profile.apmcValidity.split('•')[0] : '31 March 2027'}</span>
+                  <span className="years-left-tag">
+                    {isGu ? '૨ વર્ષ શેષ' : '2 Years Remaining'}
+                  </span>
                 </div>
               </div>
 
               <div className="info-field-row">
-                <span className="field-title">અપલોડ કરેલા સત્તાવાર કાગળો (Verified Documents)</span>
+                <span className="field-title">
+                  {isGu ? 'અપલોડ કરેલા સત્તાવાર કાગળો' : 'Verified Documents'}
+                </span>
                 <div className="verified-docs-list">
                   <div className="doc-item">
                     <span className="doc-icon">📄</span>
                     <div className="doc-text">
-                      <strong>પેઢી પાન કાર્ડ</strong>
+                      <strong>{isGu ? 'પેઢી પાન કાર્ડ' : 'Firm PAN Card'}</strong>
                       <span>{profile.panNo} (Verified)</span>
                     </div>
                     <span className="doc-check-icon">✓</span>
@@ -197,7 +224,7 @@ export default function TraderProfileSettings() {
                   <div className="doc-item">
                     <span className="doc-icon">📄</span>
                     <div className="doc-text">
-                      <strong>GSTIN પ્રમાણપત્ર</strong>
+                      <strong>{isGu ? 'GSTIN પ્રમાણપત્ર' : 'GSTIN Certificate'}</strong>
                       <span>{profile.gstinCert}</span>
                     </div>
                     <span className="doc-check-icon">✓</span>
@@ -212,14 +239,18 @@ export default function TraderProfileSettings() {
             <div className="section-card-header">
               <div className="section-header-title">
                 <div className="section-icon-box orange-icon-box">⚙️</div>
-                <h3>વિભાગ ૨: ખરીદી પસંદગીઓ અને યાર્ડ સુવિધાઓ (Procurement Preferences & Facilities)</h3>
+                <h3>{isGu ? 'વિભાગ ૨: ખરીદી પસંદગીઓ અને યાર્ડ સુવિધાઓ' : 'Section 2: Procurement Preferences & Facilities'}</h3>
               </div>
-              <span className="section-verified-badge audit-badge">ઇન્ફ્રાસ્ટ્રક્ચર ઓડિટ ✓</span>
+              <span className="section-verified-badge audit-badge">
+                {isGu ? 'ઇન્ફ્રાસ્ટ્રક્ચર ઓડિટ ✓' : 'Infrastructure Audited ✓'}
+              </span>
             </div>
 
             <div className="section-card-body">
               <div className="info-field-row">
-                <span className="field-title">મુખ્ય ખરીદતા પાક (Commodities Procured)</span>
+                <span className="field-title">
+                  {isGu ? 'મુખ્ય ખરીદતા પાક' : 'Commodities Procured'}
+                </span>
                 <div className="commodities-chips-row">
                   {profile.commodities?.map((c, i) => (
                     <span key={i} className="comm-chip">
@@ -230,7 +261,9 @@ export default function TraderProfileSettings() {
               </div>
 
               <div className="info-field-row">
-                <span className="field-title">ઇન-હાઉસ યાર્ડ સુવિધાઓ (Yard Infrastructure)</span>
+                <span className="field-title">
+                  {isGu ? 'ઇન-હાઉસ યાર્ડ સુવિધાઓ' : 'Yard Infrastructure'}
+                </span>
                 <div className="infra-checkboxes-list">
                   <label className="infra-checkbox-item">
                     <input
@@ -240,7 +273,9 @@ export default function TraderProfileSettings() {
                     />
                     <span className="checkbox-custom">✓</span>
                     <div className="checkbox-text">
-                      <strong>૫૦ ટન કમ્પ્યુટરાઇઝ્ડ કાંટો (Digital Weighbridge)</strong>
+                      <strong>
+                        {isGu ? '૫૦ ટન કમ્પ્યુટરાઇઝ્ડ કાંટો' : '50 Ton Digital Weighbridge'}
+                      </strong>
                     </div>
                   </label>
 
@@ -252,7 +287,9 @@ export default function TraderProfileSettings() {
                     />
                     <span className="checkbox-custom">✓</span>
                     <div className="checkbox-text">
-                      <strong>ઇન્સ્ટન્ટ ભેજ માપક લેબ (Moisture Testing Lab)</strong>
+                      <strong>
+                        {isGu ? 'ઇન્સ્ટન્ટ ભેજ માપક લેબ' : 'Instant Moisture Testing Lab'}
+                      </strong>
                     </div>
                   </label>
 
@@ -264,20 +301,25 @@ export default function TraderProfileSettings() {
                     />
                     <span className="checkbox-custom">✓</span>
                     <div className="checkbox-text">
-                      <strong>ખેડૂત અને ડ્રાઇવર વિશ્રામ ભવન (Rest Lounge & Canteen)</strong>
+                      <strong>
+                        {isGu ? 'ખેડૂત અને ડ્રાઇવર વિશ્રામ ભવન' : 'Farmer & Driver Rest Lounge / Canteen'}
+                      </strong>
                     </div>
                   </label>
                 </div>
               </div>
 
               <div className="info-field-row">
-                <span className="field-title">દૈનિક સરેરાશ ખરીદ ક્ષમતા (Daily Intake Capacity)</span>
+                <span className="field-title">
+                  {isGu ? 'દૈનિક સરેરાશ ખરીદ ક્ષમતા' : 'Daily Intake Capacity'}
+                </span>
                 <div className="capacity-display-row">
                   <span className="capacity-val">
-                    {(profile.dailyCapacityQtl || 1500).toLocaleString('en-IN')} ક્વિન્ટલ / દિવસ
+                    {(profile.dailyCapacityQtl || 1500).toLocaleString('en-IN')}{' '}
+                    {isGu ? 'ક્વિન્ટલ / દિવસ' : 'Quintals / Day'}
                   </span>
                   <span className="capacity-badge">
-                    {profile.dailyCapacityTag || 'હાઇ-વોલ્યુમ વેપારી'}
+                    {isGu ? (profile.dailyCapacityTag || 'હાઇ-વોલ્યુમ વેપારી') : 'High-Volume Buyer'}
                   </span>
                 </div>
               </div>
@@ -289,24 +331,32 @@ export default function TraderProfileSettings() {
             <div className="section-card-header">
               <div className="section-header-title">
                 <div className="section-icon-box blue-icon-box">🏦</div>
-                <h3>વિભાગ ૩: બેંક ખાતું અને એસ્કો વૉલેટ સેટિંગ્સ (Bank Account & Settlement)</h3>
+                <h3>{isGu ? 'વિભાગ ૩: બેંક ખાતું અને એસ્કો વૉલેટ સેટિંગ્સ' : 'Section 3: Bank Account & Settlement'}</h3>
               </div>
-              <span className="section-verified-badge rtgs-badge">RTGS સક્ષમ</span>
+              <span className="section-verified-badge rtgs-badge">
+                {isGu ? 'RTGS સક્ષમ' : 'RTGS Enabled'}
+              </span>
             </div>
 
             <div className="section-card-body">
               <div className="bank-account-card">
                 <div className="bank-name-row">
                   <span className="bank-title">{profile.bank?.name}</span>
-                  <span className="bank-verified-tag">{profile.bank?.status}</span>
+                  <span className="bank-verified-tag">
+                    {isGu ? profile.bank?.status : 'Active Verified'}
+                  </span>
                 </div>
                 <div className="bank-details-grid">
                   <div>
-                    <span className="bank-label">કરંટ એકાઉન્ટ નંબર:</span>
-                    <span className="bank-val masked-acc">•••••••••••૯૧૮૨</span>
+                    <span className="bank-label">
+                      {isGu ? 'કરંટ એકાઉન્ટ નંબર:' : 'Current Account No:'}
+                    </span>
+                    <span className="bank-val masked-acc">•••••••••••9182</span>
                   </div>
                   <div>
-                    <span className="bank-label">IFSC કોડ:</span>
+                    <span className="bank-label">
+                      {isGu ? 'IFSC કોડ:' : 'IFSC Code:'}
+                    </span>
                     <span className="bank-val">{profile.bank?.ifsc}</span>
                   </div>
                 </div>
@@ -315,12 +365,18 @@ export default function TraderProfileSettings() {
               <div className="escrow-balance-card">
                 <div className="escrow-header-row">
                   <div>
-                    <h4 className="escrow-title">એસ્કો ડિપોઝિટ ગેરંટી બેલેન્સ (Escrow Guarantee Balance)</h4>
+                    <h4 className="escrow-title">
+                      {isGu ? 'એસ્કો ડિપોઝિટ ગેરંટી બેલેન્સ' : 'Escrow Guarantee Deposit Balance'}
+                    </h4>
                     <p className="escrow-desc">
-                      ખેડૂતોને ૨૪ કલાકમાં ઝડપી અને સુરક્ષિત ચૂકવણી માટે અનામત ભંડોળ
+                      {isGu
+                        ? 'ખેડૂતોને ૨૪ કલાકમાં ઝડપી અને સુરક્ષિત ચૂકવણી માટે અનામત ભંડોળ'
+                        : 'Reserve funds for guaranteed 24-hour settlement to farmers'}
                     </p>
                   </div>
-                  <span className="gov-safe-badge">સરકારી સુરક્ષિત હોલ્ડિંગ</span>
+                  <span className="gov-safe-badge">
+                    {isGu ? 'સરકારી સુરક્ષિત હોલ્ડિંગ' : 'Govt Protected Holding'}
+                  </span>
                 </div>
 
                 <div className="escrow-amount-row">
@@ -331,12 +387,14 @@ export default function TraderProfileSettings() {
                     className="topup-escrow-btn"
                     onClick={() => setShowEscrowModal(true)}
                   >
-                    + ભંડોળ ઉમેરો (Deposit)
+                    + {isGu ? 'ભંડોળ ઉમેરો' : 'Deposit Funds'}
                   </button>
                 </div>
 
                 <p className="escrow-guarantee-note">
-                  ✓ આ બેલેન્સ ખેડૂતોમાં વિશ્વાસ અને સોદાના ૧૦૦% પેમેન્ટની ખાતરી આપે છે.
+                  {isGu
+                    ? '✓ આ બેલેન્સ ખેડૂતોમાં વિશ્વાસ અને સોદાના ૧૦૦% પેમેન્ટની ખાતરી આપે છે.'
+                    : '✓ This balance guarantees 100% payment assurance and builds instant farmer trust.'}
                 </p>
               </div>
             </div>
@@ -347,9 +405,11 @@ export default function TraderProfileSettings() {
             <div className="section-card-header">
               <div className="section-header-title">
                 <div className="section-icon-box red-icon-box">🔔</div>
-                <h3>વિભાગ ૪: એલર્ટ અને સંપર્ક પ્રાથમિકતા (Alert Channels & Notifications)</h3>
+                <h3>{isGu ? 'વિભાગ ૪: એલર્ટ અને સંપર્ક પ્રાથમિકતા' : 'Section 4: Alert Channels & Notifications'}</h3>
               </div>
-              <span className="section-verified-badge realtime-badge">રીઅલ-ટાઇમ ચેનલ્સ</span>
+              <span className="section-verified-badge realtime-badge">
+                {isGu ? 'રીઅલ-ટાઇમ ચેનલ્સ' : 'Real-time Channels'}
+              </span>
             </div>
 
             <div className="section-card-body">
@@ -357,10 +417,16 @@ export default function TraderProfileSettings() {
                 <div className="toggle-text-col">
                   <div className="toggle-title">
                     <span className="wa-icon-green">💬</span>
-                    <strong>નવો પાક લિસ્ટ થતાં તાત્કાલિક WhatsApp એલર્ટ</strong>
+                    <strong>
+                      {isGu
+                        ? 'નવો પાક લિસ્ટ થતાં તાત્કાલિક WhatsApp એલર્ટ'
+                        : 'Instant WhatsApp Alert on New Crop Listings'}
+                    </strong>
                   </div>
                   <p className="toggle-desc">
-                    જથ્થો &gt; ૨૦૦ ક્વિન્ટલ હોય ત્યારે રજિસ્ટર્ડ મોબાઈલ પર સીધો મેસેજ મોકલો.
+                    {isGu
+                      ? 'જથ્થો > ૨૦૦ ક્વિન્ટલ હોય ત્યારે રજિસ્ટર્ડ મોબાઈલ પર સીધો મેસેજ મોકલો.'
+                      : 'Direct WhatsApp notification for bulk lots > 200 Quintals.'}
                   </p>
                 </div>
                 <label className="switch">
@@ -377,10 +443,16 @@ export default function TraderProfileSettings() {
                 <div className="toggle-text-col">
                   <div className="toggle-title">
                     <span className="sms-icon-yellow">📱</span>
-                    <strong>ખેડૂત દ્વારા ઓફર સ્વીકારાતા SMS નોટિફિકેશન</strong>
+                    <strong>
+                      {isGu
+                        ? 'ખેડૂત દ્વારા ઓફર સ્વીકારાતા SMS નોટિફિકેશન'
+                        : 'SMS Notification when Farmer Accepts Offer'}
+                    </strong>
                   </div>
                   <p className="toggle-desc">
-                    જ્યારે ખેડૂત તમારો બિડ/દર સ્વીકારે ત્યારે ત્વરિત કન્ફર્મેશન SMS.
+                    {isGu
+                      ? 'જ્યારે ખેડૂત તમારો બિડ/દર સ્વીકારે ત્યારે ત્વરિત કન્ફર્મેશન SMS.'
+                      : 'Instant SMS confirmation whenever a farmer accepts your bid rate.'}
                   </p>
                 </div>
                 <label className="switch">
@@ -396,7 +468,9 @@ export default function TraderProfileSettings() {
               <div className="phone-security-info-box">
                 <span className="shield-info-icon">ℹ️</span>
                 <span>
-                  પ્રાથમિક નંબર: <strong>+૯૧ ૯૮૨૫૦ •••••</strong> (OTP વેરિફિકેશન સાથે સુરક્ષિત લિંક કરેલ).
+                  {isGu
+                    ? 'પ્રાથમિક નંબર: +૯૧ ૯૮૨૫૦ ••••• (OTP વેરિફિકેશન સાથે સુરક્ષિત લિંક કરેલ).'
+                    : 'Primary Number: +91 98250 ••••• (Securely linked with OTP verification).'}
                 </span>
               </div>
             </div>
@@ -407,7 +481,11 @@ export default function TraderProfileSettings() {
         <div className="profile-bottom-action-bar">
           <div className="security-protocol-text">
             <span className="lock-icon">🔒</span>
-            <span>બધા ડેટા APMC ઇ-માર્કેટ સિક્યોરિટી પ્રોટોકોલ હેઠળ એન્ક્રિપ્ટ કરેલા છે.</span>
+            <span>
+              {isGu
+                ? 'બધા ડેટા APMC ઇ-માર્કેટ સિક્યોરિટી પ્રોટોકોલ હેઠળ એન્ક્રિપ્ટ કરેલા છે.'
+                : 'All credentials encrypted under APMC e-Mandi cyber security protocols.'}
+            </span>
           </div>
 
           <div className="bottom-actions-group">
@@ -415,10 +493,10 @@ export default function TraderProfileSettings() {
               className="support-desk-btn"
               onClick={() => setShowHelpModal(true)}
             >
-              🎧 સહાયતા ડેસ્ક
+              🎧 {isGu ? 'સહાયતા ડેસ્ક' : 'Help Desk'}
             </button>
             <button className="save-changes-btn" onClick={handleSaveProfile}>
-              💾 ફેરફારો સેવ કરો (Save Profile Changes)
+              💾 {isGu ? 'ફેરફારો સેવ કરો' : 'Save Profile Changes'}
             </button>
           </div>
         </div>
@@ -429,29 +507,33 @@ export default function TraderProfileSettings() {
         <div className="modal-backdrop" onClick={() => setShowEscrowModal(false)}>
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>🏛️ એસ્કો ડિપોઝિટ ગેરંટી બેલેન્સ વધારો</h3>
+              <h3>🏛️ {isGu ? 'એસ્કો ડિપોઝિટ ગેરંટી બેલેન્સ વધારો' : 'Deposit Escrow Guarantee Balance'}</h3>
               <button className="modal-close-btn" onClick={() => setShowEscrowModal(false)}>
                 ✕
               </button>
             </div>
             <form onSubmit={handleDepositEscrow} className="modal-form">
               <p>
-                એસ્કો બેલેન્સ વધારવાથી તમારા તમામ ખરીદ સોદા માટે ખેડૂતોને ત્વરિત ચૂકવણી ગેરંટી મળે છે.
+                {isGu
+                  ? 'એસ્કો બેલેન્સ વધારવાથી તમારા તમામ ખરીદ સોદા માટે ખેડૂતોને ત્વરિત ચૂકવણી ગેરંટી મળે છે.'
+                  : 'Adding escrow funds ensures immediate payment guarantee and builds farmer confidence.'}
               </p>
               <div className="form-group">
-                <label>જમા કરાવવાની રકમ (₹) *</label>
+                <label>
+                  {isGu ? 'જમા કરાવવાની રકમ (₹) *' : 'Deposit Amount (₹) *'}
+                </label>
                 <input
                   type="number"
                   value={escrowDepositAmt}
                   onChange={(e) => setEscrowDepositAmt(e.target.value)}
-                  placeholder="દા.ત. 500000"
+                  placeholder={isGu ? 'દા.ત. 500000' : 'e.g. 500000'}
                   step="50000"
                   required
                 />
               </div>
 
               <div className="escrow-modal-calc">
-                <span>નવું કુલ બેલેન્સ:</span>
+                <span>{isGu ? 'નવું કુલ બેલેન્સ:' : 'New Total Balance:'}</span>
                 <strong>
                   ₹{((profile.escrowBalance || 2500000) + (Number(escrowDepositAmt) || 0)).toLocaleString('en-IN')}
                 </strong>
@@ -463,10 +545,10 @@ export default function TraderProfileSettings() {
                   className="modal-cancel-btn"
                   onClick={() => setShowEscrowModal(false)}
                 >
-                  રદ કરો
+                  {isGu ? 'રદ કરો' : 'Cancel'}
                 </button>
                 <button type="submit" className="modal-submit-btn">
-                  નેટ બેંકિંગ / RTGS દ્વારા જમા કરો ▷
+                  {isGu ? 'નેટ બેંકિંગ / RTGS દ્વારા જમા કરો ▷' : 'Deposit via Net Banking / RTGS ▷'}
                 </button>
               </div>
             </form>
@@ -479,21 +561,25 @@ export default function TraderProfileSettings() {
         <div className="modal-backdrop" onClick={() => setShowHelpModal(false)}>
           <div className="modal-content-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>🎧 APMC વેપારી સહાયતા ડેસ્ક</h3>
+              <h3>🎧 {isGu ? 'APMC વેપારી સહાયતા ડેસ્ક' : 'APMC Trader Help Desk'}</h3>
               <button className="modal-close-btn" onClick={() => setShowHelpModal(false)}>
                 ✕
               </button>
             </div>
             <div className="modal-call-body">
               <p>
-                ગોંડલ અને રાજકોટ માર્કેટ યાર્ડ વેપારી સહાયતા ડેસ્ક પર આપનું સ્વાગત છે.
+                {isGu
+                  ? 'ગોંડલ અને રાજકોટ માર્કેટ યાર્ડ વેપારી સહાયતા ડેસ્ક પર આપનું સ્વાગત છે.'
+                  : 'Welcome to the Rajkot & Gondal APMC Trader Support Desk.'}
               </p>
               <div className="phone-display-box">
-                <span className="phone-label">ટોલ-ફ્રી હેલ્પલાઇન (સવારે ૮ થી રાત્રે ૮):</span>
+                <span className="phone-label">
+                  {isGu ? 'ટોલ-ફ્રી હેલ્પલાઇન (સવારે ૮ થી રાત્રે ૮):' : 'Toll-Free Helpline (8:00 AM to 8:00 PM):'}
+                </span>
                 <span className="phone-number">1800-543-388</span>
               </div>
               <p className="support-email-text">
-                📧 ઇમેઇલ: support@kisanbazaar.gujarat.gov.in
+                📧 {isGu ? 'ઇમેઇલ:' : 'Email:'} support@kisanbazaar.gujarat.gov.in
               </p>
               <div className="modal-actions-row">
                 <button
@@ -501,7 +587,7 @@ export default function TraderProfileSettings() {
                   className="modal-submit-btn"
                   onClick={() => setShowHelpModal(false)}
                 >
-                  બંધ કરો
+                  {isGu ? 'બંધ કરો' : 'Close'}
                 </button>
               </div>
             </div>

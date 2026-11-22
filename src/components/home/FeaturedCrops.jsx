@@ -91,7 +91,7 @@ const FeaturedCrops = () => {
               🌟 {lang === 'gu' ? 'ટોપ ખાસ ઓફર' : 'Top Special Offer'}
             </div>
             <h2 className="featured-pdf1__title">
-              {lang === 'gu' ? 'ટોપ ફીચર્ડ પાક (Top Featured Crops)' : 'Top Featured Crops'}
+              {lang === 'gu' ? 'ટોપ ફીચર્ડ પાક' : 'Top Featured Crops'}
             </h2>
             <p className="featured-pdf1__sub">
               {lang === 'gu'

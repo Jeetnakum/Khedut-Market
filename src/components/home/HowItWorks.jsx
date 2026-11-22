@@ -56,7 +56,7 @@ const HowItWorks = () => {
             {lang === 'gu' ? 'ખૂબ સરળ અને પારદર્શક પ્રક્રિયા' : 'Simple & Transparent Process'}
           </div>
           <h2 className="how-pdf1__title">
-            {lang === 'gu' ? 'કેવી રીતે કામ કરે છે? (How It Works)' : 'How It Works'}
+            {lang === 'gu' ? 'કેવી રીતે કામ કરે છે?' : 'How It Works'}
           </h2>
           <p className="how-pdf1__sub">
             {lang === 'gu'

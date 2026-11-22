@@ -11,6 +11,7 @@ const CropOfferPage = () => {
   const navigate = useNavigate();
   const { lang } = useLanguage();
   const { user } = useAuth();
+  const isGu = lang === 'gu';
 
   // Load crop from service
   const [crop, setCrop] = useState(() => traderService.getCropById(id || 'LOT-KB-9042'));
@@ -22,7 +23,6 @@ const CropOfferPage = () => {
   const [offerPriceMan, setOfferPriceMan] = useState(1700);
   const [deliveryDate, setDeliveryDate] = useState('2025-02-16');
   const [deliveryTerm, setDeliveryTerm] = useState('farm_gate');
-  const [showLabModal, setShowLabModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -50,24 +50,24 @@ const CropOfferPage = () => {
     if (isSaved) {
       traderService.removeFromWatchlist(crop.id);
       setIsSaved(false);
-      toast.success(lang === 'gu' ? 'વોચલિસ્ટમાંથી દૂર કર્યો' : 'Removed from Watchlist');
+      toast.success(isGu ? 'વોચલિસ્ટમાંથી દૂર કર્યો' : 'Removed from Watchlist');
     } else {
       traderService.addToWatchlist(crop);
       setIsSaved(true);
-      toast.success(lang === 'gu' ? '⭐ પાક વોચલિસ્ટમાં સેવ થયો!' : '⭐ Crop saved to Watchlist!');
+      toast.success(isGu ? '⭐ પાક વોચલિસ્ટમાં સેવ થયો!' : '⭐ Crop saved to Watchlist!');
     }
   };
 
   const handleSendOffer = (e) => {
     e.preventDefault();
     if (!offerPriceMan || offerPriceMan <= 0) {
-      toast.error(lang === 'gu' ? 'કૃપા કરીને માન્ય ઓફર ભાવ દાખલ કરો' : 'Please enter valid offer price');
+      toast.error(isGu ? 'કૃપા કરીને માન્ય ઓફર ભાવ દાખલ કરો' : 'Please enter a valid offer price');
       return;
     }
 
     setIsSubmitting(true);
     setTimeout(() => {
-      const deal = traderService.createDealOffer({
+      traderService.createDealOffer({
         cropId: crop.id,
         lotId: `#${crop.id}`,
         cropGu: crop.nameGu,
@@ -84,9 +84,9 @@ const CropOfferPage = () => {
 
       setIsSubmitting(false);
       toast.success(
-        lang === 'gu'
+        isGu
           ? `✅ ઔપચારિક ઑફર ₹${offerPriceMan}/મણ ખેડૂતને મોકલી દેવાઈ!`
-          : `✅ Formal Offer of ₹${offerPriceMan}/man sent to farmer!`
+          : `✅ Formal Offer of ₹${offerPriceMan}/20kg sent to farmer!`
       );
       navigate('/buyer/messages');
     }, 600);
@@ -94,41 +94,54 @@ const CropOfferPage = () => {
 
   const handleDownloadLabPDF = () => {
     toast.success(
-      lang === 'gu'
+      isGu
         ? '📄 APMC સત્તાવાર લેબ રિપોર્ટ (#GND-LAB-2025-8841) ડાઉનલોડ થઈ રહ્યો છે...'
         : '📄 Downloading Official APMC Lab Report PDF (#GND-LAB-2025-8841)...'
     );
   };
+
+  const cropTitle = isGu ? crop.nameGu : (crop.nameEn || crop.nameGu);
+  const farmerName = isGu ? (crop.farmer?.name || 'રમેશભાઈ કાનજીભાઈ પટેલ') : (crop.farmer?.nameEn || crop.farmer?.name || 'Rameshbhai K. Patel');
+  const farmerVillage = crop.farmer?.village || (isGu ? 'નવાગઢ' : 'Navagadh');
+  const farmerTaluka = crop.farmer?.taluka || (isGu ? 'જેતપુર' : 'Jetpur');
+  const farmerDistrict = crop.farmer?.district || (isGu ? 'રાજકોટ' : 'Rajkot');
 
   return (
     <div className="cop-page">
       {/* Top Breadcrumb & Status Bar */}
       <div className="cop-topbar">
         <div className="cop-breadcrumb">
-          <Link to="/" className="cop-bc-link">હોમ</Link>
+          <Link to="/" className="cop-bc-link">{isGu ? 'મુખ્ય પેજ' : 'Home'}</Link>
           <span className="cop-bc-sep">&gt;</span>
-          <Link to="/buyer/browse" className="cop-bc-link">બલ્ક માર્કેટપ્લેસ</Link>
+          <Link to="/buyer/browse" className="cop-bc-link">{isGu ? 'બલ્ક માર્કેટપ્લેસ' : 'Bulk Marketplace'}</Link>
           <span className="cop-bc-sep">&gt;</span>
-          <span className="cop-bc-curr">{crop.nameGu} (#{crop.id})</span>
+          <span className="cop-bc-curr">{cropTitle} (#{crop.id})</span>
         </div>
         <div className="cop-top-badges">
-          <span className="cop-badge-green">✓ ખેડૂત પ્રમાણિત (7/12 &amp; 8-A Verified)</span>
-          <span className="cop-badge-orange">⚡ તાત્કાલિક લોડિંગ ઉપલબ્ધ</span>
+          <span className="cop-badge-green">
+            {isGu ? '✓ ખેડૂત પ્રમાણિત (7/12 અને 8-અ માન્ય)' : '✓ Verified Farmer (7/12 & 8-A Verified)'}
+          </span>
+          <span className="cop-badge-orange">
+            {isGu ? '⚡ તાત્કાલિક લોડિંગ ઉપલબ્ધ' : '⚡ Instant Loading Available'}
+          </span>
         </div>
       </div>
 
       {/* Title & Metadata Header */}
       <div className="cop-header-section">
         <div className="cop-title-row">
-          <h1 className="cop-main-title">{crop.nameGu} ({crop.nameEn})</h1>
-          <span className="cop-grade-tag">{crop.grade || 'GRADE A સુપર પ્રીમિયમ'}</span>
+          <h1 className="cop-main-title">{cropTitle}</h1>
+          <span className="cop-grade-tag">
+            {crop.grade || (isGu ? 'ગ્રેડ A સુપર પ્રીમિયમ' : 'Grade A Super Premium')}
+          </span>
         </div>
         <p className="cop-sub-meta">
-          લોટ આઈડી: <strong className="text-white">#{crop.id}</strong> • નમૂનો સંગ્રહ: <span className="cop-hl-gold">{crop.sampleLocation}</span>
+          {isGu ? 'લોટ આઈડી:' : 'Lot ID:'} <strong className="text-white">#{crop.id}</strong> • {isGu ? 'નમૂનો સંગ્રહ:' : 'Sample Location:'}{' '}
+          <span className="cop-hl-gold">{isGu ? crop.sampleLocation : (crop.sampleLocationEn || 'Gondal APMC Yard')}</span>
         </p>
       </div>
 
-      {/* Main 2-Column Layout matching PDF Page 1 */}
+      {/* Main 2-Column Layout */}
       <div className="cop-grid">
         {/* ================= LEFT COLUMN ================= */}
         <div className="cop-left-col">
@@ -137,13 +150,17 @@ const CropOfferPage = () => {
             <div className="cop-main-image-wrap">
               <img
                 src={crop.images?.[activeImageIdx] || '/crops/cotton.jpg'}
-                alt={crop.nameGu}
+                alt={cropTitle}
                 className="cop-main-img"
               />
               <span className="cop-img-label">
-                📷 {activeImageIdx === 0 ? '૧. કપાસનો ઢગલો (Raw Cotton Heap) • 1080p HD' : `ફોટો ${activeImageIdx + 1} • ઉચ્ચ ગુણવત્તા`}
+                📷 {activeImageIdx === 0
+                  ? (isGu ? '૧. કપાસનો ઢગલો • 1080p HD' : '1. Raw Cotton Heap • 1080p HD')
+                  : (isGu ? `ફોટો ${activeImageIdx + 1} • ઉચ્ચ ગુણવત્તા` : `Photo ${activeImageIdx + 1} • High Quality`)}
               </span>
-              <span className="cop-img-count">5/5 ફોટા ઉપલબ્ધ</span>
+              <span className="cop-img-count">
+                {isGu ? '૫/૫ ફોટા ઉપલબ્ધ' : '5/5 Photos Available'}
+              </span>
             </div>
 
             {/* Thumbnails */}
@@ -154,7 +171,7 @@ const CropOfferPage = () => {
                 onClick={() => setActiveImageIdx(0)}
               >
                 <img src="/crops/cotton.jpg" alt="Thumb 1" />
-                <span>કાચો કપાસ</span>
+                <span>{isGu ? 'કાચો કપાસ' : 'Raw Crop'}</span>
               </button>
               <button
                 type="button"
@@ -162,7 +179,7 @@ const CropOfferPage = () => {
                 onClick={() => setActiveImageIdx(1)}
               >
                 <img src="/crops/cotton.jpg" alt="Thumb 2" />
-                <span>લેબ સેમ્પલ</span>
+                <span>{isGu ? 'લેબ સેમ્પલ' : 'Lab Sample'}</span>
               </button>
               <button
                 type="button"
@@ -170,7 +187,7 @@ const CropOfferPage = () => {
                 onClick={() => setActiveImageIdx(2)}
               >
                 <img src="/crops/cotton.jpg" alt="Thumb 3" />
-                <span>APMC કાંટો</span>
+                <span>{isGu ? 'APMC કાંટો' : 'Mandi Scale'}</span>
               </button>
               <button
                 type="button"
@@ -178,7 +195,7 @@ const CropOfferPage = () => {
                 onClick={() => setActiveImageIdx(3)}
               >
                 <img src="/crops/cotton.jpg" alt="Thumb 4" />
-                <span>ખેડૂત ગોડાઉન</span>
+                <span>{isGu ? 'ખેડૂત ગોડાઉન' : 'Warehouse'}</span>
               </button>
             </div>
           </div>
@@ -188,56 +205,74 @@ const CropOfferPage = () => {
             <div className="cop-card-head">
               <div className="cop-card-title">
                 <span className="cop-head-icon">🔬</span>
-                <h2>ટેકનિકલ સ્પષ્ટીકરણો (Quality &amp; Lab Report)</h2>
+                <h2>{isGu ? 'ટેકનિકલ સ્પષ્ટીકરણો (લેબ રિપોર્ટ)' : 'Technical Specifications (Lab Report)'}</h2>
               </div>
               <button
                 type="button"
                 className="cop-btn-pdf"
                 onClick={handleDownloadLabPDF}
               >
-                📥 લેબ રિપોર્ટ PDF
+                {isGu ? '📥 લેબ રિપોર્ટ PDF' : '📥 Lab Report PDF'}
               </button>
             </div>
 
             {/* 6-Grid Parameters */}
             <div className="cop-specs-grid">
               <div className="cop-spec-box">
-                <span className="cop-spec-lbl">ગ્રેડ રેટિંગ / Grade</span>
-                <strong className="cop-spec-val text-green">{crop.quality?.grade || 'Grade A પ્રીમિયમ'}</strong>
-                <span className="cop-spec-sub">{crop.quality?.gradeSub || 'સુપર વ્હાઇટ કલર'}</span>
+                <span className="cop-spec-lbl">{isGu ? 'ગ્રેડ રેટિંગ' : 'Grade Rating'}</span>
+                <strong className="cop-spec-val text-green">
+                  {isGu ? (crop.quality?.grade || 'Grade A પ્રીમિયમ') : 'Grade A Premium'}
+                </strong>
+                <span className="cop-spec-sub">
+                  {isGu ? (crop.quality?.gradeSub || 'સુપર વ્હાઇટ કલર') : 'Super White Color'}
+                </span>
               </div>
               <div className="cop-spec-box">
-                <span className="cop-spec-lbl">સ્ટેપલ લંબાઈ / Staple Length</span>
+                <span className="cop-spec-lbl">{isGu ? 'સ્ટેપલ લંબાઈ' : 'Staple Length'}</span>
                 <strong className="cop-spec-val">{crop.quality?.stapleLength || '29.5 mm'}</strong>
-                <span className="cop-spec-sub">{crop.quality?.stapleSub || 'સ્પિનિંગ માટે ઉત્તમ'}</span>
+                <span className="cop-spec-sub">
+                  {isGu ? (crop.quality?.stapleSub || 'સ્પિનિંગ માટે ઉત્તમ') : 'Ideal for Spinning'}
+                </span>
               </div>
               <div className="cop-spec-box">
-                <span className="cop-spec-lbl">માઇક્રોનેયર / Micronaire</span>
+                <span className="cop-spec-lbl">{isGu ? 'માઇક્રોનેયર' : 'Micronaire'}</span>
                 <strong className="cop-spec-val">{crop.quality?.micronaire || '3.8 MIC'}</strong>
-                <span className="cop-spec-sub">{crop.quality?.micronaireSub || 'પરફેક્ટ ફાઇબર પરિપક્વતા'}</span>
+                <span className="cop-spec-sub">
+                  {isGu ? (crop.quality?.micronaireSub || 'પરફેક્ટ ફાઇબર પરિપક્વતા') : 'Perfect Fiber Maturity'}
+                </span>
               </div>
               <div className="cop-spec-box">
-                <span className="cop-spec-lbl">ભેજ / Moisture</span>
+                <span className="cop-spec-lbl">{isGu ? 'ભેજ પ્રમાણ' : 'Moisture Content'}</span>
                 <strong className="cop-spec-val text-green">{crop.quality?.moisture || '7.2%'}</strong>
-                <span className="cop-spec-sub">{crop.quality?.moistureSub || 'સ્ટાન્ડર્ડ (< 8.5% થી ઓછું)'}</span>
+                <span className="cop-spec-sub">
+                  {isGu ? (crop.quality?.moistureSub || 'સ્ટાન્ડર્ડ (< 8.5% થી ઓછું)') : 'Standard (< 8.5%)'}
+                </span>
               </div>
               <div className="cop-spec-box">
-                <span className="cop-spec-lbl">કચરો / Trash Content</span>
+                <span className="cop-spec-lbl">{isGu ? 'કચરો (ટ્રેશ)' : 'Trash Content'}</span>
                 <strong className="cop-spec-val">{crop.quality?.trash || '< 2.0%'}</strong>
-                <span className="cop-spec-sub">{crop.quality?.trashSub || 'નહિવત પાન-ડાખળી'}</span>
+                <span className="cop-spec-sub">
+                  {isGu ? (crop.quality?.trashSub || 'નહિવત પાન-ડાખળી') : 'Negligible Twigs / Leaf'}
+                </span>
               </div>
               <div className="cop-spec-box">
-                <span className="cop-spec-lbl">તાકાત / Strength (GPT)</span>
+                <span className="cop-spec-lbl">{isGu ? 'રેશા તાકાત (Strength)' : 'Strength (GPT)'}</span>
                 <strong className="cop-spec-val">{crop.quality?.strength || '29.2 g/tex'}</strong>
-                <span className="cop-spec-sub">{crop.quality?.strengthSub || 'હાઇ ટેન્સાઇલ ક્ષમતા'}</span>
+                <span className="cop-spec-sub">
+                  {isGu ? (crop.quality?.strengthSub || 'હાઇ ટેન્સાઇલ ક્ષમતા') : 'High Tensile Strength'}
+                </span>
               </div>
             </div>
 
             {/* Lab Verification Certificate Banner */}
             <div className="cop-lab-banner">
-              <div className="cop-lab-badge">✓ APMC Certified</div>
+              <div className="cop-lab-badge">
+                {isGu ? '✓ APMC પ્રમાણિત' : '✓ APMC Certified'}
+              </div>
               <p className="cop-lab-text">
-                ગોંડલ APMC ટેસ્ટિંગ લેબ રિપોર્ટ જોડવામાં આવેલ: નમૂનો તા. <strong>{crop.quality?.labDate || '૧૨ ફેબ્રુઆરી ૨૦૨૫'}</strong> ના રોજ માન્ય APMC લેબોરેટરી નિરીક્ષક શ્રી ભાવેશભાઈ દ્વારા પ્રમાણિત કરાયેલ છે. ટેસ્ટ સ્લિપ સીરિયલ: <strong>{crop.quality?.labReportNo || '#GND-LAB-2025-8841'}</strong>.
+                {isGu
+                  ? `ગોંડલ APMC ટેસ્ટિંગ લેબ રિપોર્ટ જોડવામાં આવેલ: નમૂનો તા. ${crop.quality?.labDate || '૧૨ ફેબ્રુઆરી ૨૦૨૫'} ના રોજ માન્ય APMC લેબોરેટરી નિરીક્ષક શ્રી ભાવેશભાઈ દ્વારા પ્રમાણિત કરાયેલ છે. ટેસ્ટ સ્લિપ સીરિયલ: ${crop.quality?.labReportNo || '#GND-LAB-2025-8841'}.`
+                  : `Gondal APMC Testing Lab Report Attached: Sample tested and certified by authorized APMC Laboratory Inspector on ${crop.quality?.labDateEn || '12 Feb 2025'}. Test Slip Serial: ${crop.quality?.labReportNo || '#GND-LAB-2025-8841'}.`}
               </p>
             </div>
           </div>
@@ -247,29 +282,31 @@ const CropOfferPage = () => {
             <div className="cop-card-head">
               <div className="cop-card-title">
                 <span className="cop-head-icon">👨‍🌾</span>
-                <h2>ખેડૂત માહિતી અને લોકેશન (Farmer &amp; Logistics)</h2>
+                <h2>{isGu ? 'ખેડૂત માહિતી અને લોજિસ્ટિક્સ' : 'Farmer Information & Logistics'}</h2>
               </div>
-              <Link to={`/farmer/traders`} className="cop-link-verified">
-                ✓ વેરિફાઇડ પ્રોફાઇલ
+              <Link to="/farmer/traders" className="cop-link-verified">
+                {isGu ? '✓ વેરિફાઇડ પ્રોફાઇલ' : '✓ Verified Profile'}
               </Link>
             </div>
 
             <div className="cop-farmer-layout">
-              <div className="cop-farmer-avatar">{crop.farmer?.avatar || 'રપ'}</div>
+              <div className="cop-farmer-avatar">{crop.farmer?.avatar || (isGu ? 'રપ' : 'RP')}</div>
               <div className="cop-farmer-details">
                 <div className="cop-farmer-name-row">
-                  <h3 className="cop-farmer-name">{crop.farmer?.name}</h3>
-                  <span className="cop-tag-land">✓ {crop.farmer?.landVerified}</span>
+                  <h3 className="cop-farmer-name">{farmerName}</h3>
+                  <span className="cop-tag-land">
+                    {isGu ? `✓ ${crop.farmer?.landVerified || '૭/૧૨ પ્રમાણિત'}` : '✓ 7/12 Land Record Verified'}
+                  </span>
                 </div>
                 <div className="cop-farmer-info-list">
                   <p className="cop-f-info">
-                    📍 <strong>ગામ:</strong> {crop.farmer?.village}, <strong>તાલુકો:</strong> {crop.farmer?.taluka} ({crop.farmer?.district} જિલ્લો)
+                    📍 <strong>{isGu ? 'ગામ:' : 'Village:'}</strong> {farmerVillage}, <strong>{isGu ? 'તાલુકો:' : 'Taluka:'}</strong> {farmerTaluka} ({farmerDistrict} {isGu ? 'જિલ્લો' : 'District'})
                   </p>
                   <p className="cop-f-info">
-                    🛣️ <strong>ગોડાઉનથી હાઇવે અંતર:</strong> {crop.farmer?.highwayDist}
+                    🛣️ <strong>{isGu ? 'ગોડાઉનથી હાઇવે અંતર:' : 'Distance to Highway:'}</strong> {isGu ? (crop.farmer?.highwayDist || '૨.૫ કિમી પાકો રોડ') : '2.5 km paved road (Accessible to 16-wheelers)'}
                   </p>
                   <p className="cop-f-info">
-                    🤝 <strong>પ્લેટફોર્મ સાથે જોડાયેલ:</strong> {crop.farmer?.memberSince}
+                    🤝 <strong>{isGu ? 'પ્લેટફોર્મ સાથે જોડાયેલ:' : 'Member Since:'}</strong> {isGu ? (crop.farmer?.memberSince || 'છેલ્લા ૩ વર્ષથી (૪૯ સફળ સોદા)') : '3+ Years (49 completed deals)'}
                   </p>
                 </div>
               </div>
@@ -279,7 +316,10 @@ const CropOfferPage = () => {
             <div className="cop-access-strip">
               <div className="cop-access-icon">🚛</div>
               <div className="cop-access-text">
-                <strong>ટ્રાન્સપોર્ટ એક્સેસ:</strong> {crop.farmer?.taluka}-{crop.farmer?.district} નેશનલ હાઇવે નજીક, સીધા ખેતરે ૧૬-વ્હીલર ડામર રોડ સુવિધા.
+                <strong>{isGu ? 'ટ્રાન્સપોર્ટ સુવિધા:' : 'Transport Access:'}</strong>{' '}
+                {isGu
+                  ? `${farmerTaluka}-${farmerDistrict} નેશનલ હાઇવે નજીક, સીધા ખેતરે ૧૬-વ્હીલર ડામર રોડ ઉપલબ્ધ.`
+                  : `Located near National Highway, direct paved all-weather road access for up to 16-wheeler heavy trucks.`}
               </div>
             </div>
           </div>
@@ -292,27 +332,33 @@ const CropOfferPage = () => {
             <div className="cop-card-head">
               <div className="cop-card-title">
                 <span className="cop-head-icon">🧮</span>
-                <h2>ટ્રાન્સપોર્ટ અને કુલ ખર્ચ કેલ્ક્યુલેટર</h2>
+                <h2>{isGu ? 'ટ્રાન્સપોર્ટ અને કુલ ખર્ચ કેલ્ક્યુલેટર' : 'Freight & Landed Cost Calculator'}</h2>
               </div>
-              <span className="cop-tag-calc">લાઈવ ગણતરી</span>
+              <span className="cop-tag-calc">{isGu ? 'લાઈવ ગણતરી' : 'Live Calculation'}</span>
             </div>
 
             {/* Farmer Ask Rates Banner */}
             <div className="cop-rates-row">
               <div className="cop-rate-item">
-                <span className="cop-rate-lbl">ખેડૂતનો માંગેલ ભાવ (Farmer Rate)</span>
-                <span className="cop-rate-val text-green">₹{crop.farmerAskMan?.toLocaleString('gu-IN') || '૧,૭૨૦'} <small>/ મણ (૨૦ કિગ્રા)</small></span>
+                <span className="cop-rate-lbl">{isGu ? 'ખેડૂતનો માંગેલ ભાવ' : 'Farmer Asking Rate'}</span>
+                <span className="cop-rate-val text-green">
+                  ₹{(crop.farmerAskMan || 1720).toLocaleString(isGu ? 'gu-IN' : 'en-IN')}{' '}
+                  <small>{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</small>
+                </span>
               </div>
               <div className="cop-rate-item text-right">
-                <span className="cop-rate-lbl">ક્વિન્ટલ ભાવ</span>
-                <span className="cop-rate-val">₹{crop.farmerAskQtl?.toLocaleString('gu-IN') || '૮,૬૦૦'} <small>/ ક્વિન્ટલ</small></span>
+                <span className="cop-rate-lbl">{isGu ? 'ક્વિન્ટલ ભાવ' : 'Quintal Rate'}</span>
+                <span className="cop-rate-val">
+                  ₹{(crop.farmerAskQtl || 8600).toLocaleString(isGu ? 'gu-IN' : 'en-IN')}{' '}
+                  <small>{isGu ? '/ ક્વિન્ટલ' : '/ Quintal'}</small>
+                </span>
               </div>
             </div>
 
             {/* Purchase Volume Selector */}
             <div className="cop-vol-section">
               <label className="cop-vol-label">
-                ખરીદ જથ્થો (Purchase Volume):
+                {isGu ? 'ખરીદ જથ્થો:' : 'Purchase Volume:'}
                 <div className="cop-vol-input-wrap">
                   <input
                     type="number"
@@ -322,32 +368,32 @@ const CropOfferPage = () => {
                     onChange={(e) => setVolumeQtl(Math.max(1, Number(e.target.value) || 0))}
                     className="cop-vol-input"
                   />
-                  <span className="cop-vol-unit">ક્વિન્ટલ</span>
+                  <span className="cop-vol-unit">{isGu ? 'ક્વિન્ટલ' : 'Quintal'}</span>
                 </div>
               </label>
 
-              {/* Quick Preset Buttons matching PDF */}
+              {/* Quick Preset Buttons */}
               <div className="cop-preset-btns">
                 <button
                   type="button"
                   className={`cop-preset-btn ${volumeQtl === 50 ? 'active' : ''}`}
                   onClick={() => setVolumeQtl(50)}
                 >
-                  ૫૦ ક્વિન્ટલ (૨૫૦ મણ)
+                  {isGu ? '૫૦ ક્વિન્ટલ (૨૫૦ મણ)' : '50 Qtl (250 Man)'}
                 </button>
                 <button
                   type="button"
                   className={`cop-preset-btn ${volumeQtl === 350 ? 'active' : ''}`}
                   onClick={() => setVolumeQtl(350)}
                 >
-                  ૧,૭૫૦ મણ સમકક્ષ (૩૫૦ ક્વિ.)
+                  {isGu ? '૩૫૦ ક્વિ. (૧,૭૫૦ મણ)' : '350 Qtl (1,750 Man)'}
                 </button>
                 <button
                   type="button"
                   className={`cop-preset-btn ${volumeQtl === 1000 ? 'active' : ''}`}
                   onClick={() => setVolumeQtl(1000)}
                 >
-                  ૧,૦૦૦ ક્વિન્ટલ (૫,૦૦૦ મણ)
+                  {isGu ? '૧,૦૦૦ ક્વિ. (૫,૦૦૦ મણ)' : '1,000 Qtl (5,000 Man)'}
                 </button>
               </div>
             </div>
@@ -355,38 +401,44 @@ const CropOfferPage = () => {
             {/* Itemized Calculation Breakdown Table */}
             <div className="cop-breakdown-table">
               <div className="cop-bd-row">
-                <span className="cop-bd-lbl">માલની મૂળ કિંમત (Base Crop Cost):</span>
+                <span className="cop-bd-lbl">{isGu ? 'માલની મૂળ કિંમત:' : 'Base Crop Cost:'}</span>
                 <span className="cop-bd-val">₹{baseCropCost.toLocaleString('en-IN')}</span>
               </div>
               <div className="cop-bd-row">
                 <span className="cop-bd-lbl">
-                  અંદાજિત ટ્રક ભાડું ({crop.farmer?.taluka} થી ગોંડલ - ૩૫ કિમી): ⓘ
+                  {isGu
+                    ? `અંદાજિત ટ્રક ભાડું (${farmerTaluka} થી મંડી): ⓘ`
+                    : `Estimated Freight (${farmerTaluka} to Mandi): ⓘ`}
                 </span>
                 <span className="cop-bd-val">₹{estFreight.toLocaleString('en-IN')}</span>
               </div>
               <div className="cop-bd-row">
-                <span className="cop-bd-lbl">તોલમાપ અને લેબર ચાર્જિસ (Mandi Weighing &amp; Loading):</span>
+                <span className="cop-bd-lbl">{isGu ? 'તોલમાપ અને લોડિંગ ચાર્જ:' : 'Weighbridge & Loading Charges:'}</span>
                 <span className="cop-bd-val">₹{mandiWeighing.toLocaleString('en-IN')}</span>
               </div>
               <div className="cop-bd-row">
-                <span className="cop-bd-lbl">કિસાનબજાર એસ્ક્રો પ્લેટફોર્મ ફી (0.15%):</span>
+                <span className="cop-bd-lbl">{isGu ? 'કિસાનબજાર એસ્ક્રો પ્લેટફોર્મ ફી (0.15%):' : 'KisanBazaar Escrow Fee (0.15%):'}</span>
                 <span className="cop-bd-val">₹{platformFee.toLocaleString('en-IN')}</span>
               </div>
 
               {/* Total Landed Cost Row */}
               <div className="cop-total-box">
                 <div className="cop-total-left">
-                  <span className="cop-total-lbl">કુલ લેન્ડેડ ખર્ચ (TOTAL LANDED COST)</span>
+                  <span className="cop-total-lbl">{isGu ? 'કુલ લેન્ડેડ ખર્ચ' : 'TOTAL LANDED COST'}</span>
                   <span className="cop-total-num">₹{totalLandedCost.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="cop-total-right">
-                  <span className="cop-per-man-lbl">અંદાજિત પડતર ભાવ</span>
-                  <span className="cop-per-man-val text-green">₹{landedRateMan.toLocaleString('en-IN')} / મણ</span>
+                  <span className="cop-per-man-lbl">{isGu ? 'અંદાજિત પડતર ભાવ' : 'Est. Landed Rate'}</span>
+                  <span className="cop-per-man-val text-green">
+                    ₹{landedRateMan.toLocaleString('en-IN')} {isGu ? '/ મણ' : '/ 20 kg'}
+                  </span>
                 </div>
               </div>
 
               <p className="cop-calc-disclaimer">
-                * ડિલિવરી સ્થળ અને વાસ્તવિક વજન અનુસાર આખરી રકમમાં નજીવો ફેરફાર થઈ શકે છે.
+                {isGu
+                  ? '* ડિલિવરી સ્થળ અને વાસ્તવિક વજન અનુસાર આખરી રકમમાં નજીવો ફેરફાર થઈ શકે છે.'
+                  : '* Final landed cost may slightly vary based on exact destination distance and weighbridge slip.'}
               </p>
             </div>
           </div>
@@ -396,16 +448,18 @@ const CropOfferPage = () => {
             <div className="cop-offer-head">
               <div className="cop-offer-head-left">
                 <span className="cop-head-icon">🤝</span>
-                <h3>ભાવ પ્રસ્તાવ મોકલો (Send Formal Offer)</h3>
+                <h3>{isGu ? 'ભાવ પ્રસ્તાવ મોકલો' : 'Send Formal Offer'}</h3>
               </div>
-              <span className="cop-resp-sub">ખેડૂત સીધો તમારા બોક્સનો રિસ્પોન્સ આપશે</span>
+              <span className="cop-resp-sub">
+                {isGu ? 'ખેડૂત સીધો તમારા પ્રસ્તાવનો રિસ્પોન્સ આપશે' : 'Farmer responds directly to your formal bid'}
+              </span>
             </div>
 
             <form onSubmit={handleSendOffer} className="cop-offer-form">
               {/* Offer Price Input */}
               <div className="cop-form-group">
                 <label className="cop-form-label">
-                  તમારો ઑફર ભાવ દાખલ કરો (Your Offer Price):
+                  {isGu ? 'તમારો ઑફર ભાવ દાખલ કરો:' : 'Enter Your Offer Price:'}
                 </label>
                 <div className="cop-price-input-row">
                   <div className="cop-cur-wrap">
@@ -416,12 +470,14 @@ const CropOfferPage = () => {
                       onChange={(e) => setOfferPriceMan(Number(e.target.value) || 0)}
                       className="cop-price-input"
                     />
-                    <span className="cop-cur-unit">/ મણ (૨૦ કિગ્રા)</span>
+                    <span className="cop-cur-unit">{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</span>
                   </div>
                   <div className="cop-diff-badge">
-                    <span className="cop-diff-ask">ખેડૂતનો દર: ₹{crop.farmerAskMan || 1720}</span>
+                    <span className="cop-diff-ask">
+                      {isGu ? `ખેડૂત દર: ₹${crop.farmerAskMan || 1720}` : `Farmer Ask: ₹${crop.farmerAskMan || 1720}`}
+                    </span>
                     <span className={`cop-diff-val ${priceDiff >= 0 ? 'text-green' : 'text-red'}`}>
-                      તફાવત: {priceDiff > 0 ? `+₹${priceDiff}` : `-₹${Math.abs(priceDiff)}`} / મણ
+                      {isGu ? 'તફાવત:' : 'Diff:'} {priceDiff > 0 ? `+₹${priceDiff}` : `-₹${Math.abs(priceDiff)}`} {isGu ? '/ મણ' : '/ man'}
                     </span>
                   </div>
                 </div>
@@ -430,7 +486,7 @@ const CropOfferPage = () => {
               {/* Expected Delivery Date */}
               <div className="cop-form-group">
                 <label className="cop-form-label">
-                  અપેક્ષિત ડિલિવરી તારીખ (Expected Delivery Date):
+                  {isGu ? 'અપેક્ષિત ડિલિવરી તારીખ:' : 'Expected Delivery Date:'}
                 </label>
                 <input
                   type="date"
@@ -442,7 +498,9 @@ const CropOfferPage = () => {
 
               {/* Delivery Terms Radios */}
               <div className="cop-form-group">
-                <label className="cop-form-label">ડિલિવરી શરત (Delivery Terms):</label>
+                <label className="cop-form-label">
+                  {isGu ? 'ડિલિવરી શરત:' : 'Delivery Terms:'}
+                </label>
                 <div className="cop-delivery-radios">
                   <label className={`cop-radio-chip ${deliveryTerm === 'farm_gate' ? 'active' : ''}`}>
                     <input
@@ -455,7 +513,7 @@ const CropOfferPage = () => {
                     <span className="cop-rc-dot"></span>
                     <div>
                       <strong>Farm Gate</strong>
-                      <span>ખેતરેથી સીધો ઉપાડ</span>
+                      <span>{isGu ? 'ખેતરેથી સીધો ઉપાડ' : 'Direct Farm Pickup'}</span>
                     </div>
                   </label>
                   <label className={`cop-radio-chip ${deliveryTerm === 'mill_gate' ? 'active' : ''}`}>
@@ -469,7 +527,7 @@ const CropOfferPage = () => {
                     <span className="cop-rc-dot"></span>
                     <div>
                       <strong>Mill Gate</strong>
-                      <span>જીનિંગ મિલ પર પહોંચ</span>
+                      <span>{isGu ? 'જીનિંગ મિલ પર પહોંચ' : 'Delivered to Mill'}</span>
                     </div>
                   </label>
                 </div>
@@ -477,9 +535,11 @@ const CropOfferPage = () => {
 
               {/* Escrow Payment Condition Box */}
               <div className="cop-escrow-box">
-                <span className="cop-escrow-title">ચુકવણી શરત (Escrow Payment Condition):</span>
+                <span className="cop-escrow-title">
+                  {isGu ? 'ચુકવણી શરત (એસ્ક્રો ગેરંટી):' : 'Payment Condition (Escrow Protected):'}
+                </span>
                 <p className="cop-escrow-text">
-                  🛡️ ડિજિટલ વજન સ્લિપ બાદ ૨૪ કલાકમાં RTGS બેંક ટ્રાન્સફર
+                  🛡️ {isGu ? 'ડિજિટલ વજન સ્લિપ બાદ ૨૪ કલાકમાં RTGS બેંક ટ્રાન્સફર' : 'Direct RTGS Bank Transfer within 24 hours of Digital Weighbridge Slip'}
                 </p>
               </div>
 
@@ -489,24 +549,28 @@ const CropOfferPage = () => {
                 disabled={isSubmitting}
                 className="cop-btn-submit-offer"
               >
-                {isSubmitting ? 'પ્રક્રિયા ચાલુ છે...' : '▶ ઔપચારિક ઑફર સબમિટ કરો (Send Formal Offer)'}
+                {isSubmitting
+                  ? (isGu ? 'પ્રક્રિયા ચાલુ છે...' : 'Submitting Offer...')
+                  : (isGu ? '▶ ઔપચારિક ઑફર સબમિટ કરો' : '▶ Submit Formal Offer')}
               </button>
 
-              {/* Dual Action Buttons matching PDF */}
+              {/* Dual Action Buttons */}
               <div className="cop-action-dual">
                 <button
                   type="button"
                   className="cop-btn-chat"
                   onClick={() => navigate('/buyer/messages')}
                 >
-                  💬 ખેડૂત સાથે ચેટ (Chat)
+                  💬 {isGu ? 'ખેડૂત સાથે ચેટ' : 'Chat with Farmer'}
                 </button>
                 <button
                   type="button"
                   className={`cop-btn-save ${isSaved ? 'saved' : ''}`}
                   onClick={handleToggleWatchlist}
                 >
-                  {isSaved ? '✓ વોચલિસ્ટમાં સેવ કરેલ' : '🔖 વોચલિસ્ટમાં સેવ'}
+                  {isSaved
+                    ? (isGu ? '✓ વોચલિસ્ટમાં સેવ કરેલ' : '✓ Saved in Watchlist')
+                    : (isGu ? '🔖 વોચલિસ્ટમાં સેવ' : '🔖 Save to Watchlist')}
                 </button>
               </div>
             </form>
@@ -514,18 +578,22 @@ const CropOfferPage = () => {
         </div>
       </div>
 
-      {/* Bottom Trader Buyer Protection Banner matching PDF */}
+      {/* Bottom Trader Buyer Protection Banner */}
       <div className="cop-protection-banner">
         <div className="cop-prot-left">
           <span className="cop-prot-shield">🛡️</span>
           <div>
-            <h4>કિસાનબજાર વેપારી સુરક્ષા કવચ (Trader Buyer Protection)</h4>
-            <p>ગુણવત્તા મેળ ખાતી ન હોય તો ૧૦૦% એસ્ક્રો રિફંડ ગેરંટી અને તુરંત મધ્યસ્થી સેવા.</p>
+            <h4>{isGu ? 'કિસાનબજાર વેપારી સુરક્ષા કવચ' : 'KisanBazaar Trader Protection Cover'}</h4>
+            <p>
+              {isGu
+                ? 'ગુણવત્તા મેળ ખાતી ન હોય તો ૧૦૦% એસ્ક્રો રિફંડ ગેરંટી અને તુરંત મધ્યસ્થી સેવા.'
+                : '100% Escrow refund guarantee and immediate APMC dispute resolution if lot quality differs from lab report.'}
+            </p>
           </div>
         </div>
         <div className="cop-prot-right">
-          <span>હેલ્પલાઇન સહાય: <strong>1800-543-388</strong></span>
-          <a href="#terms" className="cop-prot-link">નિયમો વાંચો (Terms)</a>
+          <span>{isGu ? 'સહાયતા હેલ્પલાઇન:' : 'Helpline Support:'} <strong>1800-543-388</strong></span>
+          <a href="#terms" className="cop-prot-link">{isGu ? 'નિયમો વાંચો' : 'Read Terms'}</a>
         </div>
       </div>
     </div>

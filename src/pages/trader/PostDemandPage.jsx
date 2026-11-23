@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { traderService } from '../../services/traderService';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './PostDemandPage.css';
 
@@ -269,7 +270,7 @@ export default function PostDemandPage() {
                     />
                     <span className="qty-unit-pill">{isGu ? 'ક્વિન્ટલ' : 'Quintal'}</span>
                     <div className="man-calc-badge">
-                      {isGu ? 'અંદાજે' : 'Approx.'} {(quantityQtl * 5).toLocaleString('en-IN')} {isGu ? 'મણ' : 'Man'}
+                      {isGu ? 'અંદાજે' : 'Approx.'} {formatNumber(quantityQtl * 5, isGu)} {isGu ? 'મણ' : 'Man'}
                     </div>
                   </div>
                   <label className="small-lot-checkbox">
@@ -308,8 +309,8 @@ export default function PostDemandPage() {
                   </div>
                   <span className="field-meta-info green-info">
                     {isGu
-                      ? `ℹ️ રાજકોટ યાર્ડ મોડલ ભાવ કરતાં +₹${targetPrice - 1340 > 0 ? targetPrice - 1340 : 0} વધુ (ખેડૂતો તરફથી ૮૦% વધુ ઝડપી પ્રતિસાદ મળશે)`
-                      : `ℹ️ +₹${targetPrice - 1340 > 0 ? targetPrice - 1340 : 0} above Mandi modal rate (Receives 80% faster farmer response)`}
+                      ? `ℹ️ રાજકોટ યાર્ડ મોડલ ભાવ કરતાં +${formatPrice(targetPrice - 1340 > 0 ? targetPrice - 1340 : 0, true)} વધુ (ખેડૂતો તરફથી ૮૦% વધુ ઝડપી પ્રતિસાદ મળશે)`
+                      : `ℹ️ +${formatPrice(targetPrice - 1340 > 0 ? targetPrice - 1340 : 0, false)} above Mandi modal rate (Receives 80% faster farmer response)`}
                   </span>
                 </div>
 
@@ -334,15 +335,15 @@ export default function PostDemandPage() {
                           onClick={() => handleLocationToggle(loc.id)}
                         >
                           {isSelected ? '✓' : '+'} {isGu ? loc.nameGu : loc.nameEn}{' '}
-                          {isSelected && `(${loc.count} ${isGu ? 'ખેડૂત' : 'farmers'})`}
+                          {isSelected && `(${formatNumber(loc.count, isGu)} ${isGu ? 'ખેડૂત' : 'farmers'})`}
                         </button>
                       );
                     })}
                   </div>
                   <span className="reach-summary-text">
                     📢 {isGu
-                      ? `કુલ ${totalReachCount.toLocaleString('en-IN')}+ પ્રમાણિત ખેડૂતો સુધી તમારા ભાવની માહિતી પહોંચશે.`
-                      : `Your requirement will reach ${totalReachCount.toLocaleString('en-IN')}+ verified farmers.`}
+                      ? `કુલ ${formatNumber(totalReachCount, true)}+ પ્રમાણિત ખેડૂતો સુધી તમારા ભાવની માહિતી પહોંચશે.`
+                      : `Your requirement will reach ${formatNumber(totalReachCount, false)}+ verified farmers.`}
                   </span>
                 </div>
 
@@ -467,8 +468,8 @@ export default function PostDemandPage() {
               </div>
               <p className="preview-desc">
                 {isGu
-                  ? `પસંદ કરેલા ${totalReachCount.toLocaleString('en-IN')}+ ખેડૂતોના મોબાઇલ પર નીચે મુજબ સીધો મેસેજ મળશે:`
-                  : `${totalReachCount.toLocaleString('en-IN')}+ verified farmers will see this notification:`}
+                  ? `પસંદ કરેલા ${formatNumber(totalReachCount, true)}+ ખેડૂતોના મોબાઇલ પર નીચે મુજબ સીધો મેસેજ મળશે:`
+                  : `${formatNumber(totalReachCount, false)}+ verified farmers will see this notification:`}
               </p>
 
               {/* Realistic Smartphone Frame */}
@@ -509,13 +510,13 @@ export default function PostDemandPage() {
                         <div className="wa-detail-row">
                           <span>📦 {isGu ? 'જથ્થો:' : 'Quantity:'}</span>
                           <strong>
-                            {quantityQtl} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} ({(quantityQtl * 5).toLocaleString('en-IN')} {isGu ? 'મણ' : 'Man'})
+                            {formatNumber(quantityQtl, isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} ({formatNumber(quantityQtl * 5, isGu)} {isGu ? 'મણ' : 'Man'})
                           </strong>
                         </div>
                         <div className="wa-detail-row">
                           <span>💰 {isGu ? 'ભાવ ઓફર:' : 'Price Offer:'}</span>
                           <strong className="wa-price-gold">
-                            ₹{targetPrice?.toLocaleString('en-IN')} / {isGu ? 'મણ' : '20kg'}
+                            {formatPrice(targetPrice, isGu)} / {isGu ? 'મણ' : '20kg'}
                           </strong>
                         </div>
                         <div className="wa-detail-row">

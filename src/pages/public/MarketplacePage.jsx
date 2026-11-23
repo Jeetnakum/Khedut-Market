@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatNumber, formatPrice } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './MarketplacePage.css';
 
@@ -748,10 +749,10 @@ const MarketplacePage = () => {
                     <div className="mkt-card__price-row">
                       <div className="mkt-price-left">
                         <span className="mkt-price-label">
-                          {lang === 'gu' ? 'ભાવ (પ્રતિ 20 કિલો મણ):' : 'Price (per 20 kg):'}
+                          {lang === 'gu' ? 'ભાવ (૨૦ કિલો મણ દીઠ):' : 'Price (per 20 kg):'}
                         </span>
                         <div className="mkt-price-amount">
-                          <span className="mkt-price-num">₹{crop.price20kg.toLocaleString()}</span>
+                          <span className="mkt-price-num">{formatPrice(crop.price20kg, lang === 'gu')}</span>
                           <span className="mkt-price-unit">{lang === 'gu' ? '/ મણ' : '/ 20kg'}</span>
                         </div>
                       </div>

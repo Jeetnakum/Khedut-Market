@@ -7,16 +7,17 @@ import './Navbar.css';
 
 /* ---- Live APMC Ticker Data with clean bilingual support ---- */
 const TICKER_ITEMS = [
-  { apmcGu: 'રાજકોટ યાર્ડ', apmcEn: 'Rajkot Mandi', cropGu: 'કપાસ શંકર', cropEn: 'Shankar Cotton', rangeGu: '₹1,480 - ₹1,745 / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,480 - ₹1,745 / 20 kg', change: '+₹35', up: true },
-  { apmcGu: 'ગોંડલ યાર્ડ', apmcEn: 'Gondal Mandi', cropGu: 'મગફળી G-20', cropEn: 'Groundnut G-20', rangeGu: '₹1,340 - ₹1,410 / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,340 - ₹1,410 / 20 kg', change: '+₹18', up: true },
-  { apmcGu: 'ઊંઝા ગંજબજાર', apmcEn: 'Unjha Market', cropGu: 'જીરૂ આબુ રોડ', cropEn: 'Cumin Seed', rangeGu: '₹5,200 - ₹5,850 / ૨૦ કિ.ગ્રા.', rangeEn: '₹5,200 - ₹5,850 / 20 kg', change: '+₹110', up: true },
-  { apmcGu: 'મહુવા માર્કેટ', apmcEn: 'Mahuva Mandi', cropGu: 'સફેદ તલ', cropEn: 'White Sesame', rangeGu: '₹2,800 - ₹3,100 / ૨૦ કિ.ગ્રા.', rangeEn: '₹2,800 - ₹3,100 / 20 kg', change: '+₹45', up: true },
-  { apmcGu: 'ડીસા યાર્ડ', apmcEn: 'Deesa Mandi', cropGu: 'રાયડો દેશી', cropEn: 'Desi Mustard', rangeGu: '₹1,080 - ₹1,180 / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,080 - ₹1,180 / 20 kg', change: '-₹10', up: false },
-  { apmcGu: 'અમરેલી યાર્ડ', apmcEn: 'Amreli Mandi', cropGu: 'તલ સફેદ', cropEn: 'Sesame White', rangeGu: '₹2,600 - ₹2,950 / ૨૦ કિ.ગ્રા.', rangeEn: '₹2,600 - ₹2,950 / 20 kg', change: '+₹20', up: true },
+  { apmcGu: 'રાજકોટ યાર્ડ', apmcEn: 'Rajkot Mandi', cropGu: 'કપાસ શંકર', cropEn: 'Shankar Cotton', rangeGu: '₹૧,૪૮૦ - ₹૧,૭૪૫ / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,480 - ₹1,745 / 20 kg', changeGu: '+₹૩૫', changeEn: '+₹35', up: true },
+  { apmcGu: 'ગોંડલ યાર્ડ', apmcEn: 'Gondal Mandi', cropGu: 'મગફળી G-20', cropEn: 'Groundnut G-20', rangeGu: '₹૧,૩૪૦ - ₹૧,૪૧૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,340 - ₹1,410 / 20 kg', changeGu: '+₹૧૮', changeEn: '+₹18', up: true },
+  { apmcGu: 'ઊંઝા ગંજબજાર', apmcEn: 'Unjha Market', cropGu: 'જીરૂ આબુ રોડ', cropEn: 'Cumin Seed', rangeGu: '₹૫,૨૦૦ - ₹૫,૮૫૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹5,200 - ₹5,850 / 20 kg', changeGu: '+₹૧૧૦', changeEn: '+₹110', up: true },
+  { apmcGu: 'મહુવા માર્કેટ', apmcEn: 'Mahuva Mandi', cropGu: 'સફેદ તલ', cropEn: 'White Sesame', rangeGu: '₹૨,૮૦૦ - ₹૩,૧૦૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹2,800 - ₹3,100 / 20 kg', changeGu: '+₹૪૫', changeEn: '+₹45', up: true },
+  { apmcGu: 'ડીસા યાર્ડ', apmcEn: 'Deesa Mandi', cropGu: 'રાયડો દેશી', cropEn: 'Desi Mustard', rangeGu: '₹૧,૦૮૦ - ₹૧,૧૮૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,080 - ₹1,180 / 20 kg', changeGu: '-₹૧૦', changeEn: '-₹10', up: false },
+  { apmcGu: 'અમરેલી યાર્ડ', apmcEn: 'Amreli Mandi', cropGu: 'તલ સફેદ', cropEn: 'Sesame White', rangeGu: '₹૨,૬૦૦ - ₹૨,૯૫૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹2,600 - ₹2,950 / 20 kg', changeGu: '+₹૨૦', changeEn: '+₹20', up: true },
 ];
 
 const ApmcTicker = () => {
   const { lang } = useLanguage();
+  const isGu = lang === 'gu';
   const items = [...TICKER_ITEMS, ...TICKER_ITEMS];
 
   return (
@@ -25,7 +26,7 @@ const ApmcTicker = () => {
         {/* Fixed Left Badge */}
         <div className="apmc-ticker__badge">
           <span className="ticker-dot"></span>
-          <span>{lang === 'gu' ? 'લાઈવ મંડી ભાવ (APMC)' : 'LIVE MANDI RATES (APMC)'}</span>
+          <span>{isGu ? 'લાઈવ મંડી ભાવ (APMC)' : 'LIVE MANDI RATES (APMC)'}</span>
         </div>
 
         {/* Scrolling Items */}
@@ -33,11 +34,11 @@ const ApmcTicker = () => {
           <div className="apmc-ticker__track">
             {items.map((item, idx) => (
               <span key={idx} className="apmc-ticker__item">
-                <span className="apmc-ticker__market">{lang === 'gu' ? item.apmcGu : item.apmcEn}:</span>
-                <span className="apmc-ticker__crop">{lang === 'gu' ? item.cropGu : item.cropEn}</span>
-                <span className="apmc-ticker__price">{lang === 'gu' ? item.rangeGu : item.rangeEn}</span>
+                <span className="apmc-ticker__market">{isGu ? item.apmcGu : item.apmcEn}:</span>
+                <span className="apmc-ticker__crop">{isGu ? item.cropGu : item.cropEn}</span>
+                <span className="apmc-ticker__price">{isGu ? item.rangeGu : item.rangeEn}</span>
                 <span className={`apmc-ticker__change ${item.up ? 'up' : 'down'}`}>
-                  {item.up ? '▲' : '▼'} {item.change}
+                  {item.up ? '▲' : '▼'} {isGu ? item.changeGu : item.changeEn}
                 </span>
                 <span className="apmc-ticker__sep">|</span>
               </span>
@@ -47,7 +48,7 @@ const ApmcTicker = () => {
 
         {/* Pinned Right Update Timestamp */}
         <div className="apmc-ticker__timestamp">
-          <span>⏱️ {lang === 'gu' ? 'અપડેટ: ૭ મિનિટ પહેલા' : 'Updated: 7 min ago'}</span>
+          <span>⏱️ {isGu ? 'અપડેટ: ૭ મિનિટ પહેલા' : 'Updated: 7 min ago'}</span>
         </div>
       </div>
     </div>
@@ -236,7 +237,7 @@ const Navbar = () => {
             {!isAuthenticated && (
               <a href="tel:1800543388" className="navbar__helpline-pill" title="Toll-Free Helpline">
                 <span className="hl-icon">📞</span>
-                <span className="hl-num">1800-543-388</span>
+                <span className="hl-num">{lang === 'gu' ? '૧૮૦૦-૫૪૩-૩૮૮' : '1800-543-388'}</span>
               </a>
             )}
 

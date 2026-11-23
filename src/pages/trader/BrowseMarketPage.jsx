@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import traderService from '../../services/traderService';
 import './BrowseMarketPage.css';
@@ -525,11 +526,11 @@ const BrowseMarketPage = () => {
                         <div className="bmp-cc-price-box">
                           <span className="bmp-cc-price-lbl">{isGu ? 'અપેક્ષિત ભાવ' : 'Expected Rate'}</span>
                           <strong className="bmp-cc-price-val">
-                            ₹{(crop.farmerAskMan || 1720).toLocaleString(isGu ? 'gu-IN' : 'en-IN')}{' '}
+                            {formatPrice(crop.farmerAskMan || 1720, isGu)}{' '}
                             <small>{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</small>
                           </strong>
                           <span className="bmp-cc-price-qtl">
-                            ₹{(crop.farmerAskQtl || 8600).toLocaleString(isGu ? 'gu-IN' : 'en-IN')} {isGu ? '/ ક્વિન્ટલ' : '/ Quintal'}
+                            {formatPrice(crop.farmerAskQtl || 8600, isGu)} {isGu ? '/ ક્વિન્ટલ' : '/ Quintal'}
                           </span>
                         </div>
                       </div>
@@ -539,23 +540,23 @@ const BrowseMarketPage = () => {
                         <div className="bmp-grid-cell">
                           <span className="bmp-cell-lbl">{isGu ? 'કુલ જથ્થો' : 'Bulk Volume'}</span>
                           <strong className="bmp-cell-val text-green">
-                            {crop.volumeQtl} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} ({crop.volumeMan} {isGu ? 'મણ' : 'Man'})
+                            {formatNumber(crop.volumeQtl, isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} ({formatNumber(crop.volumeMan, isGu)} {isGu ? 'મણ' : 'Man'})
                           </strong>
                         </div>
                         <div className="bmp-grid-cell">
                           <span className="bmp-cell-lbl">{isGu ? 'હાર્વેસ્ટ તારીખ' : 'Harvest Date'}</span>
-                          <strong className="bmp-cell-val">{crop.harvestDate}</strong>
+                          <strong className="bmp-cell-val">{isGu ? crop.harvestDate : (crop.harvestDateEn || formatDigits(crop.harvestDate, false))}</strong>
                         </div>
                         <div className="bmp-grid-cell">
                           <span className="bmp-cell-lbl">{isGu ? 'લેબ ભેજ' : 'Lab Moisture'}</span>
                           <strong className="bmp-cell-val text-green">
-                            {crop.quality?.moisture || '૭.૪%'} <small>{isGu ? '(માનક સ્તર < ૮%)' : '(< 8% Standard)'}</small>
+                            {formatDigits(crop.quality?.moisture || (isGu ? '૭.૪%' : '7.4%'), isGu)} <small>{isGu ? '(માનક સ્તર < ૮%)' : '(< 8% Standard)'}</small>
                           </strong>
                         </div>
                         <div className="bmp-grid-cell">
                           <span className="bmp-cell-lbl">{isGu ? 'સ્ટેપલ / વિશેષતા' : 'Staple / Specs'}</span>
                           <strong className="bmp-cell-val">
-                            {crop.quality?.stapleLength || crop.quality?.oilContent || crop.quality?.purity || (isGu ? 'પ્રીમિયમ ગ્રેડ' : 'Premium Grade')}
+                            {formatDigits(crop.quality?.stapleLength || crop.quality?.oilContent || crop.quality?.purity || (isGu ? 'પ્રીમિયમ ગ્રેડ' : 'Premium Grade'), isGu)}
                           </strong>
                         </div>
                       </div>
@@ -613,11 +614,11 @@ const BrowseMarketPage = () => {
               <button type="button" className="bmp-pg-btn" disabled>
                 {isGu ? '< પાછળ' : '< Prev'}
               </button>
-              <button type="button" className="bmp-pg-btn active">1</button>
-              <button type="button" className="bmp-pg-btn">2</button>
-              <button type="button" className="bmp-pg-btn">3</button>
+              <button type="button" className="bmp-pg-btn active">{isGu ? '૧' : '1'}</button>
+              <button type="button" className="bmp-pg-btn">{isGu ? '૨' : '2'}</button>
+              <button type="button" className="bmp-pg-btn">{isGu ? '૩' : '3'}</button>
               <span className="bmp-pg-dots">...</span>
-              <button type="button" className="bmp-pg-btn">87</button>
+              <button type="button" className="bmp-pg-btn">{isGu ? '૮૭' : '87'}</button>
               <button type="button" className="bmp-pg-btn">
                 {isGu ? 'આગળ >' : 'Next >'}
               </button>
@@ -667,7 +668,7 @@ const BrowseMarketPage = () => {
             <form onSubmit={handleSubmitQuickOffer} className="bmp-modal-form">
               <p className="bmp-mf-sub">
                 {isGu ? 'ખેડૂત:' : 'Farmer:'} <strong>{isGu ? selectedCrop.farmer?.name : (selectedCrop.farmer?.nameEn || selectedCrop.farmer?.name)}</strong> • {isGu ? 'પૂછેલ ભાવ:' : 'Ask Rate:'}{' '}
-                <strong className="text-green">₹{selectedCrop.farmerAskMan}/{isGu ? 'મણ' : '20kg'}</strong>
+                <strong className="text-green">{formatPrice(selectedCrop.farmerAskMan, isGu)}/{isGu ? 'મણ' : '20kg'}</strong>
               </p>
               <div className="bmp-mf-group">
                 <label>
@@ -695,7 +696,7 @@ const BrowseMarketPage = () => {
               </div>
               <div className="bmp-mf-total">
                 <span>{isGu ? 'અંદાજિત સોદા મૂલ્ય:' : 'Est. Deal Value:'}</span>
-                <strong>₹{((quickVolume * 5) * quickOfferPrice).toLocaleString('en-IN')}</strong>
+                <strong>{formatPrice((quickVolume * 5) * quickOfferPrice, isGu)}</strong>
               </div>
               <div className="bmp-modal-actions">
                 <button

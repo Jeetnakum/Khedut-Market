@@ -1,11 +1,21 @@
 import { createContext, useContext, useState, useCallback } from 'react';
+import {
+  toGuDigits,
+  toEnDigits,
+  formatDigits,
+  formatNumber,
+  formatPrice,
+} from '../utils/numberUtils';
 
 /* ============================================================
    LANGUAGE CONTEXT — Gujarati ↔ English
    Usage:
-     const { lang, t, toggleLang, setLanguage } = useLanguage();
+     const { lang, t, toggleLang, setLanguage, formatNumber, formatPrice, formatDigits } = useLanguage();
      lang === 'gu' | 'en'
      t('key')  → returns translated string
+     formatPrice(1720) → '₹૧,૭૨૦' (gu) or '₹1,720' (en)
+     formatNumber(350) → '૩૫૦' (gu) or '350' (en)
+     formatDigits('7.4%') → '૭.૪%' (gu) or '7.4%' (en)
    ============================================================ */
 
 export const TRANSLATIONS = {
@@ -82,8 +92,25 @@ export const LanguageProvider = ({ children }) => {
     return entry[lang] ?? entry['en'];
   }, [lang]);
 
+  const isGu = lang === 'gu';
+
+  const fnFormatNumber = useCallback((num) => formatNumber(num, isGu), [isGu]);
+  const fnFormatPrice = useCallback((num, unit = '') => formatPrice(num, isGu, unit), [isGu]);
+  const fnFormatDigits = useCallback((val) => formatDigits(val, isGu), [isGu]);
+
   return (
-    <LanguageContext.Provider value={{ lang, toggleLang, setLanguage, t }}>
+    <LanguageContext.Provider value={{
+      lang,
+      isGu,
+      toggleLang,
+      setLanguage,
+      t,
+      formatNumber: fnFormatNumber,
+      formatPrice: fnFormatPrice,
+      formatDigits: fnFormatDigits,
+      toGuDigits,
+      toEnDigits
+    }}>
       {children}
     </LanguageContext.Provider>
   );

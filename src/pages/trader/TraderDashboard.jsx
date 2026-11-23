@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import traderService from '../../services/traderService';
 import './TraderDashboard.css';
@@ -225,10 +226,10 @@ const TraderDashboard = () => {
                   {/* Crop details */}
                   <div className="td-di-crop-row">
                     <span className="td-di-crop-name">
-                      {isGu ? deal.cropGu : (deal.cropEn || deal.cropGu)} @ <strong>₹{deal.agreedPriceMan || deal.traderBidMan}/{isGu ? 'મણ' : '20kg'}</strong>
+                      {isGu ? deal.cropGu : (deal.cropEn || deal.cropGu)} @ <strong>{formatPrice(deal.agreedPriceMan || deal.traderBidMan, isGu)}/{isGu ? 'મણ' : '20kg'}</strong>
                     </span>
                     {deal.counterDiff && (
-                      <span className="td-di-diff-badge">{deal.counterDiff}</span>
+                      <span className="td-di-diff-badge">{formatDigits(deal.counterDiff, isGu)}</span>
                     )}
                   </div>
 
@@ -244,7 +245,7 @@ const TraderDashboard = () => {
                     )}
                     {deal.milestones?.[2]?.time && (
                       <span className="td-di-pill text-gold">
-                        ⏰ {isGu ? `ધર્મકાંટા પહોંચ: ${deal.milestones[2].time}` : `Weighbridge arrival: ${deal.milestones[2].time}`}
+                        ⏰ {isGu ? `ધર્મકાંટા પહોંચ: ${formatDigits(deal.milestones[2].time, isGu)}` : `Weighbridge arrival: ${formatDigits(deal.milestones[2].time, false)}`}
                       </span>
                     )}
                   </div>
@@ -253,10 +254,10 @@ const TraderDashboard = () => {
                   {deal.status === 'counter' && (
                     <div className="td-counter-box">
                       <p className="td-cb-text">
-                        📢 <strong>{isGu ? 'ખેડૂતે કાઉન્ટર ઓફર મોકલી છે:' : 'Farmer sent a counter offer:'}</strong> ₹{deal.farmerCounterMan}/{isGu ? 'મણ' : '20kg'} ({isGu ? 'યાર્ડ ભાવ આધારિત' : 'Based on Mandi benchmark'})
+                        📢 <strong>{isGu ? 'ખેડૂતે કાઉન્ટર ઓફર મોકલી છે:' : 'Farmer sent a counter offer:'}</strong> {formatPrice(deal.farmerCounterMan, isGu)}/{isGu ? 'મણ' : '20kg'} ({isGu ? 'યાર્ડ ભાવ આધારિત' : 'Based on Mandi benchmark'})
                       </p>
                       <span className="td-cb-expiry">
-                        ⏱️ {isGu ? `ઓફર સમાપ્તિ: ${deal.expiryTime || 'આજે સાંજે ૫:૦૦ વાગ્યા સુધી'}` : `Offer valid: ${deal.expiryTime || 'Today by 5:00 PM'}`}
+                        ⏱️ {isGu ? `ઓફર સમાપ્તિ: ${formatDigits(deal.expiryTime || 'આજે સાંજે ૫:૦૦ વાગ્યા સુધી', true)}` : `Offer valid: ${formatDigits(deal.expiryTime || 'Today by 5:00 PM', false)}`}
                       </span>
                     </div>
                   )}
@@ -317,7 +318,7 @@ const TraderDashboard = () => {
                           className="td-btn-accept"
                           onClick={() => handleAcceptCounter(deal.id, deal.farmerCounterMan)}
                         >
-                          ✓ {isGu ? `સ્વીકારો (₹${deal.farmerCounterMan})` : `Accept (₹${deal.farmerCounterMan})`}
+                          ✓ {isGu ? `સ્વીકારો (${formatPrice(deal.farmerCounterMan, isGu)})` : `Accept (${formatPrice(deal.farmerCounterMan, isGu)})`}
                         </button>
                         <button
                           type="button"
@@ -425,7 +426,7 @@ const TraderDashboard = () => {
                     <span className="td-ai-qty">{isGu ? 'જથ્થો: ૨૨૦ ક્વિન્ટલ • વિઠ્ઠલભાઈ' : 'Qty: 220 Quintal • Vithalbhai'}</span>
                   </div>
                   <div className="text-right">
-                    <span className="td-ai-price">₹૧,૭૧૦/{isGu ? 'મણ' : '20kg'}</span>
+                    <span className="td-ai-price">{isGu ? '₹૧,૭૧૦' : '₹1,710'}/{isGu ? 'મણ' : '20kg'}</span>
                     <button
                       type="button"
                       className="td-btn-mini-offer"
@@ -445,7 +446,7 @@ const TraderDashboard = () => {
                     <span className="td-ai-qty">{isGu ? 'જથ્થો: ૧૬૫ ક્વિન્ટલ • પોપટભાઈ' : 'Qty: 165 Quintal • Popatbhai'}</span>
                   </div>
                   <div className="text-right">
-                    <span className="td-ai-price">₹૧,૩૮૫/{isGu ? 'મણ' : '20kg'}</span>
+                    <span className="td-ai-price">{isGu ? '₹૧,૩૮૫' : '₹1,385'}/{isGu ? 'મણ' : '20kg'}</span>
                     <button
                       type="button"
                       className="td-btn-mini-offer"
@@ -465,7 +466,7 @@ const TraderDashboard = () => {
                     <span className="td-ai-qty">{isGu ? 'જથ્થો: ૧૪૦ બોરી • ભગવાનભાઈ' : 'Qty: 140 Bags • Bhagwanbhai'}</span>
                   </div>
                   <div className="text-right">
-                    <span className="td-ai-price">₹૫,૩૮૦/{isGu ? 'મણ' : '20kg'}</span>
+                    <span className="td-ai-price">{isGu ? '₹૫,૩૮૦' : '₹5,380'}/{isGu ? 'મણ' : '20kg'}</span>
                     <button
                       type="button"
                       className="td-btn-mini-offer"

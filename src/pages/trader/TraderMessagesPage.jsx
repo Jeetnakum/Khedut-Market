@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { traderService } from '../../services/traderService';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './TraderMessagesPage.css';
 
@@ -189,7 +190,7 @@ Digital Seal: Sealed by APMC Digital System.
     loadDeals();
     toast.success(
       isGu
-        ? 'RTGS ચૂકવણી ₹30,10,000 સફળતાપૂર્વક પ્રોસેસ થઈ ગઈ!'
+        ? 'RTGS ચૂકવણી ₹૩૦,૧૦,૦૦૦ સફળતાપૂર્વક પ્રોસેસ થઈ ગઈ!'
         : 'RTGS payment of ₹30,10,000 processed successfully!',
       { icon: '🏛️' }
     );
@@ -312,22 +313,22 @@ Digital Seal: Sealed by APMC Digital System.
 
                     <div className="thread-crop-line">
                       <span className="crop-title">{dCrop?.split('(')[0]}</span>
-                      <span className="crop-vol">{deal.volumeQtl} {isGu ? 'ક્વિન્ટલ' : 'Qtl'}</span>
+                      <span className="crop-vol">{formatNumber(deal.volumeQtl, isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'}</span>
                     </div>
 
                     <div className="thread-badge-line">
                       {isAccepted && (
                         <span className="thread-status-badge badge-accepted">
                           {isGu
-                            ? `✓ ડીલ સ્વીકારેલ: ₹${deal.agreedPriceMan}/મણ`
-                            : `✓ Deal Accepted: ₹${deal.agreedPriceMan}/20kg`}
+                            ? `✓ ડીલ સ્વીકારેલ: ${formatPrice(deal.agreedPriceMan, isGu)}/મણ`
+                            : `✓ Deal Accepted: ${formatPrice(deal.agreedPriceMan, isGu)}/20kg`}
                         </span>
                       )}
                       {isCounter && (
                         <span className="thread-status-badge badge-counter">
                           {isGu
-                            ? `💬 ખેડૂતનો પ્રત્યુત્તર: ₹${deal.farmerCounterMan || 5420}`
-                            : `💬 Farmer Counter: ₹${deal.farmerCounterMan || 5420}`}
+                            ? `💬 ખેડૂતનો પ્રત્યુત્તર: ${formatPrice(deal.farmerCounterMan || 5420, isGu)}`
+                            : `💬 Farmer Counter: ${formatPrice(deal.farmerCounterMan || 5420, isGu)}`}
                         </span>
                       )}
                       {deal.status === 'pending' && (
@@ -427,24 +428,24 @@ Digital Seal: Sealed by APMC Digital System.
               <div className="agreement-col">
                 <span className="col-label">{isGu ? 'કુલ જથ્થો' : 'Total Quantity'}</span>
                 <span className="col-main-val">{activeDeal.volumeQtl} {isGu ? 'ક્વિન્ટલ' : 'Qtl'}</span>
-                <span className="col-sub-text">({activeDeal.volumeMan || activeDeal.volumeQtl * 5} {isGu ? 'મણ' : 'Man'})</span>
+                <span className="col-sub-text">({formatNumber(activeDeal.volumeMan || activeDeal.volumeQtl * 5, isGu)} {isGu ? 'મણ' : 'Man'})</span>
               </div>
 
               <div className="agreement-col">
                 <span className="col-label">{isGu ? 'સંમત ભાવ' : 'Agreed Rate'}</span>
                 <span className="col-main-val price-gold">
-                  ₹{activeDeal.agreedPriceMan?.toLocaleString('en-IN')}{' '}
+                  {formatPrice(activeDeal.agreedPriceMan, isGu)}{' '}
                   <span className="rate-unit">{isGu ? '/ ૨૦ કિગ્રા' : '/ 20 kg'}</span>
                 </span>
                 <span className="col-sub-text">
-                  {isGu ? 'બજાર દર:' : 'Market Rate:'} ₹{activeDeal.marketRateMan || 1680}
+                  {isGu ? 'બજાર દર:' : 'Market Rate:'} {formatPrice(activeDeal.marketRateMan || 1680, isGu)}
                 </span>
               </div>
 
               <div className="agreement-col">
                 <span className="col-label">{isGu ? 'કુલ સોદા મૂલ્ય' : 'Total Deal Value'}</span>
                 <span className="col-main-val total-green">
-                  ₹{activeDeal.totalDealValue?.toLocaleString('en-IN')}
+                  {formatPrice(activeDeal.totalDealValue, isGu)}
                 </span>
                 <span className="col-sub-pill escrow-pill">
                   {isGu ? 'એસ્કો ગેરંટી ઉપલબ્ધ' : 'Escrow Protected'}

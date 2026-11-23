@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useLanguage } from '../../context/LanguageContext';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './PricesPage.css';
 
@@ -29,27 +30,27 @@ const MANDI_HIGHLIGHTS = [
   {
     apmcGu: 'ઊંઝા APMC',
     apmcEn: 'Unjha APMC',
-    tagGu: '+₹85 તેજી',
+    tagGu: '+₹૮૫ તેજી',
     tagEn: '+₹85 Bullish',
     tagClass: 'tag-up',
-    titleGu: 'ઊંઝા જીરૂ (Unjha Cumin)',
+    titleGu: 'ઊંઝા દેશી જીરૂ',
     titleEn: 'Unjha Cumin Seeds',
-    priceRangeGu: '₹5,400 - ₹5,850 / મણ',
+    priceRangeGu: '₹૫,૪૦૦ - ₹૫,૮૫૦ / મણ',
     priceRangeEn: '₹5,400 - ₹5,850 / 20kg',
-    arrivalGu: '14,500 બોરી',
+    arrivalGu: '૧૪,૫૦૦ બોરી',
     arrivalEn: '14,500 Bags',
   },
   {
     apmcGu: 'રાજકોટ APMC',
     apmcEn: 'Rajkot APMC',
-    tagGu: '+₹20 સુધારો',
+    tagGu: '+₹૨૦ સુધારો',
     tagEn: '+₹20 Gain',
     tagClass: 'tag-up',
-    titleGu: 'રાજકોટ શંકર કપાસ (Rajkot Cotton)',
+    titleGu: 'રાજકોટ શંકર કપાસ',
     titleEn: 'Rajkot Shankar-6 Cotton',
-    priceRangeGu: '₹1,650 - ₹1,740 / મણ',
+    priceRangeGu: '₹૧,૬૫૦ - ₹૧,૭૪૦ / મણ',
     priceRangeEn: '₹1,650 - ₹1,740 / 20kg',
-    arrivalGu: '32,000 મણ',
+    arrivalGu: '૩૨,૦૦૦ મણ',
     arrivalEn: '32,000 Man',
   },
   {
@@ -58,11 +59,11 @@ const MANDI_HIGHLIGHTS = [
     tagGu: 'સ્થિર',
     tagEn: 'Stable',
     tagClass: 'tag-neutral',
-    titleGu: 'ગોંડલ મગફળી જી-20 (Gondal Groundnut)',
+    titleGu: 'ગોંડલ મગફળી જી-૨૦',
     titleEn: 'Gondal Groundnut G-20',
-    priceRangeGu: '₹1,320 - ₹1,410 / મણ',
+    priceRangeGu: '₹૧,૩૨૦ - ₹૧,૪૧૦ / મણ',
     priceRangeEn: '₹1,320 - ₹1,410 / 20kg',
-    arrivalGu: '18,200 ગુણી',
+    arrivalGu: '૧૮,૨૦૦ ગુણી',
     arrivalEn: '18,200 Bags',
   },
 ];
@@ -191,30 +192,31 @@ const DAILY_RATES_DATA = [
 
 const APMC_OPTIONS = [
   { gu: 'બધા APMC માર્કેટ યાર્ડ', en: 'All APMC Market Yards' },
-  { gu: 'રાજકોટ (Rajkot APMC)', en: 'Rajkot APMC' },
-  { gu: 'ઊંઝા (Unjha APMC)', en: 'Unjha APMC' },
-  { gu: 'ગોંડલ (Gondal APMC)', en: 'Gondal APMC' },
-  { gu: 'ડીસા (Deesa APMC)', en: 'Deesa APMC' },
-  { gu: 'અમરેલી (Amreli APMC)', en: 'Amreli APMC' },
-  { gu: 'પાટણ (Patan APMC)', en: 'Patan APMC' },
-  { gu: 'જામજોધપુર (Jamjodhpur APMC)', en: 'Jamjodhpur APMC' },
+  { gu: 'રાજકોટ માર્કેટ યાર્ડ', en: 'Rajkot APMC' },
+  { gu: 'ઊંઝા ગંજબજાર', en: 'Unjha APMC' },
+  { gu: 'ગોંડલ માર્કેટ યાર્ડ', en: 'Gondal APMC' },
+  { gu: 'ડીસા માર્કેટ યાર્ડ', en: 'Deesa APMC' },
+  { gu: 'અમરેલી માર્કેટ યાર્ડ', en: 'Amreli APMC' },
+  { gu: 'પાટણ માર્કેટ યાર્ડ', en: 'Patan APMC' },
+  { gu: 'જામજોધપુર યાર્ડ', en: 'Jamjodhpur APMC' },
 ];
 
 const COMMODITY_OPTIONS = [
-  { gu: 'બધા પાક (All Commodities)', en: 'All Commodities' },
-  { gu: 'કપાસ (Cotton / Shankar-6)', en: 'Cotton (Shankar-6)' },
-  { gu: 'જીરૂ (Cumin Seed)', en: 'Cumin Seed' },
-  { gu: 'મગફળી (Groundnut G-20)', en: 'Groundnut G-20' },
-  { gu: 'બટાકા (Potato)', en: 'Potato' },
-  { gu: 'સફેદ તલ (White Sesame)', en: 'White Sesame' },
-  { gu: 'રાયડો (Mustard)', en: 'Mustard Seeds' },
-  { gu: 'ચણા (Chickpeas)', en: 'Chickpeas' },
+  { gu: 'બધા પાક', en: 'All Commodities' },
+  { gu: 'કપાસ (શંકર-૬)', en: 'Cotton (Shankar-6)' },
+  { gu: 'જીરૂ (આબુ રોડ)', en: 'Cumin Seed' },
+  { gu: 'મગફળી (જી-૨૦)', en: 'Groundnut G-20' },
+  { gu: 'બટાકા', en: 'Potato' },
+  { gu: 'સફેદ તલ', en: 'White Sesame' },
+  { gu: 'રાયડો', en: 'Mustard Seeds' },
+  { gu: 'ચણા', en: 'Chickpeas' },
 ];
 
 const PricesPage = () => {
   const { lang } = useLanguage();
-  const [selectedApmc, setSelectedApmc] = useState('રાજકોટ (Rajkot APMC)');
-  const [selectedCrop, setSelectedCrop] = useState('કપાસ (Cotton / Shankar-6)');
+  const isGu = lang === 'gu';
+  const [selectedApmc, setSelectedApmc] = useState('રાજકોટ માર્કેટ યાર્ડ');
+  const [selectedCrop, setSelectedCrop] = useState('કપાસ (શંકર-૬)');
   const [selectedDate, setSelectedDate] = useState('2025-03-12');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -385,16 +387,16 @@ const PricesPage = () => {
 
             <div className="pp-chart-stats">
               <div className="pp-chart-stat-item">
-                <span className="cs-label">{lang === 'gu' ? 'સૌથી ઊંચો ભાવ (High)' : 'Highest Rate'}</span>
-                <span className="cs-val text-green">₹1,740</span>
+                <span className="cs-label">{isGu ? 'સૌથી ઊંચો ભાવ' : 'Highest Rate'}</span>
+                <span className="cs-val text-green">{isGu ? '₹૧,૭૪૦' : '₹1,740'}</span>
               </div>
               <div className="pp-chart-stat-item">
-                <span className="cs-label">{lang === 'gu' ? 'સૌથી નીચો ભાવ (Low)' : 'Lowest Rate'}</span>
-                <span className="cs-val text-red">₹1,630</span>
+                <span className="cs-label">{isGu ? 'સૌથી નીચો ભાવ' : 'Lowest Rate'}</span>
+                <span className="cs-val text-red">{isGu ? '₹૧,૬૩૦' : '₹1,630'}</span>
               </div>
               <div className="pp-chart-stat-item">
-                <span className="cs-label">{lang === 'gu' ? 'સરેરાશ મોડલ (Modal Avg)' : 'Modal Average'}</span>
-                <span className="cs-val text-blue">₹1,685</span>
+                <span className="cs-label">{isGu ? 'સરેરાશ મોડલ ભાવ' : 'Modal Average'}</span>
+                <span className="cs-val text-blue">{isGu ? '₹૧,૬૮૫' : '₹1,685'}</span>
               </div>
             </div>
           </div>
@@ -406,7 +408,7 @@ const PricesPage = () => {
                 <XAxis dataKey="day" stroke="#64748b" tick={{ fontSize: 12, fontWeight: 600 }} />
                 <YAxis domain={[1580, 1760]} stroke="#64748b" tick={{ fontSize: 12 }} />
                 <Tooltip
-                  formatter={(val) => [`₹${val} ${lang === 'gu' ? '/ મણ' : '/ 20kg'}`, lang === 'gu' ? 'મોડલ ભાવ' : 'Modal Price']}
+                  formatter={(val) => [`${formatPrice(val, isGu)} ${isGu ? '/ મણ' : '/ 20kg'}`, isGu ? 'મોડલ ભાવ' : 'Modal Price']}
                   contentStyle={{ background: '#1e293b', color: '#fff', borderRadius: '8px', border: 'none' }}
                 />
                 <Line
@@ -427,19 +429,19 @@ const PricesPage = () => {
           <div className="pp-table-header-row">
             <div>
               <h2 className="pp-table-title">
-                {lang === 'gu'
-                  ? 'દૈનિક મંડી ભાવ પત્રક (APMC Daily Rate Sheet)'
+                {isGu
+                  ? 'દૈનિક મંડી ભાવ પત્રક'
                   : 'APMC Daily Rate Sheet'}
               </h2>
               <span className="pp-table-sub">
-                {lang === 'gu'
+                {isGu
                   ? 'તમામ ભાવ ૨૦ કિલોગ્રામ (૧ મણ) દીઠ દર્શાવેલ છે. માર્કેટ યાર્ડ સત્તાવાર અહેવાલ મુજબ.'
                   : 'All rates are per 20 kg (1 Man). Verified as per official APMC yard bulletins.'}
               </span>
             </div>
 
             <span className="pp-verified-tag">
-              ✓ 7/12 & APMC Verified
+              {isGu ? '✓ ૭/૧૨ અને APMC માન્ય' : '✓ 7/12 & APMC Verified'}
             </span>
           </div>
 
@@ -447,42 +449,42 @@ const PricesPage = () => {
             <table className="pp-rates-table">
               <thead>
                 <tr>
-                  <th>{lang === 'gu' ? 'માર્કેટ યાર્ડ (APMC YARD)' : 'APMC Yard'}</th>
-                  <th>{lang === 'gu' ? 'પાકનું નામ (CROP VARIETY)' : 'Crop Variety'}</th>
-                  <th>{lang === 'gu' ? 'દૈનિક આવક (DAILY ARRIVAL)' : 'Daily Arrival'}</th>
-                  <th>{lang === 'gu' ? 'ન્યૂનતમ ભાવ (MIN)' : 'Min Rate'}</th>
-                  <th>{lang === 'gu' ? 'મહત્તમ ભાવ (MAX)' : 'Max Rate'}</th>
-                  <th>{lang === 'gu' ? 'સરેરાશ મોડલ (MODAL AVG)' : 'Modal Avg'}</th>
-                  <th>{lang === 'gu' ? '૨૪ કલાક ફેરફાર (TREND)' : '24h Trend'}</th>
-                  <th>{lang === 'gu' ? 'વિગત' : 'Action'}</th>
+                  <th>{isGu ? 'માર્કેટ યાર્ડ' : 'APMC Yard'}</th>
+                  <th>{isGu ? 'પાકનું નામ' : 'Crop Variety'}</th>
+                  <th>{isGu ? 'દૈનિક આવક' : 'Daily Arrival'}</th>
+                  <th>{isGu ? 'ન્યૂનતમ ભાવ' : 'Min Rate'}</th>
+                  <th>{isGu ? 'મહત્તમ ભાવ' : 'Max Rate'}</th>
+                  <th>{isGu ? 'સરેરાશ મોડલ ભાવ' : 'Modal Avg'}</th>
+                  <th>{isGu ? '૨૪ કલાક ટ્રેન્ડ' : '24h Trend'}</th>
+                  <th>{isGu ? 'વિગત' : 'Action'}</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredRates.map((r) => (
                   <tr key={r.id}>
                     <td className="cell-apmc">
-                      🏢 {lang === 'gu' ? r.apmcGu : r.apmcEn}
+                      🏢 {isGu ? r.apmcGu : r.apmcEn}
                     </td>
                     <td className="cell-crop">
-                      <div className="crop-title-bold">{lang === 'gu' ? r.cropGu : r.cropEn}</div>
-                      <span className={`grade-tag ${r.gradeClass}`}>{lang === 'gu' ? r.gradeGu : r.gradeEn}</span>
+                      <div className="crop-title-bold">{isGu ? r.cropGu : r.cropEn}</div>
+                      <span className={`grade-tag ${r.gradeClass}`}>{isGu ? r.gradeGu : r.gradeEn}</span>
                     </td>
                     <td className="cell-arrival">
-                      {lang === 'gu' ? r.arrivalGu : r.arrivalEn}
+                      {isGu ? r.arrivalGu : r.arrivalEn}
                     </td>
                     <td className="cell-price">
-                      ₹{r.min.toLocaleString()}
+                      {formatPrice(r.min, isGu)}
                     </td>
                     <td className="cell-price">
-                      ₹{r.max.toLocaleString()}
+                      {formatPrice(r.max, isGu)}
                     </td>
                     <td className="cell-modal">
-                      ₹{r.modal.toLocaleString()}
+                      {formatPrice(r.modal, isGu)}
                     </td>
                     <td className="cell-trend">
                       <span className={`trend-badge ${r.trendUp === true ? 'up' : r.trendUp === false ? 'down' : 'neutral'}`}>
                         {r.trendUp === true ? '▲ ' : r.trendUp === false ? '▼ ' : '▬ '}
-                        {r.trend}
+                        {formatDigits(r.trend, isGu)}
                       </span>
                     </td>
                     <td>

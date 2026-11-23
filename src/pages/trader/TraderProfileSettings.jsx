@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { traderService } from '../../services/traderService';
+import { formatNumber, formatPrice } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './TraderProfileSettings.css';
 
@@ -77,8 +78,8 @@ export default function TraderProfileSettings() {
     setShowEscrowModal(false);
     toast.success(
       isGu
-        ? `₹${amt.toLocaleString('en-IN')} એસ્કો ગેરંટી બેલેન્સમાં સફળતાપૂર્વક જમા થયા!`
-        : `₹${amt.toLocaleString('en-IN')} successfully deposited to Escrow Guarantee balance!`,
+        ? `${formatPrice(amt, true)} એસ્કો ગેરંટી બેલેન્સમાં સફળતાપૂર્વક જમા થયા!`
+        : `${formatPrice(amt, false)} successfully deposited to Escrow Guarantee balance!`,
       { icon: '🏛️' }
     );
   };
@@ -315,7 +316,7 @@ export default function TraderProfileSettings() {
                 </span>
                 <div className="capacity-display-row">
                   <span className="capacity-val">
-                    {(profile.dailyCapacityQtl || 1500).toLocaleString('en-IN')}{' '}
+                    {formatNumber(profile.dailyCapacityQtl || 1500, isGu)}{' '}
                     {isGu ? 'ક્વિન્ટલ / દિવસ' : 'Quintals / Day'}
                   </span>
                   <span className="capacity-badge">
@@ -381,7 +382,7 @@ export default function TraderProfileSettings() {
 
                 <div className="escrow-amount-row">
                   <span className="escrow-big-num">
-                    ₹{(profile.escrowBalance || 2500000).toLocaleString('en-IN')}
+                    {formatPrice(profile.escrowBalance || 2500000, isGu)}
                   </span>
                   <button
                     className="topup-escrow-btn"
@@ -535,7 +536,7 @@ export default function TraderProfileSettings() {
               <div className="escrow-modal-calc">
                 <span>{isGu ? 'નવું કુલ બેલેન્સ:' : 'New Total Balance:'}</span>
                 <strong>
-                  ₹{((profile.escrowBalance || 2500000) + (Number(escrowDepositAmt) || 0)).toLocaleString('en-IN')}
+                  {formatPrice((profile.escrowBalance || 2500000) + (Number(escrowDepositAmt) || 0), isGu)}
                 </strong>
               </div>
 

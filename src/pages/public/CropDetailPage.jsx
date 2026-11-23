@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatNumber, formatPrice } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './CropDetailPage.css';
 
@@ -362,7 +363,7 @@ const CropDetailPage = () => {
                   {lang === 'gu' ? 'ખેડૂતનો માંગેલ ભાવ:' : 'Farmer Listed Price:'}
                 </span>
                 <div className="rate-main">
-                  ₹{ratePerMan} <span className="rate-unit">{lang === 'gu' ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</span>
+                  {formatPrice(ratePerMan, lang === 'gu')} <span className="rate-unit">{lang === 'gu' ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</span>
                 </div>
               </div>
               <div className="text-right">
@@ -370,7 +371,7 @@ const CropDetailPage = () => {
                   {lang === 'gu' ? 'ક્વિન્ટલ ભાવ:' : 'Per Quintal:'}
                 </span>
                 <div className="rate-qtl">
-                  ₹{ratePerQtl.toLocaleString()} {lang === 'gu' ? '/ ક્વિન્ટલ' : '/ Qtl'}
+                  {formatPrice(ratePerQtl, lang === 'gu')} {lang === 'gu' ? '/ ક્વિન્ટલ' : '/ Qtl'}
                 </div>
               </div>
             </div>
@@ -382,7 +383,7 @@ const CropDetailPage = () => {
                   {lang === 'gu' ? 'ખરીદ જથ્થો (Purchase Volume):' : 'Purchase Quantity:'}
                 </label>
                 <div className="volume-display">
-                  <strong>{volumeQtl}</strong> <span>{lang === 'gu' ? 'ક્વિન્ટલ' : 'Quintal'}</span>
+                  <strong>{formatNumber(volumeQtl, lang === 'gu')}</strong> <span>{lang === 'gu' ? 'ક્વિન્ટલ' : 'Quintal'}</span>
                 </div>
               </div>
 
@@ -397,9 +398,9 @@ const CropDetailPage = () => {
               />
 
               <div className="slider-ticks">
-                <span>50 Qtl</span>
-                <span className="active">{volumeQtl * 5} {lang === 'gu' ? 'મણ સમકક્ષ' : 'Man equiv.'}</span>
-                <span>1,000 Qtl</span>
+                <span>{formatNumber(50, lang === 'gu')} Qtl</span>
+                <span className="active">{formatNumber(volumeQtl * 5, lang === 'gu')} {lang === 'gu' ? 'મણ સમકક્ષ' : 'Man equiv.'}</span>
+                <span>{formatNumber(1000, lang === 'gu')} Qtl</span>
               </div>
             </div>
 
@@ -407,19 +408,19 @@ const CropDetailPage = () => {
             <div className="cd-calc-breakdown">
               <div className="breakdown-row">
                 <span>{lang === 'gu' ? 'માલની મૂળ કિંમત (Base Crop Cost):' : 'Base Crop Cost:'}</span>
-                <strong>₹{baseCost.toLocaleString()}</strong>
+                <strong>{formatPrice(baseCost, lang === 'gu')}</strong>
               </div>
               <div className="breakdown-row">
                 <span>{lang === 'gu' ? 'અંદાજિત ટ્રક ભાડું (જેતપુર થી ગોંડલ - ૩૫ કિમી):' : 'Estimated Freight (Jetpur to Gondal - 35km):'}</span>
-                <strong>₹{truckFreight.toLocaleString()}</strong>
+                <strong>{formatPrice(truckFreight, lang === 'gu')}</strong>
               </div>
               <div className="breakdown-row">
                 <span>{lang === 'gu' ? 'તોલમાપ અને લેબર ચાર્જિસ (Mandi Weighing & Loading):' : 'Weighbridge & Loading Charges:'}</span>
-                <strong>₹{mandiWeighing.toLocaleString()}</strong>
+                <strong>{formatPrice(mandiWeighing, lang === 'gu')}</strong>
               </div>
               <div className="breakdown-row">
                 <span>{lang === 'gu' ? 'કિસાનબજાર એસ્ક્રો ફી (0.15%):' : 'Escrow Platform Fee (0.15%):'}</span>
-                <strong>₹{escrowFee.toLocaleString()}</strong>
+                <strong>{formatPrice(escrowFee, lang === 'gu')}</strong>
               </div>
 
               <div className="breakdown-total">
@@ -427,7 +428,7 @@ const CropDetailPage = () => {
                   <span className="total-lbl">
                     {lang === 'gu' ? 'કુલ લેન્ડેડ ખર્ચ (TOTAL LANDED COST):' : 'TOTAL LANDED COST:'}
                   </span>
-                  <div className="total-num">₹{totalLandedCost.toLocaleString()}</div>
+                  <div className="total-num">{formatPrice(totalLandedCost, lang === 'gu')}</div>
                 </div>
                 <div className="text-right">
                   <span className="total-lbl">

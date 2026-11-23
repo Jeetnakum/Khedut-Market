@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import traderService from '../../services/traderService';
 import './CropOfferPage.css';
@@ -85,8 +86,8 @@ const CropOfferPage = () => {
       setIsSubmitting(false);
       toast.success(
         isGu
-          ? `✅ ઔપચારિક ઑફર ₹${offerPriceMan}/મણ ખેડૂતને મોકલી દેવાઈ!`
-          : `✅ Formal Offer of ₹${offerPriceMan}/20kg sent to farmer!`
+          ? `✅ ઔપચારિક ઑફર ${formatPrice(offerPriceMan, isGu)}/મણ ખેડૂતને મોકલી દેવાઈ!`
+          : `✅ Formal Offer of ${formatPrice(offerPriceMan, isGu)}/20kg sent to farmer!`
       );
       navigate('/buyer/messages');
     }, 600);
@@ -236,28 +237,28 @@ const CropOfferPage = () => {
               </div>
               <div className="cop-spec-box">
                 <span className="cop-spec-lbl">{isGu ? 'માઇક્રોનેયર' : 'Micronaire'}</span>
-                <strong className="cop-spec-val">{crop.quality?.micronaire || '3.8 MIC'}</strong>
+                <strong className="cop-spec-val">{formatDigits(crop.quality?.micronaire || '3.8 MIC', isGu)}</strong>
                 <span className="cop-spec-sub">
                   {isGu ? (crop.quality?.micronaireSub || 'પરફેક્ટ ફાઇબર પરિપક્વતા') : 'Perfect Fiber Maturity'}
                 </span>
               </div>
               <div className="cop-spec-box">
                 <span className="cop-spec-lbl">{isGu ? 'ભેજ પ્રમાણ' : 'Moisture Content'}</span>
-                <strong className="cop-spec-val text-green">{crop.quality?.moisture || '7.2%'}</strong>
+                <strong className="cop-spec-val text-green">{formatDigits(crop.quality?.moisture || '7.2%', isGu)}</strong>
                 <span className="cop-spec-sub">
-                  {isGu ? (crop.quality?.moistureSub || 'સ્ટાન્ડર્ડ (< 8.5% થી ઓછું)') : 'Standard (< 8.5%)'}
+                  {isGu ? (crop.quality?.moistureSub ? formatDigits(crop.quality.moistureSub, true) : 'સ્ટાન્ડર્ડ (< ૮.૫% થી ઓછું)') : 'Standard (< 8.5%)'}
                 </span>
               </div>
               <div className="cop-spec-box">
                 <span className="cop-spec-lbl">{isGu ? 'કચરો (ટ્રેશ)' : 'Trash Content'}</span>
-                <strong className="cop-spec-val">{crop.quality?.trash || '< 2.0%'}</strong>
+                <strong className="cop-spec-val">{formatDigits(crop.quality?.trash || '< 2.0%', isGu)}</strong>
                 <span className="cop-spec-sub">
                   {isGu ? (crop.quality?.trashSub || 'નહિવત પાન-ડાખળી') : 'Negligible Twigs / Leaf'}
                 </span>
               </div>
               <div className="cop-spec-box">
-                <span className="cop-spec-lbl">{isGu ? 'રેશા તાકાત (Strength)' : 'Strength (GPT)'}</span>
-                <strong className="cop-spec-val">{crop.quality?.strength || '29.2 g/tex'}</strong>
+                <span className="cop-spec-lbl">{isGu ? 'રેશા તાકાત' : 'Strength (GPT)'}</span>
+                <strong className="cop-spec-val">{formatDigits(crop.quality?.strength || '29.2 g/tex', isGu)}</strong>
                 <span className="cop-spec-sub">
                   {isGu ? (crop.quality?.strengthSub || 'હાઇ ટેન્સાઇલ ક્ષમતા') : 'High Tensile Strength'}
                 </span>
@@ -342,14 +343,14 @@ const CropOfferPage = () => {
               <div className="cop-rate-item">
                 <span className="cop-rate-lbl">{isGu ? 'ખેડૂતનો માંગેલ ભાવ' : 'Farmer Asking Rate'}</span>
                 <span className="cop-rate-val text-green">
-                  ₹{(crop.farmerAskMan || 1720).toLocaleString(isGu ? 'gu-IN' : 'en-IN')}{' '}
+                  {formatPrice(crop.farmerAskMan || 1720, isGu)}{' '}
                   <small>{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</small>
                 </span>
               </div>
               <div className="cop-rate-item text-right">
                 <span className="cop-rate-lbl">{isGu ? 'ક્વિન્ટલ ભાવ' : 'Quintal Rate'}</span>
                 <span className="cop-rate-val">
-                  ₹{(crop.farmerAskQtl || 8600).toLocaleString(isGu ? 'gu-IN' : 'en-IN')}{' '}
+                  {formatPrice(crop.farmerAskQtl || 8600, isGu)}{' '}
                   <small>{isGu ? '/ ક્વિન્ટલ' : '/ Quintal'}</small>
                 </span>
               </div>
@@ -402,7 +403,7 @@ const CropOfferPage = () => {
             <div className="cop-breakdown-table">
               <div className="cop-bd-row">
                 <span className="cop-bd-lbl">{isGu ? 'માલની મૂળ કિંમત:' : 'Base Crop Cost:'}</span>
-                <span className="cop-bd-val">₹{baseCropCost.toLocaleString('en-IN')}</span>
+                <span className="cop-bd-val">{formatPrice(baseCropCost, isGu)}</span>
               </div>
               <div className="cop-bd-row">
                 <span className="cop-bd-lbl">
@@ -410,27 +411,27 @@ const CropOfferPage = () => {
                     ? `અંદાજિત ટ્રક ભાડું (${farmerTaluka} થી મંડી): ⓘ`
                     : `Estimated Freight (${farmerTaluka} to Mandi): ⓘ`}
                 </span>
-                <span className="cop-bd-val">₹{estFreight.toLocaleString('en-IN')}</span>
+                <span className="cop-bd-val">{formatPrice(estFreight, isGu)}</span>
               </div>
               <div className="cop-bd-row">
                 <span className="cop-bd-lbl">{isGu ? 'તોલમાપ અને લોડિંગ ચાર્જ:' : 'Weighbridge & Loading Charges:'}</span>
-                <span className="cop-bd-val">₹{mandiWeighing.toLocaleString('en-IN')}</span>
+                <span className="cop-bd-val">{formatPrice(mandiWeighing, isGu)}</span>
               </div>
               <div className="cop-bd-row">
                 <span className="cop-bd-lbl">{isGu ? 'કિસાનબજાર એસ્ક્રો પ્લેટફોર્મ ફી (0.15%):' : 'KisanBazaar Escrow Fee (0.15%):'}</span>
-                <span className="cop-bd-val">₹{platformFee.toLocaleString('en-IN')}</span>
+                <span className="cop-bd-val">{formatPrice(platformFee, isGu)}</span>
               </div>
 
               {/* Total Landed Cost Row */}
               <div className="cop-total-box">
                 <div className="cop-total-left">
                   <span className="cop-total-lbl">{isGu ? 'કુલ લેન્ડેડ ખર્ચ' : 'TOTAL LANDED COST'}</span>
-                  <span className="cop-total-num">₹{totalLandedCost.toLocaleString('en-IN')}</span>
+                  <span className="cop-total-num">{formatPrice(totalLandedCost, isGu)}</span>
                 </div>
                 <div className="cop-total-right">
                   <span className="cop-per-man-lbl">{isGu ? 'અંદાજિત પડતર ભાવ' : 'Est. Landed Rate'}</span>
                   <span className="cop-per-man-val text-green">
-                    ₹{landedRateMan.toLocaleString('en-IN')} {isGu ? '/ મણ' : '/ 20 kg'}
+                    {formatPrice(landedRateMan, isGu)} {isGu ? '/ મણ' : '/ 20 kg'}
                   </span>
                 </div>
               </div>
@@ -474,10 +475,10 @@ const CropOfferPage = () => {
                   </div>
                   <div className="cop-diff-badge">
                     <span className="cop-diff-ask">
-                      {isGu ? `ખેડૂત દર: ₹${crop.farmerAskMan || 1720}` : `Farmer Ask: ₹${crop.farmerAskMan || 1720}`}
+                      {isGu ? `ખેડૂત દર: ${formatPrice(crop.farmerAskMan || 1720, isGu)}` : `Farmer Ask: ${formatPrice(crop.farmerAskMan || 1720, isGu)}`}
                     </span>
                     <span className={`cop-diff-val ${priceDiff >= 0 ? 'text-green' : 'text-red'}`}>
-                      {isGu ? 'તફાવત:' : 'Diff:'} {priceDiff > 0 ? `+₹${priceDiff}` : `-₹${Math.abs(priceDiff)}`} {isGu ? '/ મણ' : '/ man'}
+                      {isGu ? 'તફાવત:' : 'Diff:'} {priceDiff > 0 ? `+${formatPrice(priceDiff, isGu)}` : `-${formatPrice(Math.abs(priceDiff), isGu)}`} {isGu ? '/ મણ' : '/ man'}
                     </span>
                   </div>
                 </div>

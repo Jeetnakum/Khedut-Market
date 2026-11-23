@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { traderService } from '../../services/traderService';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './SavedCropsPage.css';
 
@@ -447,17 +448,17 @@ export default function SavedCropsPage() {
                           </span>
                           <div className="price-display-wrapper">
                             <span className="metric-value-primary price-val">
-                              ₹{item.currentPrice?.toLocaleString('en-IN')}{' '}
+                              {formatPrice(item.currentPrice, isGu)}{' '}
                               <span className="price-unit">{isGu ? '/મણ' : '/man'}</span>
                             </span>
                             {isPriceDrop && (
                               <span className="price-drop-pill">
-                                {isGu ? `નવો ઘટાડો: -₹૨૦ (જૂનો: ₹${item.oldPrice})` : `Dropped: -₹20 (Old: ₹${item.oldPrice})`}
+                                {isGu ? `નવો ઘટાડો: -₹૨૦ (જૂનો: ${formatPrice(item.oldPrice, isGu)})` : `Dropped: -₹20 (Old: ${formatPrice(item.oldPrice, isGu)})`}
                               </span>
                             )}
                             {item.priceDrop > 0 && (
                               <span className="price-rise-pill">
-                                +₹{item.priceDrop} {isGu ? '(ભાવ વધારો)' : '(Rate Increased)'}
+                                +{formatPrice(item.priceDrop, isGu)} {isGu ? '(ભાવ વધારો)' : '(Rate Increased)'}
                               </span>
                             )}
                             {isSold && (
@@ -676,14 +677,14 @@ export default function SavedCropsPage() {
                   required
                 />
                 <span className="field-hint">
-                  = {(Number(offerQty) * 5 || 0).toLocaleString('en-IN')} {isGu ? 'મણ' : 'Man'}
+                  = {formatNumber(Number(offerQty) * 5 || 0, isGu)} {isGu ? 'મણ' : 'Man'}
                 </span>
               </div>
 
               <div className="modal-calc-preview">
                 <span>{isGu ? 'અંદાજિત કુલ સોદા રકમ:' : 'Est. Total Deal Value:'}</span>
                 <strong>
-                  ₹{((Number(offerPrice) || 0) * (Number(offerQty) || 0) * 5).toLocaleString('en-IN')}
+                  {formatPrice((Number(offerPrice) || 0) * (Number(offerQty) || 0) * 5, isGu)}
                 </strong>
               </div>
 

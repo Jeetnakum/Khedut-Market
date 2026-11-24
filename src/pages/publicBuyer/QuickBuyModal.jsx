@@ -9,6 +9,8 @@ const QuickBuyModal = ({ crop, isOpen, onClose, onSuccess }) => {
   const isGu = lang === 'gu';
 
   const [quantity, setQuantity] = useState(1);
+  const [unitMode, setUnitMode] = useState('kg'); // 'kg' or 'mann'
+  const [kgQuantity, setKgQuantity] = useState(5); // default 5 kg
   const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -18,15 +20,32 @@ const QuickBuyModal = ({ crop, isOpen, onClose, onSuccess }) => {
   const addresses = publicBuyerService.getAddresses();
   const selectedAddr = addresses[selectedAddressIndex] || addresses[0];
 
-  const subtotal = quantity * crop.price20kg;
+  const totalKg = unitMode === 'mann' ? quantity * 20 : kgQuantity;
+  const subtotal = unitMode === 'mann' ? quantity * crop.price20kg : Math.round(kgQuantity * crop.pricePerKg);
   const mandiCess = 20;
-  const deliveryCharge = quantity >= 2 ? 0 : 50;
+  const deliveryCharge = totalKg >= 40 ? 0 : 50;
   const totalAmount = subtotal + mandiCess + deliveryCharge;
 
   const handleQtyChange = (delta) => {
-    const next = quantity + delta;
-    if (next >= crop.minOrderQty && next <= crop.maxOrderQty) {
-      setQuantity(next);
+    if (unitMode === 'mann') {
+      const next = quantity + delta;
+      if (next >= crop.minOrderQty && next <= crop.maxOrderQty) {
+        setQuantity(next);
+      }
+    } else {
+      const next = kgQuantity + delta;
+      if (next >= 1 && next <= 500) {
+        setKgQuantity(next);
+      }
+    }
+  };
+
+  const handleKgInput = (val) => {
+    const num = parseInt(val, 10);
+    if (!isNaN(num) && num >= 0 && num <= 500) {
+      setKgQuantity(num);
+    } else if (val === '') {
+      setKgQuantity(0);
     }
   };
 
@@ -41,10 +60,10 @@ const QuickBuyModal = ({ crop, isOpen, onClose, onSuccess }) => {
         farmerNameGu: crop.farmerGu,
         farmerNameEn: crop.farmerEn,
         farmerPhone: crop.farmerPhone,
-        quantity,
-        unitGu: `${quantity} ${crop.unitGu}`,
-        unitEn: `${quantity} ${crop.unitEn}`,
-        pricePerUnit: crop.price20kg,
+        quantity: unitMode === 'mann' ? quantity : kgQuantity,
+        unitGu: unitMode === 'mann' ? `${quantity} ${crop.unitGu}` : `${kgQuantity} કિલો`,
+        unitEn: unitMode === 'mann' ? `${quantity} ${crop.unitEn}` : `${kgQuantity} kg`,
+        pricePerUnit: unitMode === 'mann' ? crop.price20kg : crop.pricePerKg,
         subtotal,
         mandiCess,
         deliveryCharge,
@@ -95,43 +114,91 @@ const QuickBuyModal = ({ crop, isOpen, onClose, onSuccess }) => {
 
           {/* Price & Quantity Selector */}
           <div className="qbm-section">
+            
+            {/* Unit Mode Toggle: KG vs Mann */}
+            <div className="qbm-unit-toggle">
+              <span className="qbm-label">{isGu ? 'જથ્થો કેવી રીતે ખરીદશો?' : 'Buy by:'}</span>
+              <div className="qbm-unit-btns">
+                <button 
+                  type="button" 
+                  className={`qbm-unit-btn ${unitMode === 'kg' ? 'active' : ''}`}
+                  onClick={() => setUnitMode('kg')}
+                >
+                  ⚖️ {isGu ? 'કિલોગ્રામ (kg)' : 'Kilograms (kg)'}
+                </button>
+                <button 
+                  type="button" 
+                  className={`qbm-unit-btn ${unitMode === 'mann' ? 'active' : ''}`}
+                  onClick={() => setUnitMode('mann')}
+                >
+                  📦 {isGu ? 'મણ (20 kg)' : 'Mann (20 kg)'}
+                </button>
+              </div>
+            </div>
+
             <div className="qbm-row-between">
               <div>
-                <span className="qbm-label">{isGu ? 'પ્રતિ મણ ખેડૂત ભાવ:' : 'Farmer Rate per 20kg:'}</span>
+                <span className="qbm-label">
+                  {unitMode === 'kg' 
+                    ? (isGu ? 'પ્રતિ કિલો ખેડૂત ભાવ:' : 'Farmer Rate per kg:')
+                    : (isGu ? 'પ્રતિ મણ ખેડૂત ભાવ:' : 'Farmer Rate per 20kg:')}
+                </span>
                 <div className="qbm-price-highlight">
-                  {formatPrice(crop.price20kg, isGu, isGu ? ' / મણ' : ' / 20kg')}
-                  <span className="qbm-per-kg">
-                    ({formatPrice(crop.pricePerKg, isGu, isGu ? '/કિલો' : '/kg')})
-                  </span>
+                  {unitMode === 'kg' 
+                    ? formatPrice(crop.pricePerKg, isGu, isGu ? '/કિલો' : '/kg')
+                    : formatPrice(crop.price20kg, isGu, isGu ? ' / મણ' : ' / 20kg')}
+                  {unitMode === 'mann' && (
+                    <span className="qbm-per-kg">
+                      ({formatPrice(crop.pricePerKg, isGu, isGu ? '/કિલો' : '/kg')})
+                    </span>
+                  )}
                 </div>
               </div>
 
               {/* Quantity Stepper */}
               <div className="qbm-stepper-box">
-                <span className="qbm-label">{isGu ? 'જથ્થો (મણ/૨૦ કિલો):' : 'Quantity (Mann/20kg):'}</span>
+                <span className="qbm-label">
+                  {unitMode === 'kg'
+                    ? (isGu ? 'જથ્થો (કિલોગ્રામ):' : 'Quantity (kg):')
+                    : (isGu ? 'જથ્થો (મણ/૨૦ કિલો):' : 'Quantity (Mann/20kg):')}
+                </span>
                 <div className="qbm-stepper">
                   <button 
                     type="button" 
                     className="qbm-step-btn" 
-                    onClick={() => handleQtyChange(-1)} 
-                    disabled={quantity <= crop.minOrderQty}
+                    onClick={() => handleQtyChange(unitMode === 'kg' ? -1 : -1)} 
+                    disabled={unitMode === 'mann' ? quantity <= crop.minOrderQty : kgQuantity <= 1}
                   >
                     –
                   </button>
-                  <span className="qbm-qty-display">
-                    {formatNumber(quantity, isGu)} <span className="qbm-qty-unit">{isGu ? 'મણ' : 'Mann'}</span>
-                  </span>
+                  {unitMode === 'kg' ? (
+                    <span className="qbm-qty-display">
+                      <input 
+                        type="number" 
+                        className="qbm-kg-input"
+                        value={kgQuantity}
+                        onChange={(e) => handleKgInput(e.target.value)}
+                        min="1"
+                        max="500"
+                      />
+                      <span className="qbm-qty-unit">{isGu ? 'કિલો' : 'kg'}</span>
+                    </span>
+                  ) : (
+                    <span className="qbm-qty-display">
+                      {formatNumber(quantity, isGu)} <span className="qbm-qty-unit">{isGu ? 'મણ' : 'Mann'}</span>
+                    </span>
+                  )}
                   <button 
                     type="button" 
                     className="qbm-step-btn" 
-                    onClick={() => handleQtyChange(1)} 
-                    disabled={quantity >= crop.maxOrderQty}
+                    onClick={() => handleQtyChange(unitMode === 'kg' ? 1 : 1)} 
+                    disabled={unitMode === 'mann' ? quantity >= crop.maxOrderQty : kgQuantity >= 500}
                   >
                     +
                   </button>
                 </div>
                 <span className="qbm-total-kg-tag">
-                  = {formatNumber(quantity * 20, isGu)} {isGu ? 'કિ.ગ્રા. વજન' : 'kg Total'}
+                  = {formatNumber(totalKg, isGu)} {isGu ? 'કિ.ગ્રા. વજન' : 'kg Total'}
                 </span>
               </div>
             </div>
@@ -194,7 +261,10 @@ const QuickBuyModal = ({ crop, isOpen, onClose, onSuccess }) => {
           {/* Bill Summary Breakdown */}
           <div className="qbm-bill-box">
             <div className="qbm-bill-row">
-              <span>{isGu ? `પાક મૂલ્ય (${formatNumber(quantity, isGu)} મણ × ${formatPrice(crop.price20kg, isGu)}):` : `Crop Value (${formatNumber(quantity, isGu)} mann):`}</span>
+              <span>{unitMode === 'mann' 
+                ? (isGu ? `પાક મૂલ્ય (${formatNumber(quantity, isGu)} મણ × ${formatPrice(crop.price20kg, isGu)}):` : `Crop Value (${formatNumber(quantity, isGu)} mann):`)
+                : (isGu ? `પાક મૂલ્ય (${formatNumber(kgQuantity, isGu)} કિલો × ${formatPrice(crop.pricePerKg, isGu)}):` : `Crop Value (${formatNumber(kgQuantity, isGu)} kg):`)
+              }</span>
               <span className="font-semibold">{formatPrice(subtotal, isGu)}</span>
             </div>
             <div className="qbm-bill-row">

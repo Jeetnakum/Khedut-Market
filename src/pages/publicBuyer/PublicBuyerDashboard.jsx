@@ -201,14 +201,7 @@ const PublicBuyerDashboard = () => {
   return (
     <div className="pbd1-page">
 
-      {/* 1. Top Announcement Marquee Ticker */}
-      <div className="pbd1-top-ticker">
-        <div className="pbd1-ticker-content">
-          <span>🌾 <strong>{isGu ? 'ખેતરેથી સીધું ઘર / દુકાન સુધી' : 'Direct Farm-Fresh to Home & Shop'}</strong> | Direct Farm-Fresh Quantities (૫kg, ૧૦kg, ૨૫kg, ૧ ગુણી): ઘઉં ટુકડા (નવો પાક): ₹૪૪/કિલો • શુદ્ધ દેશી તલ: ₹૧૮૦/કિલો • તુવેર દાળ અનપોલિશ્ડ: ₹૧૪૫/કિલો • 🛡️ ૭/૧૨ પ્રમાણિત ખેડૂતો</span>
-        </div>
-      </div>
-
-      {/* 2. Green Hero Banner */}
+      {/* Green Hero Banner */}
       <div className="pbd1-hero-banner">
         <div className="pbd1-hero-top">
           <div className="pbd1-hero-tags">

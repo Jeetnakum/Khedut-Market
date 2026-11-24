@@ -219,6 +219,67 @@
   margin-top: 4px;
 }
 
+/* ---- Unit Mode Toggle (KG vs Mann) ---- */
+.qbm-unit-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.qbm-unit-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.qbm-unit-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.qbm-unit-btn:hover {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+.qbm-unit-btn.active {
+  border-color: #15803d;
+  background: #dcfce7;
+  color: #15803d;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.15);
+}
+
+/* KG number input inside stepper */
+.qbm-kg-input {
+  width: 54px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.qbm-kg-input::-webkit-outer-spin-button,
+.qbm-kg-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 /* Address Cards */
 .qbm-address-cards {
   display: flex;

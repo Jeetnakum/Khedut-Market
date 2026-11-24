@@ -53,8 +53,10 @@ export const formatNumber = (num, isGu) => {
  * e.g. formatPrice(1720, true, '/મણ') -> '₹૧,૭૨૦/મણ'
  *      formatPrice(1720, false, '/20kg') -> '₹1,720/20kg'
  */
-export const formatPrice = (num, isGu, unit = '') => {
-  const formatted = formatNumber(num, isGu);
+export const formatPrice = (num, isGu = false, unit = '') => {
+  const cleanIsGu = typeof isGu === 'boolean' ? isGu : (typeof isGu === 'string' && isGu === 'gu');
+  const formatted = formatNumber(num, cleanIsGu);
   if (!formatted) return '';
-  return `₹${formatted}${unit}`;
+  const safeUnit = typeof unit === 'string' ? unit : '';
+  return `₹${formatted}${safeUnit}`;
 };

@@ -15,45 +15,10 @@ const TICKER_ITEMS = [
   { apmcGu: 'અમરેલી યાર્ડ', apmcEn: 'Amreli Mandi', cropGu: 'તલ સફેદ', cropEn: 'Sesame White', rangeGu: '₹૨,૬૦૦ - ₹૨,૯૫૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹2,600 - ₹2,950 / 20 kg', changeGu: '+₹૨૦', changeEn: '+₹20', up: true },
 ];
 
-const ApmcTicker = ({ isPublicBuyer }) => {
+const ApmcTicker = () => {
   const { lang } = useLanguage();
   const isGu = lang === 'gu';
   const items = [...TICKER_ITEMS, ...TICKER_ITEMS];
-
-  if (isPublicBuyer) {
-    return (
-      <div className="apmc-ticker apmc-ticker-public">
-        <div className="apmc-ticker__inner">
-          <div className="apmc-ticker__badge" style={{ background: '#14532d' }}>
-            <span className="ticker-dot"></span>
-            <span>{isGu ? '🌾 સીધું ખેતરેથી ઘર સુધી' : '🌾 DIRECT FARM-TO-DOOR'}</span>
-          </div>
-
-          <div className="apmc-ticker__scroll-container">
-            <div className="apmc-ticker__track">
-              <span className="apmc-ticker__item">
-                <span className="text-white font-semibold">
-                  {isGu ? 'નાના પેકિંગમાં શુદ્ધ, ઓર્ગેનિક અને સીધા ખેડૂત દ્વારા પેક કરેલ પાક (GST ઇનવોઇસ ઉપલબ્ધ)' : 'Direct Farm-Fresh Quantities: 5kg, 10kg, 25kg, 1 Bag (GST Invoices Available)'}
-                </span>
-                <span className="apmc-ticker__sep">|</span>
-                <span>{isGu ? 'ઘઉં ટુકડા: ₹૪૪/કિલો • શુદ્ધ દેશી તેલ: ₹૧૮૦/કિલો • તુવેર દાળ અનપોલિશ્ડ: ₹૧૪૦/કિલો' : 'Wheat: ₹44/kg • Desi Oil: ₹180/kg • Toor Dal: ₹140/kg'}</span>
-                <span className="apmc-ticker__sep">|</span>
-                <span className="text-emerald-300 font-bold">{isGu ? '૧૦૦% પ્રમાણિત ખેડૂતો • મફત ડિલિવરી' : '100% Certified Farmers • Free Delivery'}</span>
-              </span>
-            </div>
-          </div>
-
-          <div className="apmc-ticker__timestamp" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.72rem', color: '#86efac' }}>{isGu ? 'લોકપ્રિય જથ્થો:' : 'Packs:'}</span>
-            <Link to="/public-buyer/dashboard#crops" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 600 }}>{isGu ? '૫ કિલો' : '5 kg'}</Link>
-            <Link to="/public-buyer/dashboard#crops" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 600 }}>{isGu ? '૧૦ કિલો' : '10 kg'}</Link>
-            <Link to="/public-buyer/dashboard#crops" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 600 }}>{isGu ? '૨૫ કિલો (૧ કટ્ટો)' : '25 kg'}</Link>
-            <Link to="/public-buyer/b2b" style={{ background: '#f59e0b', color: '#000', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 700 }}>{isGu ? '૧ ક્વિન્ટલ (દુકાનદાર)' : '1 Qtl (Store)'}</Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="apmc-ticker">
@@ -152,7 +117,7 @@ const Navbar = () => {
   return (
     <>
       {/* 1. Top APMC Ticker */}
-      <ApmcTicker isPublicBuyer={isPublicBuyer} />
+      <ApmcTicker />
 
       {/* 2. Main Navbar */}
       <header className="navbar">
@@ -246,19 +211,16 @@ const Navbar = () => {
                   <span className="nav-text-primary">{lang === 'gu' ? 'મુખ્ય પેજ' : 'Home'}</span>
                 </NavLink>
                 <NavLink to="/public-buyer/browse" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
-                  <span className="nav-text-primary">{lang === 'gu' ? 'પાક બજાર' : 'Marketplace'}</span>
+                  <span className="nav-text-primary">{lang === 'gu' ? 'પાક ખરીદો' : 'Buy Crops'}</span>
                 </NavLink>
                 <NavLink to="/public-buyer/orders" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
                   <span className="nav-text-primary">{lang === 'gu' ? 'મારા ઓર્ડર્સ' : 'My Orders'}</span>
                 </NavLink>
-                <NavLink to="/public-buyer/help" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
-                  <span className="nav-text-primary">{lang === 'gu' ? 'ઓર્ડર સહાયતા' : 'Order Help'}</span>
-                </NavLink>
                 <NavLink to="/public-buyer/b2b" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
                   <span className="nav-text-primary">{lang === 'gu' ? 'કિરાણા B2B' : 'Kirana B2B'}</span>
                 </NavLink>
-                <NavLink to="/public-buyer/feedback" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
-                  <span className="nav-text-primary">{lang === 'gu' ? 'રેટિંગ/ફીડબેક' : 'Feedback'}</span>
+                <NavLink to="/prices" className={({ isActive }) => `navbar__link ${isActive ? 'active' : ''}`}>
+                  <span className="nav-text-primary">{lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}</span>
                 </NavLink>
               </>
             ) : (
@@ -298,26 +260,6 @@ const Navbar = () => {
                 <span className="hl-icon">📞</span>
                 <span className="hl-num">{lang === 'gu' ? '૧૮૦૦-૫૪૩-૩૮૮' : '1800-543-388'}</span>
               </a>
-            )}
-
-            {/* Public Buyer City & Helpline & Cart Tools */}
-            {isPublicBuyer && (
-              <>
-                <div className="navbar__city-capsule" style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#f0fdf4', border: '1px solid #bbf7d0', padding: '6px 12px', borderRadius: '20px', fontSize: '0.8rem', color: '#166534', fontWeight: 600 }}>
-                  <span>📍</span>
-                  <span>{lang === 'gu' ? 'અમદાવાદ / ગાંધીનગર' : 'Ahmedabad'}</span>
-                </div>
-                <a href="tel:1800543388" className="navbar__helpline-pill" title="Toll-Free Helpline" style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#fff', border: '1px solid #cbd5e1', padding: '6px 10px', borderRadius: '20px', fontSize: '0.78rem', color: '#334155', textDecoration: 'none', fontWeight: 600 }}>
-                  <span>📞</span>
-                  <span>{lang === 'gu' ? '૧૮૦૦-૫૪૩-૩૮૮' : '1800-543-388'}</span>
-                </a>
-                <Link to="/public-buyer/orders" className="navbar__cart-btn" style={{ position: 'relative', background: '#ffffff', border: '1px solid #cbd5e1', padding: '6px 10px', borderRadius: '8px', fontSize: '1.1rem', textDecoration: 'none' }} title={lang === 'gu' ? 'ઓર્ડર્સ / કાર્ટ' : 'Cart'}>
-                  🛒
-                  <span style={{ position: 'absolute', top: '-6px', right: '-6px', background: '#ef4444', color: '#ffffff', fontSize: '0.65rem', fontWeight: 800, width: '18px', height: '18px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    ૨
-                  </span>
-                </Link>
-              </>
             )}
 
             {/* Sell Crop or Buy Crops / Post Demand Button */}

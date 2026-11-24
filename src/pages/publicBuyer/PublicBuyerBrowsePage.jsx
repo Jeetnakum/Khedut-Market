@@ -219,16 +219,20 @@ const PublicBuyerBrowsePage = () => {
         <div className="pbb-crops-grid">
           {filteredCrops.map((crop) => {
             const isSaved = savedIds.includes(crop.id);
+            const cropImage = crop.image || (
+              crop.category === 'grain' || crop.titleEn?.toLowerCase().includes('wheat') ? '/crops/wheat.jpg' :
+              crop.category === 'oilseed' || crop.titleEn?.toLowerCase().includes('groundnut') ? '/crops/groundnut.jpg' :
+              crop.category === 'spice' || crop.titleEn?.toLowerCase().includes('cumin') ? '/crops/cumin.jpg' :
+              crop.titleEn?.toLowerCase().includes('sesame') ? '/crops/sesame.jpg' :
+              crop.titleEn?.toLowerCase().includes('cotton') ? '/crops/cotton.jpg' :
+              '/crops/wheat.jpg'
+            );
             return (
               <div key={crop.id} className="pbb-crop-card">
                 
                 {/* Media Image Header */}
-                <div className="pbb-crop-img-wrap" style={{ background: crop.image ? '#f1f5f9' : crop.colorGradient }}>
-                  {crop.image ? (
-                    <img src={crop.image} alt={crop.titleGu} className="pbb-crop-real-img" />
-                  ) : (
-                    <span className="pbb-crop-emoji">{crop.imageEmoji || '🌾'}</span>
-                  )}
+                <div className="pbb-crop-img-wrap">
+                  <img src={cropImage} alt={crop.titleGu} className="pbb-crop-real-img" />
                   <span className="pbb-crop-badge">{isGu ? crop.badgeGu : crop.badgeEn}</span>
                   {crop.organic && (
                     <span className="pbb-crop-organic">🌱 {isGu ? 'ઓર્ગેનિક' : 'Organic'}</span>

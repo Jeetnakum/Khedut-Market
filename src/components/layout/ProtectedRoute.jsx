@@ -16,6 +16,7 @@ const ProtectedRoute = ({ children, role }) => {
     // Redirect to correct dashboard
     if (user?.role === 'farmer') return <Navigate to="/farmer/dashboard" replace />;
     if (user?.role === 'trader') return <Navigate to="/buyer/dashboard" replace />;
+    if (user?.role === 'publicBuyer') return <Navigate to="/public-buyer/dashboard" replace />;
     if (user?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
   }
 

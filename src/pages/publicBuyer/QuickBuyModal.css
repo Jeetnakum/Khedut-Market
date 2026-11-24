@@ -1,0 +1,429 @@
+/* ============================================================
+   QuickBuyModal.css — Modern Modal for Direct Public Buyer Orders
+   ============================================================ */
+
+.qbm-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+  animation: qbmFadeIn 0.2s ease-out;
+}
+
+@keyframes qbmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.qbm-modal {
+  background: #ffffff;
+  border-radius: 18px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  animation: qbmScaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes qbmScaleUp {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Header */
+.qbm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #ffffff;
+}
+
+.qbm-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.qbm-header-icon {
+  font-size: 36px;
+  background: rgba(255, 255, 255, 0.2);
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.qbm-title {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0;
+  color: #ffffff;
+}
+
+.qbm-farmer-meta {
+  font-size: 13px;
+  color: #dcfce7;
+  margin: 2px 0 0;
+}
+
+.qbm-close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: #ffffff;
+  font-size: 18px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.qbm-close-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Body */
+.qbm-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.qbm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qbm-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.qbm-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.qbm-price-highlight {
+  font-size: 24px;
+  font-weight: 800;
+  color: #15803d;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.qbm-per-kg {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+/* Stepper */
+.qbm-stepper-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.qbm-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 4px;
+  margin-top: 4px;
+}
+
+.qbm-step-btn {
+  width: 36px;
+  height: 36px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.qbm-step-btn:hover:not(:disabled) {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
+.qbm-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.qbm-qty-display {
+  font-size: 18px;
+  font-weight: 700;
+  min-width: 60px;
+  text-align: center;
+  color: #0f172a;
+}
+
+.qbm-qty-unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.qbm-total-kg-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+/* Address Cards */
+.qbm-address-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qbm-addr-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #ffffff;
+}
+
+.qbm-addr-card:hover {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.qbm-addr-card.selected {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  box-shadow: 0 0 0 1px #16a34a;
+}
+
+.qbm-addr-card input[type="radio"] {
+  margin-top: 4px;
+  accent-color: #16a34a;
+}
+
+.qbm-addr-info {
+  flex: 1;
+}
+
+.qbm-addr-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.qbm-default-badge {
+  font-size: 11px;
+  background: #16a34a;
+  color: #ffffff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.qbm-addr-line {
+  font-size: 13px;
+  color: #475569;
+  margin: 4px 0 2px;
+}
+
+.qbm-addr-phone {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Payment Mode Grid */
+.qbm-pay-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.qbm-pay-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.qbm-pay-opt:hover {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.qbm-pay-opt.active {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  box-shadow: 0 0 0 1px #16a34a;
+}
+
+.qbm-pay-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.qbm-pay-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.qbm-pay-sub {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* Bill Breakdown */
+.qbm-bill-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qbm-bill-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #475569;
+}
+
+.qbm-free-tag {
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.qbm-bill-divider {
+  height: 1px;
+  background: #cbd5e1;
+  margin: 4px 0;
+}
+
+.qbm-bill-row.total {
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.qbm-total-val {
+  font-size: 20px;
+  color: #15803d;
+  font-weight: 800;
+}
+
+/* Footer */
+.qbm-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  background: #ffffff;
+}
+
+.qbm-btn-secondary {
+  padding: 10px 18px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.qbm-btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+.qbm-btn-primary {
+  padding: 10px 24px;
+  background: #16a34a;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+  transition: all 0.2s;
+}
+
+.qbm-btn-primary:hover:not(:disabled) {
+  background: #15803d;
+  transform: translateY(-1px);
+}
+
+.qbm-btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

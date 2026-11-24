@@ -40,18 +40,27 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import UserVerificationPage from './pages/admin/UserVerificationPage';
 import ApmcModerationPage from './pages/admin/ApmcModerationPage';
 
+// Public Buyer Pages
+import PublicBuyerDashboard from './pages/publicBuyer/PublicBuyerDashboard';
+import PublicBuyerBrowsePage from './pages/publicBuyer/PublicBuyerBrowsePage';
+import PublicBuyerOrdersPage from './pages/publicBuyer/PublicBuyerOrdersPage';
+import PublicBuyerProfilePage from './pages/publicBuyer/PublicBuyerProfilePage';
+
 import './index.css';
 
 function AppContent() {
   const { user, isAuthenticated } = useAuth();
 
-  // If farmer is logged in, their Home is FarmerDashboard; if trader, TraderDashboard; else public HomePage
+  // If farmer is logged in, their Home is FarmerDashboard; if trader, TraderDashboard; if publicBuyer, PublicBuyerDashboard; else public HomePage
   const getHomeRouteElement = () => {
     if (isAuthenticated && user?.role === 'farmer') {
       return <Navigate to="/farmer/dashboard" replace />;
     }
     if (isAuthenticated && user?.role === 'trader') {
       return <Navigate to="/buyer/dashboard" replace />;
+    }
+    if (isAuthenticated && user?.role === 'publicBuyer') {
+      return <Navigate to="/public-buyer/dashboard" replace />;
     }
     return <HomePage />;
   };
@@ -88,6 +97,12 @@ function AppContent() {
         <Route path="/buyer/post-demand" element={<ProtectedRoute role="trader"><PostDemandPage /></ProtectedRoute>} />
         <Route path="/buyer/messages" element={<ProtectedRoute role="trader"><TraderMessagesPage /></ProtectedRoute>} />
         <Route path="/buyer/profile" element={<ProtectedRoute role="trader"><TraderProfileSettings /></ProtectedRoute>} />
+
+        {/* Public Buyer Routes */}
+        <Route path="/public-buyer/dashboard" element={<ProtectedRoute role="publicBuyer"><PublicBuyerDashboard /></ProtectedRoute>} />
+        <Route path="/public-buyer/browse" element={<ProtectedRoute role="publicBuyer"><PublicBuyerBrowsePage /></ProtectedRoute>} />
+        <Route path="/public-buyer/orders" element={<ProtectedRoute role="publicBuyer"><PublicBuyerOrdersPage /></ProtectedRoute>} />
+        <Route path="/public-buyer/profile" element={<ProtectedRoute role="publicBuyer"><PublicBuyerProfilePage /></ProtectedRoute>} />
 
         {/* Admin Routes */}
         <Route path="/admin/dashboard" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />

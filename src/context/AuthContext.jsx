@@ -21,6 +21,22 @@ export const DEFAULT_FARMER_USER = {
   landVigha: 15,
 };
 
+export const DEFAULT_PUBLIC_BUYER_USER = {
+  _id: 'buyer_public_1',
+  name: 'રમેશભાઈ કાંતિલાલ શાહ',
+  nameEn: 'Rameshbhai K. Shah',
+  role: 'publicBuyer',
+  buyerType: 'family',
+  mobile: '9876543210',
+  district: 'Ahmedabad',
+  city: 'અમદાવાદ (Ahmedabad)',
+  address: 'B-402, સૂર્યમ રેસિડેન્સી, નિકોલ રોડ, અમદાવાદ',
+  addressEn: 'B-402, Suryam Residency, Nikol Road, Ahmedabad',
+  pincode: '382350',
+  memberSince: 'ફેબ્રુઆરી ૨૦૨૫ (Feb 2025)',
+  verified: true,
+};
+
 export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem('km_token') || 'demo_farmer_token');
   const [user, setUser] = useState(() => {
@@ -71,6 +87,8 @@ export const AuthProvider = ({ children }) => {
         gstin: '24AAACS1234F1Z8',
         verified: true,
       };
+    } else if (newRole === 'publicBuyer') {
+      updated = { ...DEFAULT_PUBLIC_BUYER_USER };
     } else {
       updated = {
         _id: 'admin_1',

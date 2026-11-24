@@ -245,7 +245,7 @@
 /* Role Cards Grid */
 .lp-role-cards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
 
@@ -620,5 +620,8 @@
   }
   .crops-checks-grid {
     grid-template-columns: 1fr 1fr;
+  }
+  .lp-role-cards {
+    grid-template-columns: 1fr;
   }
 }

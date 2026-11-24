@@ -70,7 +70,13 @@ const LoginPage = () => {
 
   // Tabs: 'register' or 'login'
   const [tab, setTab] = useState(searchParams.get('tab') === 'login' ? 'login' : 'register');
-  const [role, setRole] = useState(searchParams.get('role') === 'trader' ? 'trader' : 'farmer');
+  const [role, setRole] = useState(
+    searchParams.get('role') === 'publicBuyer'
+      ? 'publicBuyer'
+      : searchParams.get('role') === 'trader'
+      ? 'trader'
+      : 'farmer'
+  );
 
   // Form Fields
   const [mobile, setMobile] = useState('9825478210');
@@ -148,7 +154,7 @@ const LoginPage = () => {
       const mockToken = 'jwt_token_' + Date.now();
       const mockUser = {
         _id: 'user_1',
-        name: tab === 'register' ? fullName : (role === 'farmer' ? 'પરેશભાઈ પટેલ' : 'રાજકોટ ટ્રેડિંગ કંપની'),
+        name: tab === 'register' ? fullName : (role === 'farmer' ? 'પરેશભાઈ પટેલ' : role === 'publicBuyer' ? 'રમેશભાઈ શાહ' : 'રાજકોટ ટ્રેડિંગ કંપની'),
         mobile,
         role,
         district: selectedDistrict,
@@ -165,8 +171,10 @@ const LoginPage = () => {
 
       if (role === 'farmer') {
         navigate('/farmer/dashboard');
-      } else {
+      } else if (role === 'trader') {
         navigate('/buyer/dashboard');
+      } else {
+        navigate('/public-buyer/dashboard');
       }
     }, 600);
   };
@@ -367,7 +375,27 @@ const LoginPage = () => {
                       {lang === 'gu' ? 'I am a Buyer / Trader' : 'Procure Agri Commodities'}
                     </div>
                     <span className="role-card-pill blue">
-                      {lang === 'gu' ? 'પાક ખરીદવા માટે (Buy Crops)' : 'Bulk direct procurement'}
+                      {lang === 'gu' ? 'જથ્થાબંધ ખરીદી (Bulk Mandi)' : 'Bulk direct procurement'}
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  className={`lp-role-card ${role === 'publicBuyer' ? 'selected' : ''}`}
+                  onClick={() => setRole('publicBuyer')}
+                >
+                  <div className="role-radio-circle">
+                    {role === 'publicBuyer' && <div className="inner-dot"></div>}
+                  </div>
+                  <div>
+                    <div className="role-card-title">
+                      🛒 {lang === 'gu' ? 'હું સામાન્ય ગ્રાહક છું' : 'I am a Public Buyer'}
+                    </div>
+                    <div className="role-card-en">
+                      {lang === 'gu' ? 'Household / Shopkeeper' : 'Direct Consumer / Retailer'}
+                    </div>
+                    <span className="role-card-pill green">
+                      {lang === 'gu' ? 'સીધા પાક ખરીદવા (Direct Buy)' : 'Direct farm purchase'}
                     </span>
                   </div>
                 </div>

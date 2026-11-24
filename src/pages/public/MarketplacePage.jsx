@@ -386,6 +386,49 @@ const MarketplacePage = () => {
         </div>
       </div>
 
+      {/* Citizen / Public Buyer Direct Purchase Callout Banner */}
+      <div style={{ maxWidth: '1240px', margin: '14px auto 0', padding: '0 20px' }}>
+        <div style={{
+          background: 'linear-gradient(135deg, #16a34a, #15803d)',
+          borderRadius: '12px',
+          padding: '12px 20px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px',
+          color: '#ffffff',
+          boxShadow: '0 4px 14px rgba(22, 163, 74, 0.2)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span style={{ fontSize: '24px' }}>🛒</span>
+            <div>
+              <strong style={{ fontSize: '15px' }}>
+                {lang === 'gu' ? 'સામાન્ય નાગરિક / પરિવાર કે છૂટક દુકાનદાર છો?' : 'Buying for Family, Household, or Retail Shop?'}
+              </strong>
+              <p style={{ margin: 0, fontSize: '12px', color: '#dcfce7' }}>
+                {lang === 'gu' ? 'ખેડૂતો પાસેથી સીધા ઘર વપરાશ માટે તાજા અનાજ, કઠોળ, મગફળી અને જીરૂ ખરીદો.' : 'Procure farm-fresh grains, pulses, and spices directly with doorstep delivery.'}
+              </p>
+            </div>
+          </div>
+          <Link 
+            to="/public-buyer/browse" 
+            style={{
+              background: '#ffffff',
+              color: '#15803d',
+              padding: '7px 16px',
+              borderRadius: '8px',
+              fontWeight: '700',
+              fontSize: '13px',
+              textDecoration: 'none',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {lang === 'gu' ? 'ગ્રાહક ખરીદી બજાર જુઓ →' : 'Public Buyer Market →'}
+          </Link>
+        </div>
+      </div>
+
       {/* 2. Main Marketplace 2-Column Layout */}
       <div className="mkt-container">
         

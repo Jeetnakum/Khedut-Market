@@ -1,0 +1,1003 @@
+/* ============================================================
+   PublicBuyerB2BPage.css — Kirana Store B2B GST Billing
+   Clean Modern Design matching Image 4 (Image 9)
+   ============================================================ */
+
+.kb-b2b-page {
+  background-color: #f8fafc;
+  min-height: calc(100vh - 70px);
+  padding-bottom: 60px;
+  color: #1e293b;
+}
+
+.kb-b2b-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Topbar Profile Card */
+.kb-b2b-topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 20px 0;
+  margin-bottom: 24px;
+}
+
+.kb-b2b-profile-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.kb-bpc-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.kb-bpc-icon {
+  width: 56px;
+  height: 56px;
+  background: #15803d;
+  color: #ffffff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.kb-bpc-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.kb-bpc-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.kb-bpc-verified-chip {
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.kb-bpc-owner {
+  font-size: 0.82rem;
+  color: #475569;
+  margin: 0 0 4px;
+}
+
+.kb-bpc-tax-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #64748b;
+  flex-wrap: wrap;
+}
+
+.kb-bpc-dot {
+  color: #cbd5e1;
+}
+
+.kb-bpc-right {
+  display: flex;
+  align-items: center;
+}
+
+.kb-bpc-itc-badge {
+  background: #15803d;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kb-itc-icon {
+  font-size: 1.4rem;
+}
+
+.kb-bpc-itc-badge strong {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.kb-bpc-itc-badge p {
+  font-size: 0.72rem;
+  color: #dcfce7;
+  margin: 0;
+}
+
+/* 4 Metrics */
+.kb-b2b-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .kb-b2b-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kb-metric-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.kb-mc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.kb-mc-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.kb-mc-icon-pill {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.kb-mc-icon-pill.green {
+  background: #dcfce7;
+}
+
+.kb-mc-icon-pill.blue {
+  background: #e0f2fe;
+}
+
+.kb-mc-icon-pill.orange {
+  background: #ffedd5;
+}
+
+.kb-mc-icon-pill.purple {
+  background: #f3e8ff;
+}
+
+.kb-mc-val {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.kb-mc-sub {
+  font-size: 0.72rem;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Filter Bar */
+.kb-b2b-filter-bar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kb-bfb-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kb-select-month {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1e293b;
+  background: #ffffff;
+}
+
+.kb-filter-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.kb-fp-btn {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kb-fp-btn.active {
+  background: #15803d;
+  color: #ffffff;
+  border-color: #15803d;
+}
+
+.kb-search-invoices {
+  display: flex;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
+.kb-si-icon {
+  margin-right: 6px;
+  font-size: 0.85rem;
+}
+
+.kb-search-invoices input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.8rem;
+  color: #0f172a;
+  width: 170px;
+}
+
+.kb-bfb-right {
+  display: flex;
+  gap: 10px;
+}
+
+.kb-btn-tally {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kb-btn-tally:hover {
+  background: #e2e8f0;
+}
+
+.kb-btn-gst-rep {
+  background: #15803d;
+  border: none;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kb-btn-gst-rep:hover {
+  background: #166534;
+}
+
+/* Two-Column Main Grid */
+.kb-b2b-main-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+@media (max-width: 980px) {
+  .kb-b2b-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Left: Invoice List */
+.kb-invoices-column {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.kb-ic-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.kb-ic-heading {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.kb-ic-count {
+  font-size: 0.75rem;
+  color: #15803d;
+  font-weight: 700;
+  background: #dcfce7;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.kb-ic-sub {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin: 0 0 16px;
+}
+
+.kb-invoices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kb-inv-item-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kb-inv-item-card:hover {
+  border-color: #cbd5e1;
+  background: #fafafa;
+}
+
+.kb-inv-item-card.active {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+.kb-iic-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.kb-iic-id-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kb-iic-id {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #0f172a;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.kb-iic-date {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.kb-iic-irn-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: #dcfce7;
+  color: #15803d;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.kb-iic-amount-col {
+  text-align: right;
+}
+
+.kb-iic-amount {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.kb-iic-itc {
+  font-size: 0.7rem;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.kb-iic-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 8px 0;
+  border-top: 1px dashed #e2e8f0;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.kb-iic-lbl {
+  font-size: 0.68rem;
+  color: #64748b;
+  display: block;
+}
+
+.kb-iic-fpo,
+.kb-iic-crop-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 2px 0;
+}
+
+.kb-iic-fpo-loc,
+.kb-iic-crop-qty {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.kb-iic-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.kb-iic-sep {
+  margin: 0 6px;
+  color: #cbd5e1;
+}
+
+.kb-iic-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.kb-iic-btn-prev {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kb-iic-btn-dl {
+  background: #15803d;
+  border: none;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Right: Official Tax E-Invoice Preview */
+.kb-preview-column {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.kb-tax-invoice-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.kb-tis-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.kb-tis-govt {
+  display: flex;
+  gap: 12px;
+}
+
+.kb-tis-emblem {
+  font-size: 2rem;
+}
+
+.kb-tis-govt-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #15803d;
+  display: block;
+}
+
+.kb-tis-main-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 2px 0;
+}
+
+.kb-tis-act {
+  font-size: 0.68rem;
+  color: #64748b;
+}
+
+.kb-tis-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.kb-qr-tag {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #000000;
+  margin-top: 2px;
+}
+
+.kb-tis-irn-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  font-size: 0.72rem;
+}
+
+.kb-irn-lbl {
+  color: #64748b;
+}
+
+.kb-irn-hash {
+  font-family: monospace;
+  font-size: 0.68rem;
+  color: #0f172a;
+  word-break: break-all;
+  margin: 2px 0;
+}
+
+.kb-ack-col {
+  display: flex;
+  gap: 14px;
+  color: #475569;
+  font-size: 0.7rem;
+}
+
+.kb-tis-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+
+.kb-party-tag {
+  font-size: 0.68rem;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.kb-party-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 2px 0;
+}
+
+.kb-party-addr {
+  font-size: 0.72rem;
+  color: #475569;
+  margin: 0 0 2px;
+}
+
+.kb-party-gst {
+  font-size: 0.72rem;
+  color: #15803d;
+}
+
+.kb-tis-items-table {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.kb-tit-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+}
+
+.kb-tit-row.header {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #334155;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.kb-tit-row.body {
+  background: #ffffff;
+}
+
+.kb-tis-calc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #334155;
+  margin-bottom: 14px;
+}
+
+.kb-tcr-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.kb-tcr-row.muted {
+  color: #94a3b8;
+}
+
+.kb-tcr-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.kb-tcr-total-val {
+  font-size: 1.3rem;
+  color: #15803d;
+}
+
+.kb-tis-law-note {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #166534;
+  margin-bottom: 14px;
+}
+
+.kb-tis-seal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px dashed #cbd5e1;
+  margin-bottom: 16px;
+}
+
+.kb-tis-seal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kb-seal-tick {
+  width: 24px;
+  height: 24px;
+  background: #15803d;
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.kb-tis-seal strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #0f172a;
+}
+
+.kb-tis-seal p {
+  font-size: 0.65rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.kb-tis-sign {
+  text-align: right;
+  font-size: 0.68rem;
+  color: #475569;
+}
+
+.kb-sign-stamp {
+  font-weight: 800;
+  color: #15803d;
+}
+
+.kb-sign-date {
+  font-size: 0.62rem;
+  color: #94a3b8;
+}
+
+.kb-tis-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.kb-tis-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.kb-tis-btn.print {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+.kb-tis-btn.ca {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.kb-tis-btn.pdf {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.kb-tis-btn.pdf:hover {
+  background: #166534;
+}
+
+/* Quick Re-order Section */
+.kb-b2b-reorder-section {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.kb-rs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.kb-rs-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kb-rs-icon {
+  font-size: 1.8rem;
+}
+
+.kb-rs-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.kb-rs-sub {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin: 2px 0 0;
+}
+
+.kb-rs-instant-tag {
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.kb-reorder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .kb-reorder-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kb-ro-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s;
+}
+
+.kb-ro-card:hover {
+  border-color: #15803d;
+  background: #ffffff;
+}
+
+.kb-ro-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.kb-ro-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.kb-ro-tag.organic {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.kb-ro-tag.gold {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.kb-ro-qty-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.kb-ro-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 12px;
+}
+
+.kb-ro-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: #475569;
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.kb-ro-btn {
+  width: 100%;
+  background: #15803d;
+  color: #ffffff;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.kb-ro-btn:hover {
+  background: #166534;
+}
+
+/* CA Access Banner */
+.kb-ca-access-banner {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.kb-cab-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 800px;
+}
+
+.kb-cab-icon {
+  font-size: 1.8rem;
+}
+
+.kb-cab-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 4px;
+}
+
+.kb-cab-desc {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.kb-cab-btn {
+  background: #15803d;
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.kb-cab-btn:hover {
+  background: #166534;
+}

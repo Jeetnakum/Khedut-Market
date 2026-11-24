@@ -223,8 +223,12 @@ const PublicBuyerBrowsePage = () => {
               <div key={crop.id} className="pbb-crop-card">
                 
                 {/* Media Image Header */}
-                <div className="pbb-crop-img-wrap" style={{ background: crop.colorGradient }}>
-                  <span className="pbb-crop-emoji">{crop.imageEmoji}</span>
+                <div className="pbb-crop-img-wrap" style={{ background: crop.image ? '#f1f5f9' : crop.colorGradient }}>
+                  {crop.image ? (
+                    <img src={crop.image} alt={crop.titleGu} className="pbb-crop-real-img" />
+                  ) : (
+                    <span className="pbb-crop-emoji">{crop.imageEmoji || '🌾'}</span>
+                  )}
                   <span className="pbb-crop-badge">{isGu ? crop.badgeGu : crop.badgeEn}</span>
                   {crop.organic && (
                     <span className="pbb-crop-organic">🌱 {isGu ? 'ઓર્ગેનિક' : 'Organic'}</span>

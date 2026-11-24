@@ -494,7 +494,19 @@ const setStorageItem = (key, val) => {
 export const publicBuyerService = {
   // Crops
   getCrops: () => {
-    return getStorageItem(STORAGE_KEYS.CROPS, INITIAL_PUBLIC_CROPS);
+    const stored = getStorageItem(STORAGE_KEYS.CROPS, INITIAL_PUBLIC_CROPS);
+    return stored.map(c => {
+      if (!c.image) {
+        if (c.category === 'grain' || (c.id && c.id.includes('101')) || (c.id && c.id.includes('wheat'))) c.image = '/crops/wheat.jpg';
+        else if (c.category === 'oilseed' || (c.id && c.id.includes('102')) || (c.id && c.id.includes('groundnut'))) c.image = '/crops/groundnut.jpg';
+        else if (c.category === 'spice' || (c.id && c.id.includes('104')) || (c.id && c.id.includes('cumin'))) c.image = '/crops/cumin.jpg';
+        else if (c.id && (c.id.includes('105') || c.id.includes('sesame'))) c.image = '/crops/sesame.jpg';
+        else if (c.id && (c.id.includes('106') || c.id.includes('cotton'))) c.image = '/crops/cotton.jpg';
+        else if (c.id && (c.id.includes('107') || c.id.includes('mustard'))) c.image = '/crops/mustard.jpg';
+        else c.image = '/crops/wheat.jpg';
+      }
+      return c;
+    });
   },
 
   getCropById: (id) => {

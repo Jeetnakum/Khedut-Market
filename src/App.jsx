@@ -45,6 +45,9 @@ import PublicBuyerDashboard from './pages/publicBuyer/PublicBuyerDashboard';
 import PublicBuyerBrowsePage from './pages/publicBuyer/PublicBuyerBrowsePage';
 import PublicBuyerOrdersPage from './pages/publicBuyer/PublicBuyerOrdersPage';
 import PublicBuyerProfilePage from './pages/publicBuyer/PublicBuyerProfilePage';
+import PublicBuyerOrderHelpPage from './pages/publicBuyer/PublicBuyerOrderHelpPage';
+import PublicBuyerB2BPage from './pages/publicBuyer/PublicBuyerB2BPage';
+import PublicBuyerFeedbackPage from './pages/publicBuyer/PublicBuyerFeedbackPage';
 
 import './index.css';
 
@@ -99,9 +102,14 @@ function AppContent() {
         <Route path="/buyer/profile" element={<ProtectedRoute role="trader"><TraderProfileSettings /></ProtectedRoute>} />
 
         {/* Public Buyer Routes */}
+        <Route path="/public-buyer" element={<ProtectedRoute role="publicBuyer"><PublicBuyerDashboard /></ProtectedRoute>} />
         <Route path="/public-buyer/dashboard" element={<ProtectedRoute role="publicBuyer"><PublicBuyerDashboard /></ProtectedRoute>} />
         <Route path="/public-buyer/browse" element={<ProtectedRoute role="publicBuyer"><PublicBuyerBrowsePage /></ProtectedRoute>} />
         <Route path="/public-buyer/orders" element={<ProtectedRoute role="publicBuyer"><PublicBuyerOrdersPage /></ProtectedRoute>} />
+        <Route path="/public-buyer/track" element={<ProtectedRoute role="publicBuyer"><PublicBuyerOrdersPage /></ProtectedRoute>} />
+        <Route path="/public-buyer/help" element={<ProtectedRoute role="publicBuyer"><PublicBuyerOrderHelpPage /></ProtectedRoute>} />
+        <Route path="/public-buyer/b2b" element={<ProtectedRoute role="publicBuyer"><PublicBuyerB2BPage /></ProtectedRoute>} />
+        <Route path="/public-buyer/feedback" element={<ProtectedRoute role="publicBuyer"><PublicBuyerFeedbackPage /></ProtectedRoute>} />
         <Route path="/public-buyer/profile" element={<ProtectedRoute role="publicBuyer"><PublicBuyerProfilePage /></ProtectedRoute>} />
 
         {/* Admin Routes */}

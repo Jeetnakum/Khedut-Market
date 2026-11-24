@@ -94,9 +94,22 @@ export const LanguageProvider = ({ children }) => {
 
   const isGu = lang === 'gu';
 
-  const fnFormatNumber = useCallback((num) => formatNumber(num, isGu), [isGu]);
-  const fnFormatPrice = useCallback((num, unit = '') => formatPrice(num, isGu, unit), [isGu]);
-  const fnFormatDigits = useCallback((val) => formatDigits(val, isGu), [isGu]);
+  const fnFormatNumber = useCallback((num, possibleIsGu) => {
+    const useGu = typeof possibleIsGu === 'boolean' ? possibleIsGu : isGu;
+    return formatNumber(num, useGu);
+  }, [isGu]);
+
+  const fnFormatPrice = useCallback((num, unitOrIsGu = '', possibleUnit = '') => {
+    if (typeof unitOrIsGu === 'boolean') {
+      return formatPrice(num, unitOrIsGu, typeof possibleUnit === 'string' ? possibleUnit : '');
+    }
+    return formatPrice(num, isGu, typeof unitOrIsGu === 'string' ? unitOrIsGu : '');
+  }, [isGu]);
+
+  const fnFormatDigits = useCallback((val, possibleIsGu) => {
+    const useGu = typeof possibleIsGu === 'boolean' ? possibleIsGu : isGu;
+    return formatDigits(val, useGu);
+  }, [isGu]);
 
   return (
     <LanguageContext.Provider value={{

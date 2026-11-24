@@ -246,11 +246,19 @@
 }
 
 .pbb-crop-img-wrap {
-  height: 140px;
+  height: 160px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.pbb-crop-real-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .pbb-crop-emoji {

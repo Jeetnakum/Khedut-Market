@@ -584,6 +584,17 @@
   height: 40px;
 }
 
+/* Hide logout text on narrower viewports to prevent navbar overflow */
+@media (max-width: 1280px) {
+  .navbar__quick-logout-btn .lo-text {
+    display: none;
+  }
+  .navbar__quick-logout-btn {
+    padding: 0 10px;
+    min-width: 36px;
+  }
+}
+
 .navbar__quick-logout-btn:hover {
   background: #dc2626;
   color: #ffffff;

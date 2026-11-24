@@ -209,7 +209,38 @@ const PublicBuyerDashboard = () => {
         </div>
       </div>
 
-      {/* 2. Green Hero Banner */}
+      {/* 2. Quick Action Welcome Strip */}
+      <div className="pbd1-welcome-strip">
+        <div className="pbd1-ws-inner">
+          <div className="pbd1-ws-left">
+            <span className="pbd1-ws-greet">
+              👋 {isGu ? `નમસ્તે, ${user?.name?.split(' ')[0] || 'ગ્રાહક'}!` : `Hello, ${user?.name?.split(' ')[0] || 'Buyer'}!`}
+            </span>
+            <span className="pbd1-ws-sub">
+              {isGu ? 'ખેડૂતેથી સીધું ઘઉં, જીરૂ, તલ, મગફળી — ૭/૧૨ પ્રમાણિત' : 'Farm-fresh certified crops — direct to your door'}
+            </span>
+          </div>
+          <div className="pbd1-ws-actions">
+            <button type="button" className="pbd1-ws-btn primary" onClick={() => navigate('/public-buyer/browse')}>
+              🛒 {isGu ? 'પાક ખરીદો' : 'Buy Crops'}
+            </button>
+            <button type="button" className="pbd1-ws-btn outline" onClick={() => navigate('/public-buyer/orders')}>
+              📦 {isGu ? 'મારા ઓર્ડર્સ' : 'My Orders'}
+            </button>
+            <button type="button" className="pbd1-ws-btn outline" onClick={() => navigate('/public-buyer/b2b')}>
+              🏬 {isGu ? 'કિરાણા B2B' : 'Kirana B2B'}
+            </button>
+            <button type="button" className="pbd1-ws-btn outline" onClick={() => navigate('/public-buyer/help')}>
+              🛠️ {isGu ? 'ઓર્ડર સહાય' : 'Order Help'}
+            </button>
+            <button type="button" className="pbd1-ws-btn outline" onClick={() => navigate('/public-buyer/feedback')}>
+              ⭐ {isGu ? 'પ્રતિસાદ' : 'Feedback'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Green Hero Banner */}
       <div className="pbd1-hero-banner">
         <div className="pbd1-hero-top">
           <div className="pbd1-hero-tags">

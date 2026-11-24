@@ -30,7 +30,108 @@
   100% { transform: translateX(-100%); }
 }
 
-/* 2. Green Hero Banner */
+/* 2. Quick Action Welcome Strip */
+.pbd1-welcome-strip {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.pbd1-ws-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pbd1-ws-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pbd1-ws-greet {
+  font-size: 15px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.pbd1-ws-sub {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.pbd1-ws-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pbd1-ws-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+  border: 1.5px solid transparent;
+}
+
+.pbd1-ws-btn.primary {
+  background: #15803d;
+  color: #ffffff;
+  border-color: #15803d;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
+}
+
+.pbd1-ws-btn.primary:hover {
+  background: #166534;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(21, 128, 61, 0.3);
+}
+
+.pbd1-ws-btn.outline {
+  background: #ffffff;
+  color: #15803d;
+  border-color: #86efac;
+}
+
+.pbd1-ws-btn.outline:hover {
+  background: #f0fdf4;
+  border-color: #15803d;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .pbd1-ws-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pbd1-ws-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .pbd1-ws-btn {
+    font-size: 12px;
+    padding: 0 10px;
+    height: 32px;
+  }
+}
+
+/* 3. Green Hero Banner */
 .pbd1-hero-banner {
   background: linear-gradient(135deg, #15803d 0%, #166534 60%, #14532d 100%);
   color: #ffffff;

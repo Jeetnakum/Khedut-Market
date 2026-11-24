@@ -596,7 +596,7 @@ const PublicBuyerDashboard = () => {
 
               {/* Green Supermarket Saving Highlight */}
               <div className="pbd1-calc-saving-badge">
-                ✓ {isGu ? `સુપરમાર્કેટ કરતાં ${formatPrice(calcSupermarketSaving, isGu)} ની ચોખ્ખી બચત!` : `Save ${formatPrice(calcSupermarketSaving, false)} vs Supermarket!`}
+                ✓ {isGu ? `સુપરમાર્કેટ કરતાં ${formatPrice(calcSupermarketSaving, isGu)} ની ચોખ્ખી બચત!` : `Save ${formatPrice(calcSupermarketSaving, false, '')} vs Supermarket!`}
               </div>
             </div>
 

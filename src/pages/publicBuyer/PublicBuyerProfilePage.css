@@ -472,7 +472,7 @@
   max-width: 520px;
   width: 100%;
   overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
 .pbpr-modal-header {
@@ -530,6 +530,7 @@
   .pbpr-grid {
     grid-template-columns: 1fr;
   }
+
   .pbpr-saved-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -539,9 +540,11 @@
   .pbpr-type-selector {
     grid-template-columns: 1fr;
   }
+
   .pbpr-saved-grid {
     grid-template-columns: 1fr;
   }
+
   .pbpr-2grid {
     grid-template-columns: 1fr;
   }

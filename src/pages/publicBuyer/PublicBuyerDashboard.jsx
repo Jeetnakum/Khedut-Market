@@ -134,7 +134,6 @@ const PublicBuyerDashboard = () => {
   // Filter chips
   const [activeFilterChip, setActiveFilterChip] = useState('all'); // all, 5kg, 10kg, 25kg, 50kg
   const [searchWord, setSearchWord] = useState('');
-  const [radiusFilter, setRadiusFilter] = useState('15');
   const [organicOnly, setOrganicOnly] = useState(false);
 
   // Selected pack in cards: { cropId: packIndex }
@@ -163,7 +162,7 @@ const PublicBuyerDashboard = () => {
   const handleOpenBuy = (crop, customPack = null) => {
     const packIdx = selectedPacks[crop.id] || 0;
     const chosenPack = customPack || crop.packs[packIdx] || crop.packs[0];
-    
+
     // Construct standard crop payload for modal
     const modalPayload = {
       id: crop.id,
@@ -201,7 +200,7 @@ const PublicBuyerDashboard = () => {
 
   return (
     <div className="pbd1-page">
-      
+
       {/* 1. Top Announcement Marquee Ticker */}
       <div className="pbd1-top-ticker">
         <div className="pbd1-ticker-content">
@@ -209,38 +208,7 @@ const PublicBuyerDashboard = () => {
         </div>
       </div>
 
-      {/* 2. Quick Action Welcome Strip */}
-      <div className="pbd1-welcome-strip">
-        <div className="pbd1-ws-inner">
-          <div className="pbd1-ws-left">
-            <span className="pbd1-ws-greet">
-              👋 {isGu ? `નમસ્તે, ${user?.name?.split(' ')[0] || 'ગ્રાહક'}!` : `Hello, ${user?.name?.split(' ')[0] || 'Buyer'}!`}
-            </span>
-            <span className="pbd1-ws-sub">
-              {isGu ? 'ખેડૂતેથી સીધું ઘઉં, જીરૂ, તલ, મગફળી — ૭/૧૨ પ્રમાણિત' : 'Farm-fresh certified crops — direct to your door'}
-            </span>
-          </div>
-          <div className="pbd1-ws-actions">
-            <button type="button" className="pbd1-ws-btn primary" onClick={() => navigate('/public-buyer/browse')}>
-              🛒 {isGu ? 'પાક ખરીદો' : 'Buy Crops'}
-            </button>
-            <button type="button" className="pbd1-ws-btn outline" onClick={() => navigate('/public-buyer/orders')}>
-              📦 {isGu ? 'મારા ઓર્ડર્સ' : 'My Orders'}
-            </button>
-            <button type="button" className="pbd1-ws-btn outline" onClick={() => navigate('/public-buyer/b2b')}>
-              🏬 {isGu ? 'કિરાણા B2B' : 'Kirana B2B'}
-            </button>
-            <button type="button" className="pbd1-ws-btn outline" onClick={() => navigate('/public-buyer/help')}>
-              🛠️ {isGu ? 'ઓર્ડર સહાય' : 'Order Help'}
-            </button>
-            <button type="button" className="pbd1-ws-btn outline" onClick={() => navigate('/public-buyer/feedback')}>
-              ⭐ {isGu ? 'પ્રતિસાદ' : 'Feedback'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Green Hero Banner */}
+      {/* 2. Green Hero Banner */}
       <div className="pbd1-hero-banner">
         <div className="pbd1-hero-top">
           <div className="pbd1-hero-tags">
@@ -271,7 +239,7 @@ const PublicBuyerDashboard = () => {
         </div>
 
         <h1 className="pbd1-hero-title">
-          {isGu 
+          {isGu
             ? `નમસ્તે, ${user?.name || 'પ્રીતિબેન પટેલ'}`
             : `Welcome, ${user?.nameEn || user?.name || 'Pritiben Patel'}`}
         </h1>
@@ -324,7 +292,7 @@ const PublicBuyerDashboard = () => {
       {/* 3. Search & Quick Size Filters Row */}
       <div className="pbd1-search-filter-section">
         <div className="pbd1-sf-top-row">
-          
+
           {/* Main Search */}
           <div className="pbd1-search-box">
             <span className="pbd1-icon">🔍</span>
@@ -344,7 +312,7 @@ const PublicBuyerDashboard = () => {
           </div>
 
           {/* Organic Filter */}
-          <div 
+          <div
             className={`pbd1-organic-pill ${organicOnly ? 'active' : ''}`}
             onClick={() => setOrganicOnly(!organicOnly)}
           >
@@ -357,36 +325,36 @@ const PublicBuyerDashboard = () => {
         <div className="pbd1-chips-row">
           <div className="pbd1-chips-left">
             <span className="pbd1-chip-lbl">{isGu ? 'જથ્થા પસંદગી:' : 'Pack Size:'}</span>
-            <button 
-              type="button" 
+            <button
+              type="button"
               className={`pbd1-size-chip ${activeFilterChip === 'all' ? 'active' : ''}`}
               onClick={() => setActiveFilterChip('all')}
             >
               {isGu ? 'બધા પેક' : 'All Packs'}
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               className={`pbd1-size-chip ${activeFilterChip === '5kg' ? 'active' : ''}`}
               onClick={() => setActiveFilterChip('5kg')}
             >
               {isGu ? '૫ કિલો ટ્રાયલ પેક' : '5 kg Trial Pack'}
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               className={`pbd1-size-chip ${activeFilterChip === '10kg' ? 'active' : ''}`}
               onClick={() => setActiveFilterChip('10kg')}
             >
               {isGu ? '૧૦ કિલો ફેમિલી પેક' : '10 kg Family Pack'}
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               className={`pbd1-size-chip ${activeFilterChip === '25kg' ? 'active' : ''}`}
               onClick={() => setActiveFilterChip('25kg')}
             >
               {isGu ? '૨૫ કિલો બોરી પેક (૧ મણ)' : '25 kg Sack (1 Mann)'}
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               className={`pbd1-size-chip b2b ${activeFilterChip === '50kg' ? 'active' : ''}`}
               onClick={() => setActiveFilterChip('50kg')}
             >
@@ -404,10 +372,10 @@ const PublicBuyerDashboard = () => {
 
       {/* 4. Main 2-Column Grid Layout (Cards on Left + Calculator/Widgets on Right) */}
       <div className="pbd1-main-grid">
-        
+
         {/* ================= LEFT COLUMN: CROP CARDS ================= */}
         <div className="pbd1-left-crops">
-          
+
           <div className="pbd1-crops-head">
             <div>
               <h2 className="pbd1-ch-title">
@@ -430,13 +398,13 @@ const PublicBuyerDashboard = () => {
 
               return (
                 <div key={crop.id} className="pbd1-crop-card">
-                  
+
                   {/* Left Big Crop Photo with Real Badges */}
                   <div className="pbd1-card-media">
-                    <img 
-                      src={crop.image} 
-                      alt={crop.titleGu} 
-                      className="pbd1-card-img" 
+                    <img
+                      src={crop.image}
+                      alt={crop.titleGu}
+                      className="pbd1-card-img"
                     />
                     <span className="pbd1-stamp-badge">
                       {crop.stampGu}
@@ -448,7 +416,7 @@ const PublicBuyerDashboard = () => {
 
                   {/* Right Content */}
                   <div className="pbd1-card-details">
-                    
+
                     {/* Header */}
                     <div className="pbd1-cd-header">
                       <div>
@@ -530,7 +498,7 @@ const PublicBuyerDashboard = () => {
 
         {/* ================= RIGHT COLUMN: SIDEBAR WIDGETS ================= */}
         <div className="pbd1-right-widgets">
-          
+
           {/* Widget 1: Smart Buy Calculator */}
           <div className="pbd1-calc-widget">
             <div className="pbd1-widget-title">
@@ -637,8 +605,8 @@ const PublicBuyerDashboard = () => {
               className="pbd1-btn-calc-confirm"
               onClick={() => {
                 toast.success(
-                  isGu 
-                    ? `ઓર્ડર વિનંતી સફળ! ખેડૂત ${currentCalcCrop?.farmerGu} ને જાણ કરવામાં આવી છે.` 
+                  isGu
+                    ? `ઓર્ડર વિનંતી સફળ! ખેડૂત ${currentCalcCrop?.farmerGu} ને જાણ કરવામાં આવી છે.`
                     : `Order request placed! Farmer has been notified.`,
                   { duration: 4000 }
                 );
@@ -711,11 +679,11 @@ const PublicBuyerDashboard = () => {
 
       {/* Quick Buy Modal */}
       {isBuyModalOpen && modalCrop && (
-        <QuickBuyModal 
+        <QuickBuyModal
           crop={modalCrop}
           isOpen={isBuyModalOpen}
           onClose={() => setIsBuyModalOpen(false)}
-          onSuccess={() => {}}
+          onSuccess={() => { }}
         />
       )}
 

@@ -233,16 +233,17 @@
   background: #ffffff;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1.5px solid #E2ECE5;
+  box-shadow: 0 2px 8px rgba(14, 75, 51, 0.04);
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
 }
 
 .pbb-crop-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  border-color: #A7D7C1;
+  box-shadow: 0 12px 28px rgba(14, 75, 51, 0.12);
 }
 
 .pbb-crop-img-wrap {
@@ -414,7 +415,7 @@
 .pbb-p-val {
   font-size: 20px;
   font-weight: 800;
-  color: #15803d;
+  color: #0E4B33;
 }
 
 .pbb-kg-rate {
@@ -442,20 +443,21 @@
 .pbb-btn-order {
   width: 100%;
   padding: 11px;
-  background: #16a34a;
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
   border: none;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 700;
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
 }
 
 .pbb-btn-order:hover {
-  background: #15803d;
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #B45309 0%, #92400E 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.38);
 }
 
 /* Responsive */

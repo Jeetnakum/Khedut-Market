@@ -1,46 +1,57 @@
 /* ============================================
    KHEDUT MARKET — Global CSS Design System
-   Gujarat Kisan Bazaar | Green + White Theme
+   Modern Agri-Tech & Golden Harvest Theme
+   Primary: #0E4B33 (Deep Forest Emerald)
+   Accent:  #D97706 (Golden Harvest Amber)
+   Bg:      #F8FAF8 (Soft Mint-White Tint)
+   Card:    #FFFFFF (Border: #E2ECE5)
+   Text:    #0F2018 (Dark Pine)
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap');
 
 /* ---- CSS Variables (Design Tokens) ---- */
 :root {
-  /* Brand Colors */
-  --primary:        #2d6a4f;   /* Deep Green */
-  --primary-dark:   #1b4332;   /* Darker Green */
-  --primary-light:  #40916c;   /* Medium Green */
-  --primary-hover:  #245a40;   /* Hover state */
-  --accent:         #f4a100;   /* Amber/Gold — CTA buttons */
-  --accent-hover:   #d48900;
+  /* Brand Colors — Modern Agri-Tech & Golden Harvest */
+  --primary:        #0E4B33;   /* Deep Forest Emerald */
+  --primary-dark:   #093322;   /* Deep Pine */
+  --primary-light:  #1A7A56;   /* Medium Emerald */
+  --primary-hover:  #146344;   /* Hover state */
+  --accent:         #D97706;   /* Golden Amber — CTA buttons */
+  --accent-hover:   #B45309;   /* Deep Amber Hover */
+  --accent-light:   #FEF3C7;   /* Amber Light Tint */
+  --accent-border:  #FCD34D;   /* Amber Border */
+  --accent-text:    #92400E;   /* Amber Dark Text */
 
   /* Background Colors */
   --bg-white:       #ffffff;
-  --bg-light:       #f8fdf9;   /* Very light green tint */
-  --bg-gray:        #f5f5f5;
-  --bg-green-soft:  #e8f5e9;   /* Soft green bg */
-  --bg-dark:        #1b4332;   /* Dark green (footer, nav) */
+  --bg-light:       #F8FAF8;   /* Soft Mint-White Tint */
+  --bg-gray:        #F4F7F5;
+  --bg-green-soft:  #E8F5EE;   /* Soft emerald bg */
+  --bg-dark:        #0E4B33;   /* Deep Forest (nav, footer) */
 
   /* Text Colors */
-  --text-primary:   #1a1a1a;
-  --text-secondary: #4a4a4a;
-  --text-muted:     #757575;
+  --text-primary:   #0F2018;   /* Dark Pine Headings & Primary */
+  --text-secondary: #334155;
+  --text-muted:     #64748B;
   --text-white:     #ffffff;
-  --text-green:     #2d6a4f;
+  --text-green:     #0E4B33;
+  --text-gold:      #D97706;
 
   /* Border */
-  --border-light:   #e0e0e0;
-  --border-green:   #b7dfca;
+  --border-light:   #E2ECE5;
+  --border-green:   #A7D7C1;
+  --border-gold:    #FCD34D;
   --border-radius:  8px;
-  --border-radius-lg: 14px;
-  --border-radius-xl: 20px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 18px;
 
-  /* Shadows */
-  --shadow-sm:   0 1px 4px rgba(0,0,0,0.08);
-  --shadow-md:   0 4px 16px rgba(0,0,0,0.10);
-  --shadow-lg:   0 8px 32px rgba(0,0,0,0.13);
-  --shadow-green: 0 4px 20px rgba(45,106,79,0.18);
+  /* Shadows & Glow */
+  --shadow-sm:    0 1px 4px rgba(14, 75, 51, 0.05);
+  --shadow-md:    0 4px 16px rgba(14, 75, 51, 0.08);
+  --shadow-lg:    0 10px 28px rgba(14, 75, 51, 0.12);
+  --shadow-green: 0 4px 20px rgba(14, 75, 51, 0.22);
+  --shadow-gold:  0 4px 18px rgba(217, 119, 6, 0.28);
 
   /* Spacing */
   --space-xs:  4px;
@@ -51,16 +62,16 @@
   --space-2xl: 64px;
 
   /* Container */
-  --container: 1200px;
+  --container: 1440px;
   --container-pad: 0 24px;
 
   /* Typography */
   --font-main: 'Inter', 'Noto Sans Gujarati', system-ui, sans-serif;
   --font-gujarati: 'Noto Sans Gujarati', 'Inter', sans-serif;
 
-  /* Transitions */
-  --transition: all 0.22s ease;
-  --transition-slow: all 0.4s ease;
+  /* Transitions & Animation Easing */
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ---- Reset & Base ---- */
@@ -81,7 +92,7 @@ body {
   font-size: 15px;
   line-height: 1.6;
   color: var(--text-primary);
-  background: var(--bg-white);
+  background: var(--bg-light);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -172,15 +183,17 @@ ul, ol {
 }
 
 .btn-accent {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
   color: var(--text-white);
   border-color: var(--accent);
+  box-shadow: var(--shadow-gold);
 }
 
 .btn-accent:hover {
-  background: var(--accent-hover);
+  background: linear-gradient(135deg, var(--accent-hover) 0%, #92400E 100%);
   border-color: var(--accent-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(217, 119, 6, 0.38);
 }
 
 .btn-outline {
@@ -282,8 +295,9 @@ ul, ol {
 }
 
 .card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(14, 75, 51, 0.08);
+  border-color: var(--border-green);
+  transform: translateY(-3px);
 }
 
 /* Grid Layouts */

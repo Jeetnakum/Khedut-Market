@@ -320,7 +320,7 @@
 .btn-single-txt {
   font-size: 13.5px;
   font-weight: 700;
-  color: #ffffff;
+  color: inherit;
   white-space: nowrap;
 }
 
@@ -474,6 +474,7 @@
 .navbar__sell-crop-btn:hover {
   background: #E8F5EE;
   border-color: #146344;
+  color: #146344;
   box-shadow: 0 4px 12px rgba(14, 75, 51, 0.2);
   transform: translateY(-1px);
 }

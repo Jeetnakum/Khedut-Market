@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { formatDigits, formatPrice, formatNumber } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './EditCropPage.css';
 
@@ -144,7 +145,7 @@ const EditCropPage = () => {
                   <div className="ec-label-row">
                     <label>{lang === 'gu' ? 'ભાવ ફેરફાર (Update Price per 20kg / મણ)' : 'Update Rate per 20kg (Mound)'}</label>
                     <span className="ec-qtl-equiv-badge">
-                      {lang === 'gu' ? `તમારો નવો ભાવ: ક્વિન્ટલ સમકક્ષ ₹${pricePerQuintal.toLocaleString()} / Qtl` : `Equivalent: ₹${pricePerQuintal.toLocaleString()} / Qtl`}
+                      {lang === 'gu' ? `તમારો નવો ભાવ: ક્વિન્ટલ સમકક્ષ ${formatPrice(pricePerQuintal, true)} / Qtl` : `Equivalent: ${formatPrice(pricePerQuintal, false)} / Qtl`}
                     </span>
                   </div>
 
@@ -157,16 +158,16 @@ const EditCropPage = () => {
                         onChange={(e) => setPricePer20kg(Number(e.target.value))}
                         className="price-num-input"
                       />
-                      <span className="per-20kg-text">/ ૨૦ કિગ્રા</span>
+                      <span className="per-20kg-text">{lang === 'gu' ? '/ ૨૦ કિગ્રા' : '/ 20kg'}</span>
                     </div>
 
                     {/* Quick Adjustment Chips */}
                     <div className="ec-quick-adj-chips">
                       <span className="adj-label">{lang === 'gu' ? 'ઝડપી ફેરફાર:' : 'Quick adjust:'}</span>
-                      <button type="button" className="adj-chip red" onClick={() => handlePriceQuickAdj(-20)}>-₹૨૦</button>
-                      <button type="button" className="adj-chip red" onClick={() => handlePriceQuickAdj(-10)}>-₹૧૦</button>
-                      <button type="button" className="adj-chip green" onClick={() => handlePriceQuickAdj(10)}>+₹૧૦</button>
-                      <button type="button" className="adj-chip green" onClick={() => handlePriceQuickAdj(20)}>+₹૨૦</button>
+                      <button type="button" className="adj-chip red" onClick={() => handlePriceQuickAdj(-20)}>-{formatPrice(20, lang === 'gu')}</button>
+                      <button type="button" className="adj-chip red" onClick={() => handlePriceQuickAdj(-10)}>-{formatPrice(10, lang === 'gu')}</button>
+                      <button type="button" className="adj-chip green" onClick={() => handlePriceQuickAdj(10)}>+{formatPrice(10, lang === 'gu')}</button>
+                      <button type="button" className="adj-chip green" onClick={() => handlePriceQuickAdj(20)}>+{formatPrice(20, lang === 'gu')}</button>
                       <button type="button" className="adj-chip outline" onClick={() => setPricePer20kg(1720)}>
                         {lang === 'gu' ? 'કસ્ટમ ભાવ દાખલ કરો' : 'Custom'}
                       </button>
@@ -304,7 +305,7 @@ const EditCropPage = () => {
             <div className="ec-card">
               <div className="ec-card-header">
                 <span className="ec-ch-title">📷 {lang === 'gu' ? 'ફોટો મેનેજમેન્ટ (Photos)' : 'Photo Management'}</span>
-                <span className="ec-photo-count">{photos.length}/૮ અપલોડ</span>
+                <span className="ec-photo-count">{lang === 'gu' ? `${formatDigits(photos.length, true)}/૮ અપલોડ` : `${photos.length}/8 Uploaded`}</span>
               </div>
 
               <div className="ec-card-body">
@@ -345,7 +346,7 @@ const EditCropPage = () => {
                 </div>
 
                 <div className="ec-photo-meta-bar">
-                  <span>{lang === 'gu' ? 'મહત્તમ સાઇઝ: 10MB પ્રતિ ફોટો' : 'Max size: 10MB per photo'}</span>
+                  <span>{lang === 'gu' ? 'મહત્તમ સાઇઝ: ૧૦ MB પ્રતિ ફોટો' : 'Max size: 10MB per photo'}</span>
                   <button type="button" className="btn-open-cam" onClick={() => toast.success(lang === 'gu' ? 'કેમેરા સક્રિય...' : 'Camera activated...')}>
                     📷 {lang === 'gu' ? 'મોબાઇલ કેમેરા ખોલો' : 'Open Camera'}
                   </button>

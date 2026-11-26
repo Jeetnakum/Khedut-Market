@@ -28,13 +28,13 @@ export default function TraderMessagesPage() {
 
   useEffect(() => {
     loadDeals();
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     if (selectedDealId) {
       loadMessages(selectedDealId);
     }
-  }, [selectedDealId]);
+  }, [selectedDealId, lang]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -90,10 +90,10 @@ export default function TraderMessagesPage() {
     const text = textToSend || inputText;
     if (!text || !text.trim()) return;
 
-    const newMsg = traderService.sendChatMessage(selectedDealId, {
+    const trimmed = text.trim();
+    const newMsg = traderService.sendChatMessage(selectedDealId, trimmed, {
       sender: 'trader',
       senderName: isGu ? 'ગણેશ ટ્રેડિંગ (તમે)' : 'Ganesh Trading (You)',
-      text: text.trim(),
       time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     });
 
@@ -114,10 +114,9 @@ export default function TraderMessagesPage() {
       ];
       const list = isGu ? farmerRepliesGu : farmerRepliesEn;
       const randomReply = list[Math.floor(Math.random() * list.length)];
-      const fMsg = traderService.sendChatMessage(selectedDealId, {
+      const fMsg = traderService.sendChatMessage(selectedDealId, randomReply, {
         sender: 'farmer',
         senderName: isGu ? (activeDeal.farmer?.name || 'ખેડૂત') : (activeDeal.farmer?.nameEn || activeDeal.farmer?.name || 'Farmer'),
-        text: randomReply,
         time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       });
       setChatMessages((prev) => [...prev, fMsg]);
@@ -295,7 +294,7 @@ Digital Seal: Sealed by APMC Digital System.
                         isAccepted ? 'avatar-green' : isCounter ? 'avatar-orange' : 'avatar-blue'
                       }`}
                     >
-                      {deal.farmer?.avatar || (isGu ? 'ખે' : 'F')}
+                      {isGu ? (deal.farmer?.avatar || 'ખે') : (deal.farmer?.avatarEn || deal.farmer?.nameEn?.[0] || 'F')}
                     </div>
                   </div>
 
@@ -304,11 +303,11 @@ Digital Seal: Sealed by APMC Digital System.
                       <span className="thread-farmer-name">
                         {dFarmer} ✓
                       </span>
-                      <span className="thread-time">{deal.lastUpdate || '11:45 AM'}</span>
+                      <span className="thread-time">{isGu ? deal.lastUpdate : (deal.lastUpdateEn || deal.lastUpdate || '11:45 AM')}</span>
                     </div>
 
                     <div className="thread-sub-location">
-                      {deal.farmer?.village?.split('(')[0] || 'Jetpur, Rajkot'}
+                      {isGu ? (deal.farmer?.villageGu?.split('(')[0] || deal.farmer?.village?.split('(')[0] || 'જેતપુર, રાજકોટ') : (deal.farmer?.villageEn?.split('(')[0] || 'Jetpur, Rajkot')}
                     </div>
 
                     <div className="thread-crop-line">
@@ -355,7 +354,7 @@ Digital Seal: Sealed by APMC Digital System.
           <div className="deal-farmer-header">
             <div className="farmer-header-info">
               <div className="farmer-big-avatar">
-                {activeDeal.farmer?.avatar || (isGu ? 'ર' : 'R')}
+                {isGu ? (activeDeal.farmer?.avatar || 'ર') : (activeDeal.farmer?.avatarEn || activeDeal.farmer?.nameEn?.[0] || 'R')}
               </div>
               <div className="farmer-header-details">
                 <div className="farmer-title-row">
@@ -372,7 +371,7 @@ Digital Seal: Sealed by APMC Digital System.
                   </span>
                   <span className="meta-sep">•</span>
                   <span className="farmer-address">
-                    {activeDeal.farmer?.village || (isGu ? 'જેતપુર, જિ. રાજકોટ' : 'Jetpur, Rajkot Dist.')}
+                    {isGu ? (activeDeal.farmer?.villageGu || activeDeal.farmer?.village || 'જેતપુર, જિ. રાજકોટ') : (activeDeal.farmer?.villageEn || 'Navagadh (Jetpur-Dhoraji Highway, Rajkot)')}
                   </span>
                   <span className="meta-sep">•</span>
                   <span className="farmer-phone-masked">
@@ -422,12 +421,12 @@ Digital Seal: Sealed by APMC Digital System.
               <div className="agreement-col">
                 <span className="col-label">{isGu ? 'પાક વિગત' : 'Crop Details'}</span>
                 <span className="col-main-val">{activeCropTitle}</span>
-                <span className="col-sub-pill">{activeDeal.grade || (isGu ? 'ગ્રેડ A (ઉત્તમ)' : 'Grade A')}</span>
+                <span className="col-sub-pill">{isGu ? activeDeal.grade : (activeDeal.gradeEn || (activeDeal.grade || 'Grade A').replace('(ઉત્તમ)', '(Premium)'))}</span>
               </div>
 
               <div className="agreement-col">
                 <span className="col-label">{isGu ? 'કુલ જથ્થો' : 'Total Quantity'}</span>
-                <span className="col-main-val">{activeDeal.volumeQtl} {isGu ? 'ક્વિન્ટલ' : 'Qtl'}</span>
+                <span className="col-main-val">{formatNumber(activeDeal.volumeQtl, isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'}</span>
                 <span className="col-sub-text">({formatNumber(activeDeal.volumeMan || activeDeal.volumeQtl * 5, isGu)} {isGu ? 'મણ' : 'Man'})</span>
               </div>
 
@@ -473,7 +472,7 @@ Digital Seal: Sealed by APMC Digital System.
                   <div className="step-circle">✓</div>
                   <div className="step-text">
                     <strong>{isGu ? 'ભાવ સંમતિ' : 'Price Agreed'}</strong>
-                    <span>10:30 AM</span>
+                    <span>{isGu ? '૧૦:૩૦ AM' : '10:30 AM'}</span>
                   </div>
                 </div>
                 <div className="step-connector done"></div>
@@ -488,7 +487,7 @@ Digital Seal: Sealed by APMC Digital System.
                 <div className="step-connector active"></div>
 
                 <div className="milestone-step active">
-                  <div className="step-circle">3</div>
+                  <div className="step-circle">{isGu ? '૩' : '3'}</div>
                   <div className="step-text">
                     <strong>{isGu ? 'વાહન રવાના & તોલમાપ' : 'Dispatch & Weighing'}</strong>
                     <span>{isGu ? 'વેઇટ સ્લિપ બાકી' : 'Slip Pending'}</span>
@@ -497,7 +496,7 @@ Digital Seal: Sealed by APMC Digital System.
                 <div className="step-connector"></div>
 
                 <div className="milestone-step pending">
-                  <div className="step-circle">4</div>
+                  <div className="step-circle">{isGu ? '૪' : '4'}</div>
                   <div className="step-text">
                     <strong>{isGu ? 'RTGS ચૂકવણી' : 'RTGS Settlement'}</strong>
                     <span>{isGu ? 'તોલ બાદ ત્વરિત' : 'Instant upon Slip'}</span>
@@ -549,7 +548,7 @@ Digital Seal: Sealed by APMC Digital System.
                   >
                     {!isTrader && (
                       <div className="chat-avatar-mini">
-                        {activeDeal.farmer?.avatar || (isGu ? 'ર' : 'R')}
+                        {isGu ? (activeDeal.farmer?.avatar || 'ર') : (activeDeal.farmer?.avatarEn || activeDeal.farmer?.nameEn?.[0] || 'R')}
                       </div>
                     )}
 
@@ -561,12 +560,25 @@ Digital Seal: Sealed by APMC Digital System.
                         <span className="bubble-timestamp">{msg.time || '10:12 AM'}</span>
                       </div>
 
-                      <p className="bubble-message-text">{msg.text}</p>
+                      <p className="bubble-message-text">
+                        {(() => {
+                          const raw = isGu ? (msg.textGu || msg.text) : (msg.textEn || msg.text);
+                          if (typeof raw === 'string') return raw;
+                          if (typeof raw === 'object' && raw !== null) {
+                            return raw.text || raw.textGu || raw.textEn || '';
+                          }
+                          return String(raw || '');
+                        })()}
+                      </p>
 
                       {/* Sub-badge if present */}
-                      {msg.badge && (
+                      {(msg.badge || msg.offerBadge || msg.digitalSign) && (
                         <div className="bubble-status-tag">
-                          <span>{msg.badge}</span>
+                          <span>
+                            {isGu
+                              ? (msg.badgeGu || msg.badge || msg.offerBadgeGu || msg.offerBadge || msg.digitalSignGu || msg.digitalSign)
+                              : (msg.badgeEn || msg.offerBadgeEn || msg.digitalSignEn || msg.badge || msg.offerBadge || msg.digitalSign)}
+                          </span>
                         </div>
                       )}
 

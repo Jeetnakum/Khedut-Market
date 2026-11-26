@@ -96,7 +96,7 @@ const TraderDashboard = () => {
               </span>
             </div>
             <p className="td-cb-prop">
-              {isGu ? 'સંચાલક:' : 'Proprietor:'} <strong>{profile.proprietor}</strong>
+              {isGu ? 'સંચાલક:' : 'Proprietor:'} <strong>{isGu ? (profile.proprietorGu || profile.proprietor) : (profile.proprietorEn || 'Hasmukhbhai Puneetbhai Patel')}</strong>
             </p>
             <div className="td-cb-meta-pills">
               <span className="td-meta-pill">
@@ -212,14 +212,14 @@ const TraderDashboard = () => {
                   {/* Top Bar of Item */}
                   <div className="td-di-top">
                     <div className="td-di-farmer">
-                      <span className="td-di-avatar">{deal.farmer?.avatar || 'ખ'}</span>
+                      <span className="td-di-avatar">{isGu ? (deal.farmer?.avatar || 'ખ') : (deal.farmer?.avatarEn || deal.farmer?.nameEn?.[0] || 'F')}</span>
                       <div>
-                        <strong className="td-di-name">{deal.farmer?.name}</strong>
-                        <span className="td-di-loc">({deal.farmer?.village || (isGu ? 'ગુજરાત' : 'Gujarat')})</span>
+                        <strong className="td-di-name">{isGu ? (deal.farmer?.nameGu || deal.farmer?.name) : (deal.farmer?.nameEn || deal.farmer?.name)}</strong>
+                        <span className="td-di-loc">({isGu ? (deal.farmer?.villageGu || deal.farmer?.village || 'ગુજરાત') : (deal.farmer?.villageEn || deal.farmer?.districtEn || 'Gujarat')})</span>
                       </div>
                     </div>
                     <span className={`td-di-status-badge badge-${deal.badgeType}`}>
-                      {isGu ? deal.statusGu : (deal.status === 'accepted' ? 'Accepted' : deal.status === 'counter' ? 'Counter Offer' : deal.status === 'cancelled' ? 'Cancelled' : 'Pending')}
+                      {isGu ? deal.statusGu : (deal.statusEn || (deal.status === 'accepted' ? 'Accepted' : deal.status === 'counter' ? 'Counter Offer' : deal.status === 'cancelled' ? 'Cancelled' : 'Pending'))}
                     </span>
                   </div>
 
@@ -229,7 +229,7 @@ const TraderDashboard = () => {
                       {isGu ? deal.cropGu : (deal.cropEn || deal.cropGu)} @ <strong>{formatPrice(deal.agreedPriceMan || deal.traderBidMan, isGu)}/{isGu ? 'મણ' : '20kg'}</strong>
                     </span>
                     {deal.counterDiff && (
-                      <span className="td-di-diff-badge">{formatDigits(deal.counterDiff, isGu)}</span>
+                      <span className="td-di-diff-badge">{isGu ? deal.counterDiff : (deal.counterDiffEn || deal.counterDiff)}</span>
                     )}
                   </div>
 
@@ -245,7 +245,7 @@ const TraderDashboard = () => {
                     )}
                     {deal.milestones?.[2]?.time && (
                       <span className="td-di-pill text-gold">
-                        ⏰ {isGu ? `ધર્મકાંટા પહોંચ: ${formatDigits(deal.milestones[2].time, isGu)}` : `Weighbridge arrival: ${formatDigits(deal.milestones[2].time, false)}`}
+                        ⏰ {isGu ? `ધર્મકાંટા પહોંચ: ${formatDigits(deal.milestones[2].time, true)}` : `Weighbridge arrival: ${deal.milestones[2]?.timeEn || formatDigits(deal.milestones[2].time, false)}`}
                       </span>
                     )}
                   </div>
@@ -257,7 +257,7 @@ const TraderDashboard = () => {
                         📢 <strong>{isGu ? 'ખેડૂતે કાઉન્ટર ઓફર મોકલી છે:' : 'Farmer sent a counter offer:'}</strong> {formatPrice(deal.farmerCounterMan, isGu)}/{isGu ? 'મણ' : '20kg'} ({isGu ? 'યાર્ડ ભાવ આધારિત' : 'Based on Mandi benchmark'})
                       </p>
                       <span className="td-cb-expiry">
-                        ⏱️ {isGu ? `ઓફર સમાપ્તિ: ${formatDigits(deal.expiryTime || 'આજે સાંજે ૫:૦૦ વાગ્યા સુધી', true)}` : `Offer valid: ${formatDigits(deal.expiryTime || 'Today by 5:00 PM', false)}`}
+                        ⏱️ {isGu ? `ઓફર સમાપ્તિ: ${formatDigits(deal.expiryTime || 'આજે સાંજે ૫:૦૦ વાગ્યા સુધી', true)}` : `Offer valid: ${deal.expiryTimeEn || 'Today by 5:00 PM'}`}
                       </span>
                     </div>
                   )}
@@ -387,12 +387,12 @@ const TraderDashboard = () => {
                     <span className="td-dmc-tag">{isGu ? 'ખુલ્લી જરૂરિયાત' : 'Open Demand'}</span>
                   </div>
                   <div className="td-dmc-details">
-                    <p>📦 <strong>{isGu ? 'જથ્થો:' : 'Qty:'}</strong> {demand.qtyQtl} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} ({isGu ? 'ન્યૂનતમ:' : 'Min:'} {demand.minLotQtl || 50} {isGu ? 'ક્વિન્ટલ' : 'Qtl'})</p>
-                    <p>💰 <strong>{isGu ? 'ટાર્ગેટ પ્રાઇસ:' : 'Target Price:'}</strong> <span className="text-green font-bold">{demand.targetPriceDisplay || `₹${demand.priceMan}/${isGu ? 'મણ' : '20kg'}`}</span></p>
-                    <p>📍 <strong>{isGu ? 'સ્થાન:' : 'Location:'}</strong> {demand.districts?.join(', ') || (isGu ? 'રાજકોટ, ગોંડલ' : 'Rajkot, Gondal')}</p>
+                    <p>📦 <strong>{isGu ? 'જથ્થો:' : 'Qty:'}</strong> {formatDigits(demand.qtyQtl, isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} ({isGu ? 'ન્યૂનતમ:' : 'Min:'} {formatDigits(demand.minLotQtl || 50, isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'})</p>
+                    <p>💰 <strong>{isGu ? 'ટાર્ગેટ પ્રાઇસ:' : 'Target Price:'}</strong> <span className="text-green font-bold">{isGu ? demand.targetPriceDisplay : (demand.targetPriceDisplayEn || demand.targetPriceDisplay)}</span></p>
+                    <p>📍 <strong>{isGu ? 'સ્થાન:' : 'Location:'}</strong> {isGu ? (demand.districts?.join(', ') || 'રાજકોટ, ગોંડલ') : (demand.districtsEn?.join(', ') || demand.districts?.join(', ') || 'Rajkot, Gondal')}</p>
                   </div>
                   <div className="td-dmc-footer">
-                    <span className="text-gold font-bold">{demand.responsesNote || (isGu ? '૮ ખેડૂતો સંપર્કમાં' : '8 farmers responding')}</span>
+                    <span className="text-gold font-bold">{isGu ? demand.responsesNote : (demand.responsesNoteEn || demand.responsesNote)}</span>
                     <Link to="/buyer/post-demand" className="td-dmc-link">
                       {isGu ? 'અરજીઓ જુઓ →' : 'View Applications →'}
                     </Link>
@@ -506,11 +506,11 @@ const TraderDashboard = () => {
                   <span className="td-mb-trend text-green">▲ {isGu ? 'તેજી (+₹૩૫)' : 'Gain (+₹35)'}</span>
                 </div>
                 <div className="td-mb-range">
-                  {isGu ? 'રેન્જ (પ્રતિ મણ):' : 'Range (per 20kg):'} <strong>₹૧,૬૮૦ - ₹૧,૭૪૦</strong>
+                  {isGu ? 'રેન્જ (પ્રતિ મણ):' : 'Range (per 20kg):'} <strong>{isGu ? '₹૧,૬૮૦ - ₹૧,૭૪૦' : '₹1,680 - ₹1,740'}</strong>
                 </div>
                 <div className="td-mb-mini-stats">
                   <span>{isGu ? 'નીચો: ₹૧,૬૬૦' : 'Min: ₹1,660'}</span>
-                  <span>{isGu ? 'મોડલ:' : 'Modal:'} <strong>₹૧,૭૧૫</strong></span>
+                  <span>{isGu ? 'મોડલ:' : 'Modal:'} <strong>{isGu ? '₹૧,૭૧૫' : '₹1,715'}</strong></span>
                   <span>{isGu ? 'ઊંચો: ₹૧,૭૪૦' : 'Max: ₹1,740'}</span>
                 </div>
               </div>
@@ -522,11 +522,11 @@ const TraderDashboard = () => {
                   <span className="td-mb-trend text-green">▲ {isGu ? 'સ્થિર (+₹૧૦)' : 'Steady (+₹10)'}</span>
                 </div>
                 <div className="td-mb-range">
-                  {isGu ? 'રેન્જ (પ્રતિ મણ):' : 'Range (per 20kg):'} <strong>₹૧,૩૨૦ - ₹૧,૪૧૦</strong>
+                  {isGu ? 'રેન્જ (પ્રતિ મણ):' : 'Range (per 20kg):'} <strong>{isGu ? '₹૧,૩૨૦ - ₹૧,૪૧૦' : '₹1,320 - ₹1,410'}</strong>
                 </div>
                 <div className="td-mb-mini-stats">
                   <span>{isGu ? 'નીચો: ₹૧,૩૨૦' : 'Min: ₹1,320'}</span>
-                  <span>{isGu ? 'મોડલ:' : 'Modal:'} <strong>₹૧,૩૭૦</strong></span>
+                  <span>{isGu ? 'મોડલ:' : 'Modal:'} <strong>{isGu ? '₹૧,૩૭૦' : '₹1,370'}</strong></span>
                   <span>{isGu ? 'ઊંચો: ₹૧,૪૧૦' : 'Max: ₹1,410'}</span>
                 </div>
               </div>

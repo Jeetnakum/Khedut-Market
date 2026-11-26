@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './MyCropsPage.css';
 
@@ -201,28 +202,28 @@ const MyCropsPage = () => {
             className={`mc-tab-btn ${activeTab === 'active' ? 'active' : ''}`}
             onClick={() => setActiveTab('active')}
           >
-            🌾 {lang === 'gu' ? 'સક્રિય પાક (Active)' : 'Active'} <span className="tab-count">3</span>
+            🌾 {lang === 'gu' ? 'સક્રિય પાક (Active)' : 'Active'} <span className="tab-count">{formatDigits(3, lang === 'gu')}</span>
           </button>
           <button
             type="button"
             className={`mc-tab-btn ${activeTab === 'negotiating' ? 'active' : ''}`}
             onClick={() => setActiveTab('negotiating')}
           >
-            💬 {lang === 'gu' ? 'વાતચીત ચાલુ (In Negotiation)' : 'In Negotiation'} <span className="tab-count orange">1</span>
+            💬 {lang === 'gu' ? 'વાતચીત ચાલુ (In Negotiation)' : 'In Negotiation'} <span className="tab-count orange">{formatDigits(1, lang === 'gu')}</span>
           </button>
           <button
             type="button"
             className={`mc-tab-btn ${activeTab === 'sold' ? 'active' : ''}`}
             onClick={() => setActiveTab('sold')}
           >
-            ✓ {lang === 'gu' ? 'વેચાઈ ગયો / પૂર્ણ (Sold & Closed)' : 'Sold & Closed'} <span className="tab-count gray">5</span>
+            ✓ {lang === 'gu' ? 'વેચાઈ ગયો / પૂર્ણ (Sold & Closed)' : 'Sold & Closed'} <span className="tab-count gray">{formatDigits(5, lang === 'gu')}</span>
           </button>
           <button
             type="button"
             className={`mc-tab-btn ${activeTab === 'all' ? 'active' : ''}`}
             onClick={() => setActiveTab('all')}
           >
-            📋 {lang === 'gu' ? 'તમામ (All)' : 'All Listings'} <span className="tab-count">10</span>
+            📋 {lang === 'gu' ? 'તમામ (All)' : 'All Listings'} <span className="tab-count">{formatDigits(10, lang === 'gu')}</span>
           </button>
         </div>
 
@@ -297,23 +298,23 @@ const MyCropsPage = () => {
                   <div className="mc-metrics-row">
                     <div className="mc-m-col">
                       <span className="mc-m-label">{lang === 'gu' ? 'જથ્થો (Quantity)' : 'Quantity'}</span>
-                      <strong className="mc-m-val">{crop.qty}</strong>
+                      <strong className="mc-m-val">{formatDigits(crop.qty, lang === 'gu')}</strong>
                     </div>
 
                     <div className="mc-m-col">
                       <span className="mc-m-label">{lang === 'gu' ? 'અપેક્ષિત ભાવ (Rate)' : 'Expected Rate'}</span>
-                      <strong className="mc-m-val text-green-bold">{crop.rate}</strong>
+                      <strong className="mc-m-val text-green-bold">{formatDigits(crop.rate, lang === 'gu')}</strong>
                     </div>
 
                     <div className="mc-m-col">
                       <span className="mc-m-label">{lang === 'gu' ? 'વ્યુઝ (Views)' : 'Views'}</span>
-                      <strong className="mc-m-val">{crop.views || '૪૨૦ વેપારી'}</strong>
+                      <strong className="mc-m-val">{formatDigits(crop.views || '૪૨૦ વેપારી', lang === 'gu')}</strong>
                     </div>
 
                     <div className="mc-m-col">
                       <span className="mc-m-label">{lang === 'gu' ? 'ઓફર્સ સ્ટેટસ' : 'Offer Status'}</span>
                       <span className={`mc-offers-pill ${crop.status === 'negotiating' ? 'orange' : 'green'}`}>
-                        {crop.offers}
+                        {formatDigits(crop.offers, lang === 'gu')}
                       </span>
                     </div>
                   </div>

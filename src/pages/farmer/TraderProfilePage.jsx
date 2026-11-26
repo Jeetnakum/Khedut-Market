@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { formatDigits, formatPrice, formatNumber } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './TraderProfilePage.css';
 
@@ -31,7 +32,7 @@ const TraderProfilePage = () => {
   };
 
   return (
-    <div className="trader-profile-page">
+    <div className="farmer-trader-profile-page">
       <div className="tp-container">
 
         {/* Top Breadcrumb & Portal Zone */}
@@ -40,6 +41,7 @@ const TraderProfilePage = () => {
             ← {lang === 'gu' ? 'વેપારીઓની યાદી પર પાછા જાઓ (Back to Traders Directory)' : 'Back to Traders Directory'}
           </Link>
           <span className="tp-zone-pill">
+            <span className="tp-zone-dot">●</span>
             {lang === 'gu' ? 'પોર્ટલ: ખેડૂત સેન્ટ્રલ / રાજકોટ ઝોન / ગોંડલ યાર્ડ માન્ય વેપારી' : 'Portal: Farmer Central / Rajkot Zone / Gondal APMC Approved'}
           </span>
         </div>
@@ -51,14 +53,20 @@ const TraderProfilePage = () => {
             <div className="tp-hc-identity">
               <div className="tp-factory-avatar">
                 <span className="fa-icon">🏭</span>
-                <span className="fa-online-dot"></span>
+                <span className="fa-online-dot" title="Online now"></span>
               </div>
 
               <div className="tp-hc-titles">
-                <h1 className="tp-trader-name">
-                  {lang === 'gu' ? 'શ્રી જીનિંગ એન્ડ પ્રોસેસિંગ ઇન્ડસ્ટ્રીઝ' : 'Shree Ginning & Processing Industries'}
-                </h1>
-                <span className="tp-trader-sub">Shree Ginning Industries, Gondal</span>
+                <div className="tp-title-row">
+                  <h1 className="tp-trader-name">
+                    {lang === 'gu' ? 'શ્રી જીનિંગ એન્ડ પ્રોસેસિંગ ઇન્ડસ્ટ્રીઝ' : 'Shree Ginning & Processing Industries'}
+                  </h1>
+                  <span className="tp-live-verified-badge">
+                    <span className="live-dot-pulse"></span>
+                    {lang === 'gu' ? 'વેરિફાઇડ વેપારી' : 'Verified Trader'}
+                  </span>
+                </div>
+                <span className="tp-trader-sub">Shree Ginning Industries, Gondal • APMC Code: GND-421</span>
 
                 <div className="tp-owner-strip">
                   <span>👤 {lang === 'gu' ? 'પ્રોપરાઈટર: હસમુખભાઈ ચુનીલાલ પટેલ' : 'Proprietor: Hasmukhbhai Chunilal Patel'}</span>
@@ -76,16 +84,20 @@ const TraderProfilePage = () => {
                 </div>
 
                 <div className="tp-rating-line">
-                  <span className="stars-val">૪.૯ ★★★★★</span>
-                  <span className="review-count">({lang === 'gu' ? '૧૪૨ ખેડૂત સમીક્ષાઓ / 142 Verified Reviews' : '142 Verified Farmer Reviews'})</span>
+                  <span className="stars-val">{lang === 'gu' ? '૪.૯ ★★★★★' : '4.9 ★★★★★'}</span>
+                  <span className="review-count">({lang === 'gu' ? '૧૪૨ ખેડૂત સમીક્ષાઓ' : '142 Verified Farmer Reviews'})</span>
                 </div>
               </div>
             </div>
 
             {/* Top Right Direct CTA Buttons */}
             <div className="tp-hc-actions">
-              <a href="tel:9825411223" className="tp-btn-direct-call">
-                📞 {lang === 'gu' ? 'સીધો ફોન કરો: +91 98254 XXXXX' : 'Direct Call: +91 98254 XXXXX'}
+              <a href="tel:9825478210" className="tp-btn-direct-call">
+                <span className="btn-call-icon">📞</span>
+                <div className="btn-call-text">
+                  <span className="btn-call-label">{lang === 'gu' ? 'સીધો ફોન કરો' : 'Direct Call'}</span>
+                  <strong className="btn-call-num">{lang === 'gu' ? `+૯૧ ૯૮૨૫૪ ${formatDigits('78210', true)}` : '+91 98254 78210'}</strong>
+                </div>
               </a>
               <button
                 type="button"
@@ -103,7 +115,7 @@ const TraderProfilePage = () => {
             <div className="tp-metric-box">
               <span className="m-icon green">🤝</span>
               <div className="m-text">
-                <strong className="m-num">૧૪૨</strong>
+                <strong className="m-num">{lang === 'gu' ? '૧૪૨' : '142'}</strong>
                 <span className="m-lbl">{lang === 'gu' ? 'સફળ સોદા (Completed Deals)' : 'Completed Deals'}</span>
               </div>
             </div>
@@ -111,7 +123,7 @@ const TraderProfilePage = () => {
             <div className="tp-metric-box">
               <span className="m-icon blue">📦</span>
               <div className="m-text">
-                <strong className="m-num">૨૪,૫૦૦+</strong>
+                <strong className="m-num">{lang === 'gu' ? '૨૪,૫૦૦+' : '24,500+'}</strong>
                 <span className="m-lbl">{lang === 'gu' ? 'કુલ જથ્થો (Quintals Procured)' : 'Quintals Procured'}</span>
               </div>
             </div>
@@ -119,7 +131,7 @@ const TraderProfilePage = () => {
             <div className="tp-metric-box">
               <span className="m-icon purple">⏱️</span>
               <div className="m-text">
-                <strong className="m-num">૯૯.૮%</strong>
+                <strong className="m-num">{lang === 'gu' ? '૯૯.૮%' : '99.8%'}</strong>
                 <span className="m-lbl">{lang === 'gu' ? 'સમયસર પેમેન્ટ રેકોર્ડ (On-time)' : 'On-time Payment Record'}</span>
               </div>
             </div>
@@ -127,7 +139,7 @@ const TraderProfilePage = () => {
             <div className="tp-metric-box">
               <span className="m-icon orange">⚡</span>
               <div className="m-text">
-                <strong className="m-num">૪ કલાકમાં</strong>
+                <strong className="m-num">{lang === 'gu' ? '૪ કલાકમાં' : '4 Hours'}</strong>
                 <span className="m-lbl">{lang === 'gu' ? 'સરેરાશ NEFT ક્રેડિટ (Avg. Payout)' : 'Average NEFT Payout'}</span>
               </div>
             </div>
@@ -163,7 +175,7 @@ const TraderProfilePage = () => {
                     </p>
                     <span className="oa-landmark">{lang === 'gu' ? 'લેન્ડમાર્ક: નેશનલ હાઇવે ૨૭, માખણ જીનિંગ ઝોન ગેટ નં. ૪' : 'Landmark: National Highway 27, Makhan Ginning Zone Gate #4'}</span>
                   </div>
-                  <button type="button" className="oa-btn-map" onClick={() => toast.success('Opening Google Maps...')}>
+                  <button type="button" className="oa-btn-map" onClick={() => toast.success(lang === 'gu' ? 'ગૂગલ મેપ ખોલવામાં આવ્યો...' : 'Opening Google Maps...')}>
                     🗺️ {lang === 'gu' ? 'મેપ પર જુઓ (Google Map)' : 'View Map'}
                   </button>
                 </div>
@@ -245,14 +257,14 @@ const TraderProfilePage = () => {
                     </div>
 
                     <div className="comm-right">
-                      <span className="comm-price-label">{lang === 'gu' ? 'આજનો ખરીદ ભાવ' : 'Today\'s Buying Rate'}</span>
-                      <strong className="comm-price-val">₹૧,૬૮૦ - ₹૧,૭૮૫ <span className="mound-txt">/ મણ</span></strong>
+                      <span className="comm-price-label">{lang === 'gu' ? 'આજનો ખરીદ ભાવ' : "Today's Buying Rate"}</span>
+                      <strong className="comm-price-val">{lang === 'gu' ? '₹૧,૬૮૦ - ₹૧,૭૮૫' : '₹1,680 - ₹1,785'} <span className="mound-txt">{lang === 'gu' ? '/ મણ' : '/ 20kg'}</span></strong>
                       <button
                         type="button"
                         className="btn-offer-commodity"
-                        onClick={() => { setSelectedCrop('cotton'); toast.success('શંકર કપાસ પસંદ થયો. નીચે ફોર્મ ભરો.'); }}
+                        onClick={() => { setSelectedCrop('cotton'); toast.success(lang === 'gu' ? 'શંકર કપાસ પસંદ થયો. નીચે ફોર્મ ભરો.' : 'Cotton selected. Fill deal form.'); }}
                       >
-                        {lang === 'gu' ? 'કપાસ સોદો ઓફર કરો' : 'Offer This Crop'}
+                        {lang === 'gu' ? 'કપાસ સોદો ઓફર કરો →' : 'Offer This Crop →'}
                       </button>
                     </div>
                   </div>
@@ -279,14 +291,14 @@ const TraderProfilePage = () => {
                     </div>
 
                     <div className="comm-right">
-                      <span className="comm-price-label">{lang === 'gu' ? 'આજનો ખરીદ ભાવ' : 'Today\'s Buying Rate'}</span>
-                      <strong className="comm-price-val">₹૧,૩૫૦ - ₹૧,૪૮૦ <span className="mound-txt">/ મણ</span></strong>
+                      <span className="comm-price-label">{lang === 'gu' ? 'આજનો ખરીદ ભાવ' : "Today's Buying Rate"}</span>
+                      <strong className="comm-price-val">{lang === 'gu' ? '₹૧,૩૫૦ - ₹૧,૪૮૦' : '₹1,350 - ₹1,480'} <span className="mound-txt">{lang === 'gu' ? '/ મણ' : '/ 20kg'}</span></strong>
                       <button
                         type="button"
                         className="btn-offer-commodity"
-                        onClick={() => { setSelectedCrop('groundnut'); toast.success('મગફળી પસંદ થઈ. નીચે ફોર્મ ભરો.'); }}
+                        onClick={() => { setSelectedCrop('groundnut'); toast.success(lang === 'gu' ? 'મગફળી પસંદ થઈ. નીચે ફોર્મ ભરો.' : 'Groundnut selected. Fill deal form.'); }}
                       >
-                        {lang === 'gu' ? 'મગફળી સોદો ઓફર કરો' : 'Offer This Crop'}
+                        {lang === 'gu' ? 'મગફળી સોદો ઓફર કરો →' : 'Offer This Crop →'}
                       </button>
                     </div>
                   </div>
@@ -302,7 +314,7 @@ const TraderProfilePage = () => {
                   <span className="ch-icon">💬</span>
                   <h2 className="ch-title">{lang === 'gu' ? 'ખેડૂતોના અનુભવો અને રેટિંગ્સ (Farmer Reviews & Feedback)' : 'Farmer Reviews & Feedback'}</h2>
                 </div>
-                <button type="button" className="btn-all-reviews" onClick={() => toast.success('બધી ૧૪૨ સમીક્ષા લોડ થઈ')}>
+                <button type="button" className="btn-all-reviews" onClick={() => toast.success(lang === 'gu' ? 'બધી ૧૪૨ સમીક્ષા લોડ થઈ' : 'All 142 reviews loaded')}>
                   {lang === 'gu' ? 'બધી ૧૪૨ સમીક્ષા જુઓ →' : 'View all 142 reviews →'}
                 </button>
               </div>
@@ -316,16 +328,18 @@ const TraderProfilePage = () => {
                     <div className="ri-content">
                       <div className="ri-head">
                         <div>
-                          <strong className="ri-name">રમેશભાઈ પટેલ</strong>
-                          <span className="ri-loc"> (જેતપુર, રાજકોટ)</span>
-                          <span className="ri-sold-tag">🛡️ ૭/૧૨ વેરિફાઈડ ખેડૂત • ૧૫૦ ક્વિન્ટલ કપાસ સોદો પૂર્ણ</span>
+                          <strong className="ri-name">{lang === 'gu' ? 'રમેશભાઈ પટેલ' : 'Rameshbhai Patel'}</strong>
+                          <span className="ri-loc"> {lang === 'gu' ? '(જેતપુર, રાજકોટ)' : '(Jetpur, Rajkot)'}</span>
+                          <span className="ri-sold-tag">🛡️ {lang === 'gu' ? '૭/૧૨ વેરિફાઈડ ખેડૂત • ૧૫૦ ક્વિન્ટલ કપાસ સોદો પૂર્ણ' : '7/12 Verified Farmer • 150 Qtl Cotton Sold'}</span>
                         </div>
-                        <span className="ri-stars">★★★★★ ૫/૫</span>
+                        <span className="ri-stars">★★★★★ {lang === 'gu' ? '૫/૫' : '5/5'}</span>
                       </div>
                       <p className="ri-comment">
-                        "ખૂબ સારો વ્યવહાર. વજન કાંટો એકદમ સાચો અને ખાતામાં ૨ કલાકમાં પૈસા જમા થયા. ગોંડલ યાર્ડમાં વર્ષોથી આ જીનિંગ સાથે કામ કરીએ છીએ, ક્યારેય કપાત કે વિવાદ થયો નથી."
+                        {lang === 'gu'
+                          ? '"ખૂબ સારો વ્યવહાર. વજન કાંટો એકદમ સાચો અને ખાતામાં ૨ કલાકમાં પૈસા જમા થયા. ગોંડલ યાર્ડમાં વર્ષોથી આ જીનિંગ સાથે કામ કરીએ છીએ, ક્યારેય કપાત કે વિવાદ થયો નથી."'
+                          : '"Exceptional experience. Accurate weighbridge and direct payment within 2 hours. Working with this ginning factory in Gondal for years without any deduction."'}
                       </p>
-                      <span className="ri-date">સોદા તારીખ: ૧૨ જાન્યુઆરી ૨૦૨૫</span>
+                      <span className="ri-date">{lang === 'gu' ? 'સોદા તારીખ: ૧૨ જાન્યુઆરી ૨૦૨૫' : 'Deal Date: 12 Jan 2025'}</span>
                     </div>
                   </div>
 
@@ -335,16 +349,18 @@ const TraderProfilePage = () => {
                     <div className="ri-content">
                       <div className="ri-head">
                         <div>
-                          <strong className="ri-name">કાનજીભાઈ ચૌધરી</strong>
-                          <span className="ri-loc"> (ગોંડલ તાલુકો)</span>
-                          <span className="ri-sold-tag">🛡️ ૭/૧૨ વેરિફાઈડ ખેડૂત • ૮૫ ક્વિન્ટલ મગફળી સોદો પૂર્ણ</span>
+                          <strong className="ri-name">{lang === 'gu' ? 'કાનજીભાઈ ચૌધરી' : 'Kanjibhai Chaudhari'}</strong>
+                          <span className="ri-loc"> {lang === 'gu' ? '(ગોંડલ તાલુકો)' : '(Gondal Taluka)'}</span>
+                          <span className="ri-sold-tag">🛡️ {lang === 'gu' ? '૭/૧૨ વેરિફાઈડ ખેડૂત • ૮૫ ક્વિન્ટલ મગફળી સોદો પૂર્ણ' : '7/12 Verified Farmer • 85 Qtl Groundnut Sold'}</span>
                         </div>
-                        <span className="ri-stars">★★★★★ ૫/૫</span>
+                        <span className="ri-stars">★★★★★ {lang === 'gu' ? '૫/૫' : '5/5'}</span>
                       </div>
                       <p className="ri-comment">
-                        "કપાસનો સારો ભાવ આપ્યો અને કાપણી વગર સીધો ઉપાડ કર્યો. ખેડૂતો માટે બેસવાની વ્યવસ્થા પણ ખૂબ ઉત્તમ છે. વેપારી શ્રી હસમુખભાઈ ખુદ હાજર રહીને તોલ કરાવે છે."
+                        {lang === 'gu'
+                          ? '"કપાસનો સારો ભાવ આપ્યો અને કાપણી વગર સીધો ઉપાડ કર્યો. ખેડૂતો માટે બેસવાની વ્યવસ્થા પણ ખૂબ ઉત્તમ છે. વેપારી શ્રી હસમુખભાઈ ખુદ હાજર રહીને તોલ કરાવે છે."'
+                          : '"Offered great rates and immediate loading from farm. Excellent farmer lounge facility. Shri Hasmukhbhai personally supervises weighment."'}
                       </p>
-                      <span className="ri-date">સોદા તારીખ: ૦૮ જાન્યુઆરી ૨૦૨૫</span>
+                      <span className="ri-date">{lang === 'gu' ? 'સોદા તારીખ: ૦૮ જાન્યુઆરી ૨૦૨૫' : 'Deal Date: 08 Jan 2025'}</span>
                     </div>
                   </div>
 
@@ -396,13 +412,13 @@ const TraderProfilePage = () => {
                 <div className="esc-cert-box">
                   <span className="ecb-check">🛡️</span>
                   <div>
-                    <strong>KisanBazaar સુરક્ષા બેજ સાથે પ્રમાણિત</strong>
-                    <span className="ecb-sub">લાઇસન્સ નંબર: APMC/GND/COTTON/2021/421</span>
+                    <strong>{lang === 'gu' ? 'KisanBazaar સુરક્ષા બેજ સાથે પ્રમાણિત' : 'KisanBazaar Verified Security Seal'}</strong>
+                    <span className="ecb-sub">{lang === 'gu' ? `લાઇસન્સ નંબર: APMC/GND/COTTON/${formatDigits('2021', true)}/${formatDigits('421', true)}` : 'License No: APMC/GND/COTTON/2021/421'}</span>
                   </div>
                 </div>
 
                 <div className="esc-help-row">
-                  <span>📞 {lang === 'gu' ? 'વિવાદ નિવારણ હેલ્પલાઇન: 1800-543-388' : 'Dispute Helpline: 1800-543-388'}</span>
+                  <span>📞 {lang === 'gu' ? `વિવાદ નિવારણ હેલ્પલાઇન: ${formatDigits('1800-543-388', true)}` : 'Dispute Helpline: 1800-543-388'}</span>
                 </div>
               </div>
             </div>

@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { formatNumber, formatPrice } from '../../utils/numberUtils';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './CropDetailPage.css';
 
@@ -227,31 +227,31 @@ const CropDetailPage = () => {
 
               <div className="cd-spec-tile">
                 <span className="spec-tile-label">{lang === 'gu' ? 'સ્ટેપલ લંબાઈ / Staple' : 'Staple Length'}</span>
-                <span className="spec-tile-val">29.5 mm</span>
+                <span className="spec-tile-val">{formatDigits('29.5', lang === 'gu')} mm</span>
                 <span className="spec-tile-sub">{lang === 'gu' ? 'સ્પિનિંગ માટે ઉત્તમ' : 'Ideal for High Count Spinning'}</span>
               </div>
 
               <div className="cd-spec-tile">
                 <span className="spec-tile-label">{lang === 'gu' ? 'માઇક્રોનેયર / Micronaire' : 'Micronaire'}</span>
-                <span className="spec-tile-val">3.8 MIC</span>
+                <span className="spec-tile-val">{formatDigits('3.8', lang === 'gu')} MIC</span>
                 <span className="spec-tile-sub">{lang === 'gu' ? 'પરફેક્ટ ફાઈબર પરિપક્વતા' : 'Perfect Maturity'}</span>
               </div>
 
               <div className="cd-spec-tile">
                 <span className="spec-tile-label">{lang === 'gu' ? 'ભેજ / Moisture' : 'Moisture Content'}</span>
-                <span className="spec-tile-val">7.2%</span>
-                <span className="spec-tile-sub">{lang === 'gu' ? 'સ્ટાન્ડર્ડ (<8.5%) થી ઓછું' : 'Below Standard (<8.5%)'}</span>
+                <span className="spec-tile-val">{formatDigits('7.2', lang === 'gu')}%</span>
+                <span className="spec-tile-sub">{lang === 'gu' ? `સ્ટાન્ડર્ડ (<${formatDigits('8.5', lang === 'gu')}%) થી ઓછું` : 'Below Standard (<8.5%)'}</span>
               </div>
 
               <div className="cd-spec-tile">
                 <span className="spec-tile-label">{lang === 'gu' ? 'કચરો / Trash Content' : 'Trash Content'}</span>
-                <span className="spec-tile-val">&lt; 2.0%</span>
+                <span className="spec-tile-val">&lt; {formatDigits('2.0', lang === 'gu')}%</span>
                 <span className="spec-tile-sub">{lang === 'gu' ? 'નહિવત પાન-ડાખળી' : 'Minimal Foreign Matter'}</span>
               </div>
 
               <div className="cd-spec-tile">
                 <span className="spec-tile-label">{lang === 'gu' ? 'તાકાત / Strength (GPT)' : 'Fiber Strength'}</span>
-                <span className="spec-tile-val">29.2 g/tex</span>
+                <span className="spec-tile-val">{formatDigits('29.2', lang === 'gu')} g/tex</span>
                 <span className="spec-tile-sub">{lang === 'gu' ? 'ઉચ્ચ ટેન્સાઈલ ક્ષમતા' : 'High Tensile Strength'}</span>
               </div>
             </div>
@@ -434,7 +434,7 @@ const CropDetailPage = () => {
                   <span className="total-lbl">
                     {lang === 'gu' ? 'અંદાજિત પડતર ભાવ:' : 'Effective Landed Rate:'}
                   </span>
-                  <div className="landed-rate">₹{costPerMan} {lang === 'gu' ? '/ મણ' : '/ 20kg'}</div>
+                  <div className="landed-rate">{formatPrice(costPerMan, lang === 'gu')} {lang === 'gu' ? '/ મણ' : '/ 20kg'}</div>
                 </div>
               </div>
             </div>
@@ -457,38 +457,112 @@ const CropDetailPage = () => {
 
             <form onSubmit={handleSendOffer} className="cd-offer-form">
               
-              <div className="form-group">
-                <label>
-                  {lang === 'gu' ? 'તમારો ઓફર ભાવ દાખલ કરો (Your Offer Price):' : 'Your Offer Price (per 20kg / Man):'}
+              <div className="form-group cd-offer-group">
+                <label className="cd-field-label">
+                  💰 {lang === 'gu' ? 'તમારો ઓફર ભાવ દાખલ કરો (Your Offer Price):' : 'Your Offer Price (per 20kg / Man):'}
                 </label>
-                <div className="offer-input-box">
-                  <span className="curr">₹</span>
+                
+                {/* Modern Unified Offer Price Box */}
+                <div className="offer-input-box modern-offer-box">
+                  <span className="offer-curr-tag">₹</span>
                   <input
-                    type="number"
-                    value={offerPrice}
-                    onChange={(e) => setOfferPrice(Number(e.target.value))}
-                    className="offer-input"
+                    type="text"
+                    inputMode="numeric"
+                    value={formatDigits(offerPrice, lang === 'gu')}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/[^\d૦-૯]/g, '');
+                      const en = raw.replace(/[૦-૯]/g, (d) => '૦૧૨૩૪૫૬૭૮૯'.indexOf(d).toString());
+                      setOfferPrice(Number(en) || 0);
+                    }}
+                    className="offer-input modern-offer-input"
+                    style={{
+                      border: 'none',
+                      outline: 'none',
+                      background: 'transparent',
+                      boxShadow: 'none',
+                      WebkitAppearance: 'none',
+                    }}
                   />
-                  <span className="unit">{lang === 'gu' ? '/ મણ (૨૦ કિગ્રા)' : '/ 20kg'}</span>
+                  <span className="offer-unit-tag">
+                    {lang === 'gu' ? 'મણ (૨૦ કિગ્રા)' : '20 kg (Mann)'}
+                  </span>
                 </div>
-                <div className="offer-diff-text">
-                  {lang === 'gu' ? 'ખેડૂતની દર:' : 'Farmer ask:'} ₹{ratePerMan} &nbsp;•&nbsp;
-                  <span className={offerPrice >= ratePerMan ? 'text-green' : 'text-red'}>
-                    {lang === 'gu' ? 'તફાવત:' : 'Diff:'} {offerPrice - ratePerMan >= 0 ? `+₹${offerPrice - ratePerMan}` : `-₹${Math.abs(offerPrice - ratePerMan)}`}
+
+                {/* Quick 1-Click Adjust Preset Buttons */}
+                <div className="offer-quick-presets">
+                  <button
+                    type="button"
+                    className="offer-preset-btn"
+                    onClick={() => setOfferPrice(p => Math.max(100, p - 20))}
+                  >
+                    - {formatPrice(20, lang === 'gu')}
+                  </button>
+                  <button
+                    type="button"
+                    className="offer-preset-btn"
+                    onClick={() => setOfferPrice(p => Math.max(100, p - 10))}
+                  >
+                    - {formatPrice(10, lang === 'gu')}
+                  </button>
+                  <button
+                    type="button"
+                    className="offer-preset-btn reset-ask"
+                    onClick={() => setOfferPrice(ratePerMan)}
+                  >
+                    {lang === 'gu' ? 'મૂળ ભાવ:' : 'Ask:'} {formatPrice(ratePerMan, lang === 'gu')}
+                  </button>
+                  <button
+                    type="button"
+                    className="offer-preset-btn"
+                    onClick={() => setOfferPrice(p => p + 10)}
+                  >
+                    + {formatPrice(10, lang === 'gu')}
+                  </button>
+                  <button
+                    type="button"
+                    className="offer-preset-btn"
+                    onClick={() => setOfferPrice(p => p + 20)}
+                  >
+                    + {formatPrice(20, lang === 'gu')}
+                  </button>
+                </div>
+
+                {/* Diff Comparison Tag */}
+                <div className="offer-diff-row">
+                  <span className="offer-ask-label">
+                    {lang === 'gu' ? 'ખેડૂત માંગેલ દર:' : 'Farmer Listed Price:'}{' '}
+                    <strong>{formatPrice(ratePerMan, lang === 'gu')}</strong>
+                  </span>
+                  <span className={`offer-diff-pill ${offerPrice === ratePerMan ? 'neutral' : offerPrice > ratePerMan ? 'higher' : 'lower'}`}>
+                    {offerPrice === ratePerMan ? (
+                      lang === 'gu' ? '✓ ખેડૂત ભાવ સમકક્ષ' : '✓ Exact ask price'
+                    ) : offerPrice > ratePerMan ? (
+                      `▲ +${formatPrice(offerPrice - ratePerMan, lang === 'gu')} ${lang === 'gu' ? '(ખેડૂત ભાવથી વધુ)' : '(Above ask)'}`
+                    ) : (
+                      `▼ -${formatPrice(ratePerMan - offerPrice, lang === 'gu')} ${lang === 'gu' ? '(ખેડૂત ભાવથી ઓછું)' : '(Below ask)'}`
+                    )}
                   </span>
                 </div>
               </div>
 
-              <div className="form-group">
-                <label>
-                  {lang === 'gu' ? 'અપેક્ષિત ડિલિવરી તારીખ (Expected Delivery Date):' : 'Expected Delivery Date:'}
+              <div className="form-group cd-date-group">
+                <label className="cd-field-label">
+                  📅 {lang === 'gu' ? 'અપેક્ષિત ડિલિવરી તારીખ (Expected Delivery Date):' : 'Expected Delivery Date:'}
                 </label>
-                <input
-                  type="date"
-                  value={deliveryDate}
-                  onChange={(e) => setDeliveryDate(e.target.value)}
-                  className="cd-date-input"
-                />
+                <div className="cd-date-wrapper">
+                  <input
+                    type="date"
+                    value={deliveryDate}
+                    onChange={(e) => setDeliveryDate(e.target.value)}
+                    className="cd-date-input"
+                    style={{
+                      backgroundColor: '#ffffff',
+                      background: '#ffffff',
+                      color: '#0F2018',
+                      colorScheme: 'light',
+                    }}
+                  />
+                </div>
               </div>
 
               <div className="form-group">
@@ -617,7 +691,7 @@ const CropDetailPage = () => {
             </p>
 
             <div className="login-modal-crop-pill">
-              {lang === 'gu' ? 'સૌરાષ્ટ્ર શંકર કપાસ (૩૫૦ ક્વિન્ટલ)' : 'Shankar-6 Cotton (350 Quintal)'} &nbsp;•&nbsp; <strong>₹૧,૭૧૦/મણ</strong>
+              {lang === 'gu' ? 'સૌરાષ્ટ્ર શંકર કપાસ (૩૫૦ ક્વિન્ટલ)' : 'Shankar-6 Cotton (350 Quintal)'} &nbsp;•&nbsp; <strong>{formatPrice(1710, lang === 'gu')}{lang === 'gu' ? '/મણ' : '/20kg'}</strong>
             </div>
 
             <div className="login-modal-form">

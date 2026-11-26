@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatDigits, formatPrice, formatNumber } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './FarmerDashboard.css';
 
@@ -18,7 +19,8 @@ const RECENT_CROPS = [
     storageEn: 'Near Gondal APMC Market Yard',
     bestOffer: 1720,
     apmcPrice: 1680,
-    diff: '+₹૪૦ વધુ',
+    diffGu: '+₹૪૦ વધુ',
+    diffEn: '+₹40 more',
     offersCount: 3,
     img: '/crops/cotton.jpg',
   },
@@ -34,7 +36,8 @@ const RECENT_CROPS = [
     storageEn: 'Farmer Warehouse, Ribda',
     bestOffer: 5350,
     apmcPrice: 5250,
-    diff: '+₹૧૦૦ વધુ',
+    diffGu: '+₹૧૦૦ વધુ',
+    diffEn: '+₹100 more',
     offersCount: 2,
     img: '/crops/cumin.jpg',
   },
@@ -50,7 +53,8 @@ const RECENT_CROPS = [
     storageEn: 'Yard Trader Warehouse',
     bestOffer: 1420,
     apmcPrice: 1410,
-    diff: '૧ નવી ઓફર',
+    diffGu: '૧ નવી ઓફર',
+    diffEn: '1 new offer',
     offersCount: 1,
     img: '/crops/groundnut.jpg',
   },
@@ -66,7 +70,8 @@ const RECENT_CROPS = [
     storageEn: 'At Farmhouse Storage',
     bestOffer: 560,
     apmcPrice: 545,
-    diff: '+₹૧૫ વધુ',
+    diffGu: '+₹૧૫ વધુ',
+    diffEn: '+₹15 more',
     offersCount: 2,
     img: '/crops/wheat.jpg',
   },
@@ -83,8 +88,10 @@ const INITIAL_DEALS = [
     addressGu: 'રાજકોટ હાઇવે • APMC લાઇસન્સ #RJT-421',
     cropGu: 'શંકર-૬ કપાસ (૨૦૦ ક્વિન્ટલ)',
     cropEn: 'Shankar-6 Cotton (200 Qtl)',
-    offerRate: '₹૧,૭૨૦ / મણ',
-    totalVal: '₹૧૭,૨૦,૦૦૦ (રોકડ RTGS)',
+    offerRateGu: '₹૧,૭૨૦ / મણ',
+    offerRateEn: '₹1,720 / Mann',
+    totalValGu: '₹૧૭,૨૦,૦૦૦ (રોકડ RTGS)',
+    totalValEn: '₹17,20,000 (RTGS)',
     messageGu: 'કાલે સવારે ગાડી ગોડાઉને મોકલી શકીશું. વજન કાંટો યાર્ડમાં માન્ય.',
     messageEn: 'Can send vehicle tomorrow morning. Standard yard weighment accepted.',
     status: 'pending',
@@ -99,8 +106,10 @@ const INITIAL_DEALS = [
     addressGu: 'ગોંડલ માર્કેટ યાર્ડ • શોપ #૫૪',
     cropGu: 'દેશી જીરૂ (૫૦ ક્વિન્ટલ)',
     cropEn: 'Desi Cumin (50 Qtl)',
-    offerRate: '₹૫,૩૫૦ / મણ',
-    totalVal: '₹૧૦,૭૫,૦૦૦ (બેંક ટ્રાન્સફર)',
+    offerRateGu: '₹૫,૩૫૦ / મણ',
+    offerRateEn: '₹5,350 / Mann',
+    totalValGu: '₹૧૦,૭૫,૦૦૦ (બેંક ટ્રાન્સફર)',
+    totalValEn: '₹10,75,000 (Bank Transfer)',
     messageGu: 'નમૂનો જોઈ લીધો છે, ઉત્તમ ક્વોલિટી છે. આજે સાંજ સુધીમાં કન્ફર્મ કરો.',
     messageEn: 'Sample inspected, excellent quality. Please confirm by this evening.',
     status: 'pending',
@@ -115,8 +124,10 @@ const INITIAL_DEALS = [
     addressGu: 'શાપર વેરાવળ • ઇન્ડસ્ટ્રીયલ ઝોન',
     cropGu: 'મગફળી G-20 (૧૫૦ ક્વિન્ટલ)',
     cropEn: 'Groundnut G-20 (150 Qtl)',
-    offerRate: '₹૧,૪૨૦ / મણ',
-    targetRate: 'તમારો ટાર્ગેટ: ₹૧,૪૬૦/મણ',
+    offerRateGu: '₹૧,૪૨૦ / મણ',
+    offerRateEn: '₹1,420 / Mann',
+    targetRateGu: 'તમારો ટાર્ગેટ: ₹૧,૪૬૦/મણ',
+    targetRateEn: 'Your Target: ₹1,460/Mann',
     messageGu: 'ઓઇલ રિકવરી ટેસ્ટ રિપોર્ટ બાદ પેમેન્ટ ૨ કલાકમાં ક્લિયર કરીશું.',
     messageEn: 'Payment cleared within 2 hours of oil recovery test report.',
     status: 'counter_needed',
@@ -196,7 +207,7 @@ const FarmerDashboard = () => {
             </div>
             <span className="fd-stat-label">{lang === 'gu' ? 'સક્રિય પાક (Active Listings)' : 'Active Listings'}</span>
             <div className="fd-stat-main-val">
-              {lang === 'gu' ? '૪ પાક' : '4 Crops'} <span className="fd-stat-sub-val">(૧,૧૦૦ ક્વિન્ટલ કુલ)</span>
+              {lang === 'gu' ? '૪ પાક' : '4 Crops'} <span className="fd-stat-sub-val">{lang === 'gu' ? '(૧,૧૦૦ ક્વિન્ટલ કુલ)' : '(1,100 Quintal Total)'}</span>
             </div>
             <span className="fd-stat-footer-text">{lang === 'gu' ? 'કપાસ, જીરૂ, મગફળી, ઘઉં' : 'Cotton, Cumin, Groundnut, Wheat'}</span>
           </div>
@@ -209,7 +220,7 @@ const FarmerDashboard = () => {
             </div>
             <span className="fd-stat-label">{lang === 'gu' ? 'કુલ વ્યૂઝ (Total Buyer Views)' : 'Total Buyer Views'}</span>
             <div className="fd-stat-main-val">
-              {lang === 'gu' ? '૧,૪૨૦' : '1,420'} <span className="fd-stat-sub-val">{lang === 'gu' ? 'ચકાસાયેલ વેપારીઓ' : 'verified buyers'}</span>
+              {formatNumber(1420, lang === 'gu')} <span className="fd-stat-sub-val">{lang === 'gu' ? 'ચકાસાયેલ વેપારીઓ' : 'verified buyers'}</span>
             </div>
             <span className="fd-stat-footer-text">{lang === 'gu' ? 'રાજકોટ, ગોંડલ, સુરત જીનર્સ' : 'Rajkot, Gondal, Surat Ginners'}</span>
           </div>
@@ -222,7 +233,7 @@ const FarmerDashboard = () => {
             </div>
             <span className="fd-stat-label">{lang === 'gu' ? 'મળેલી ઓફર્સ (Received Offers)' : 'Received Offers'}</span>
             <div className="fd-stat-main-val">
-              {lang === 'gu' ? '૮ નવી ઓફર્સ' : '8 New Offers'} <span className="fd-stat-sub-val">(૨૪ કલાકમાં)</span>
+              {lang === 'gu' ? '૮ નવી ઓફર્સ' : '8 New Offers'} <span className="fd-stat-sub-val">{lang === 'gu' ? '(૨૪ કલાકમાં)' : '(in 24 hrs)'}</span>
             </div>
             <span className="fd-stat-footer-text text-green-bold">{lang === 'gu' ? 'સૌથી ઉંચી બોલી: ₹૧,૭૨૦/મણ →' : 'Highest Bid: ₹1,720/mound →'}</span>
           </div>
@@ -235,7 +246,7 @@ const FarmerDashboard = () => {
             </div>
             <span className="fd-stat-label">{lang === 'gu' ? 'અંદાજિત સંભવિત કમાણી (Estimated Value)' : 'Estimated Stock Value'}</span>
             <div className="fd-stat-main-val">
-              {lang === 'gu' ? '₹૧૨.૪ લાખ' : '₹12.4 Lakh'} <span className="fd-stat-gain">▲ +₹42,000</span>
+              {lang === 'gu' ? '₹૧૨.૪ લાખ' : '₹12.4 Lakh'} <span className="fd-stat-gain">▲ {lang === 'gu' ? '+₹૪૨,૦૦૦' : '+₹42,000'}</span>
             </div>
             <span className="fd-stat-footer-text">{lang === 'gu' ? 'સરકારી APMC દર કરતાં વધુ મળવાપાત્ર' : 'Higher than government mandi benchmark'}</span>
           </div>
@@ -283,11 +294,15 @@ const FarmerDashboard = () => {
                       <div className="fd-ci-price-strip">
                         <div className="fd-ci-offer-box">
                           <span className="ci-ps-label">{lang === 'gu' ? 'શ્રેષ્ઠ ઓફર:' : 'Best Offer:'}</span>
-                          <strong className="ci-ps-val">₹{crop.bestOffer.toLocaleString()} <span className="ci-unit">{lang === 'gu' ? '/ મણ' : '/ 20kg'}</span></strong>
+                          <strong className="ci-ps-val">
+                            {formatPrice(crop.bestOffer, lang === 'gu')} <span className="ci-unit">{lang === 'gu' ? '/ મણ' : '/ 20kg'}</span>
+                          </strong>
                         </div>
                         <div className="fd-ci-apmc-box">
                           <span className="ci-ps-label">{lang === 'gu' ? 'APMC સરખામણી:' : 'APMC Comparison:'}</span>
-                          <span className="ci-ps-apmc">₹{crop.apmcPrice} ({crop.diff})</span>
+                          <span className="ci-ps-apmc">
+                            {formatPrice(crop.apmcPrice, lang === 'gu')} ({lang === 'gu' ? crop.diffGu : crop.diffEn})
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -298,7 +313,7 @@ const FarmerDashboard = () => {
                         className="fd-ci-btn-offer"
                         onClick={() => setSelectedOfferCrop(crop)}
                       >
-                        📬 {lang === 'gu' ? `ઓફર તપાસો (${crop.offersCount})` : `Check Offers (${crop.offersCount})`}
+                        📬 {lang === 'gu' ? `ઓફર તપાસો (${formatDigits(crop.offersCount, true)})` : `Check Offers (${crop.offersCount})`}
                       </button>
                       <Link to={`/farmer/edit-crop/${crop.id}`} className="fd-ci-btn-manage">
                         ⚙️ {lang === 'gu' ? 'મેનેજ કરો' : 'Manage'}
@@ -354,8 +369,8 @@ const FarmerDashboard = () => {
                     </div>
                   </div>
                   <div className="fd-mt-price">
-                    <strong>₹૧,૫૨૦ - ₹૧,૭૪૫</strong>
-                    <span className="rate-up">▲ +₹૨૫</span>
+                    <strong>{lang === 'gu' ? '₹૧,૫૨૦ - ₹૧,૭૪૫' : '₹1,520 - ₹1,745'}</strong>
+                    <span className="rate-up">▲ {lang === 'gu' ? '+₹૨૫' : '+₹25'}</span>
                   </div>
                 </div>
 
@@ -368,8 +383,8 @@ const FarmerDashboard = () => {
                     </div>
                   </div>
                   <div className="fd-mt-price">
-                    <strong>₹૫,૩૦૦ - ₹૫,૪૨૦</strong>
-                    <span className="rate-up">▲ +₹૬૦</span>
+                    <strong>{lang === 'gu' ? '₹૫,૩૦૦ - ₹૫,૪૨૦' : '₹5,300 - ₹5,420'}</strong>
+                    <span className="rate-up">▲ {lang === 'gu' ? '+₹૬૦' : '+₹60'}</span>
                   </div>
                 </div>
 
@@ -382,8 +397,8 @@ const FarmerDashboard = () => {
                     </div>
                   </div>
                   <div className="fd-mt-price">
-                    <strong>₹૧,૩૦૦ - ₹૧,૪૮૦</strong>
-                    <span className="rate-down">▼ -₹૧૦</span>
+                    <strong>{lang === 'gu' ? '₹૧,૩૦૦ - ₹૧,૪૮૦' : '₹1,300 - ₹1,480'}</strong>
+                    <span className="rate-down">▼ {lang === 'gu' ? '-₹૧૦' : '-₹10'}</span>
                   </div>
                 </div>
 
@@ -396,8 +411,8 @@ const FarmerDashboard = () => {
                     </div>
                   </div>
                   <div className="fd-mt-price">
-                    <strong>₹૨,૪૦૦ - ₹૨,૬૫૦</strong>
-                    <span className="rate-steady">સ્થિર</span>
+                    <strong>{lang === 'gu' ? '₹૨,૪૦૦ - ₹૨,૬૫૦' : '₹2,400 - ₹2,650'}</strong>
+                    <span className="rate-steady">{lang === 'gu' ? 'સ્થિર' : 'Steady'}</span>
                   </div>
                 </div>
               </div>
@@ -475,15 +490,15 @@ const FarmerDashboard = () => {
                   </div>
                   <div className="dm-row">
                     <span className="dm-label">{lang === 'gu' ? 'વેપારીની ઓફર:' : 'Trader Offer:'}</span>
-                    <strong className="dm-val text-green-bold">{deal.offerRate}</strong>
+                    <strong className="dm-val text-green-bold">{lang === 'gu' ? deal.offerRateGu : deal.offerRateEn}</strong>
                   </div>
                   <div className="dm-row">
                     <span className="dm-label">{lang === 'gu' ? 'કુલ રકમ:' : 'Total Amount:'}</span>
-                    <strong className="dm-val">{deal.totalVal}</strong>
+                    <strong className="dm-val">{lang === 'gu' ? deal.totalValGu : deal.totalValEn}</strong>
                   </div>
-                  {deal.targetRate && (
+                  {(deal.targetRateGu || deal.targetRateEn) && (
                     <div className="dm-row target-row">
-                      <span className="dm-label">{deal.targetRate}</span>
+                      <span className="dm-label">{lang === 'gu' ? deal.targetRateGu : deal.targetRateEn}</span>
                     </div>
                   )}
                 </div>
@@ -554,8 +569,8 @@ const FarmerDashboard = () => {
               <p>{lang === 'gu' ? `આ પાક માટે હાલમાં ${selectedOfferCrop.offersCount} વેપારીઓએ બોલી લગાવી છે.` : `${selectedOfferCrop.offersCount} buyers have placed offers on this crop.`}</p>
               <div className="fd-modal-offer-item">
                 <div>
-                  <strong>શ્રીજી જીનિંગ ઇન્ડસ્ટ્રીઝ (રાજકોટ)</strong>
-                  <div>બોલી: ₹૧,૭૨૦/મણ • RTGS પેમેન્ટ</div>
+                  <strong>{lang === 'gu' ? 'શ્રીજી જીનિંગ ઇન્ડસ્ટ્રીઝ (રાજકોટ)' : 'Shriji Ginning Industries (Rajkot)'}</strong>
+                  <div>{lang === 'gu' ? 'બોલી: ₹૧,૭૨૦/મણ • RTGS પેમેન્ટ' : 'Bid: ₹1,720/Mann • RTGS Payment'}</div>
                 </div>
                 <button
                   type="button"

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { traderService } from '../../services/traderService';
+import { traderService, INITIAL_WATCHLIST } from '../../services/traderService';
 import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './SavedCropsPage.css';
@@ -29,11 +29,25 @@ export default function SavedCropsPage() {
 
   useEffect(() => {
     loadWatchlist();
-  }, []);
+  }, [lang]);
 
   const loadWatchlist = () => {
     const list = traderService.getWatchlist();
-    setWatchlist(list);
+    const merged = list.map((item, idx) => {
+      const fb = INITIAL_WATCHLIST?.find((f) => f.id === item.id) || INITIAL_WATCHLIST?.[idx];
+      return fb
+        ? {
+            ...fb,
+            ...item,
+            totalValLakhEn: fb.totalValLakhEn,
+            farmerEn: fb.farmerEn,
+            locationEn: fb.locationEn,
+            quickInfoEn: fb.quickInfoEn,
+            statusTagEn: fb.statusTagEn,
+          }
+        : item;
+    });
+    setWatchlist(merged);
   };
 
   const handleRemove = (item) => {
@@ -155,7 +169,7 @@ export default function SavedCropsPage() {
             {isGu ? '🏷️ ખરીદદાર પ્રાયોરિટી વૉચલિસ્ટ (/buyer/saved)' : '🏷️ Buyer Priority Watchlist (/buyer/saved)'}
           </span>
           <span className="saved-trader-id">
-            ● {isGu ? 'વેપારી ID: BYR-GJ-94821 (સૌરાષ્ટ્ર ટ્રેડર્સ)' : 'Trader ID: BYR-GJ-94821 (Saurashtra Traders)'}
+            ● {isGu ? 'વેપારી ID: BYR-GJ-૯૪૮૨૧ (સૌરાષ્ટ્ર ટ્રેડર્સ)' : 'Trader ID: BYR-GJ-94821 (Saurashtra Traders)'}
           </span>
         </div>
       </div>
@@ -165,7 +179,7 @@ export default function SavedCropsPage() {
         <div className="saved-title-bar">
           <div className="saved-title-left">
             <h1 className="saved-main-title">
-              {isGu ? 'સેવ કરેલા પાકની યાદી' : 'Saved Crops Watchlist'}
+              {isGu ? 'સેવ કરેલા પાકની યાદી (વોચલિસ્ટ)' : 'Saved Crops Watchlist'}
             </h1>
             <p className="saved-main-subtitle">
               {isGu
@@ -175,7 +189,7 @@ export default function SavedCropsPage() {
           </div>
           <div className="saved-title-actions">
             <button className="saved-action-btn export-btn" onClick={handleExport}>
-              {isGu ? '📥 એક્સપોર્ટ (PDF/Excel)' : '📥 Export (CSV/PDF)'}
+              {isGu ? '📥 એક્સપોર્ટ (CSV/PDF)' : '📥 Export (CSV/PDF)'}
             </button>
             <button
               className="saved-action-btn bulk-bid-btn"
@@ -229,7 +243,7 @@ export default function SavedCropsPage() {
                 setShowOnlyDrops(false);
               }}
             >
-              {isGu ? 'બધા સેવ કરેલા પાક (૧૮)' : 'All Saved (18)'}
+              {isGu ? 'બધા સેવ કરેલા (૧૮)' : 'All Saved (18)'}
             </button>
             <button
               className={`filter-chip ${selectedCategory === 'cotton' ? 'active' : ''}`}
@@ -409,12 +423,12 @@ export default function SavedCropsPage() {
                       </div>
 
                       <div className="card-farmer-info-row">
-                        <span className="farmer-name">👤 {item.farmerGu}</span>
-                        <span className="farmer-location">📍 {item.locationGu}</span>
+                        <span className="farmer-name">👤 {isGu ? item.farmerGu : (item.farmerEn || item.farmerGu)}</span>
+                        <span className="farmer-location">📍 {isGu ? item.locationGu : (item.locationEn || item.locationGu)}</span>
                       </div>
 
                       <div className="card-lot-info-row">
-                        <span className="lot-id">{isGu ? 'લૉટ ID:' : 'Lot ID:'} #{item.id}</span>
+                        <span className="lot-id">{isGu ? 'લૉટ ID:' : 'Lot ID:'} #{isGu ? formatDigits(item.id, true) : item.id}</span>
                         <span className="quick-spec">
                           {isGu ? item.quickInfo : (item.quickInfoEn || item.quickInfo)}
                         </span>
@@ -476,7 +490,7 @@ export default function SavedCropsPage() {
                               : (isGu ? 'કુલ ડીલ મૂલ્ય' : 'Est. Deal Value')}
                           </span>
                           <span className="metric-value-primary total-val">
-                            {item.totalValLakh || '₹30.10 Lakh'}
+                            {isGu ? (item.totalValLakh || '₹૩૦.૧૦ લાખ') : (item.totalValLakhEn || `₹${(((item.volumeMan || 500) * (item.currentPrice || 1720)) / 100000).toFixed(2)} Lakh`)}
                           </span>
                           <span className="metric-subtext green-sub">
                             {isSold

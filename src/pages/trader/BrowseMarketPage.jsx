@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -17,27 +17,32 @@ const BrowseMarketPage = () => {
   const [crops, setCrops] = useState(() => traderService.getCrops());
   const [watchlist, setWatchlist] = useState(() => traderService.getWatchlist());
 
-  // Filter States
+  useEffect(() => {
+    setCrops(traderService.getCrops());
+    setWatchlist(traderService.getWatchlist());
+  }, [lang]);
+
+  // Filter States - Default completely clear so all crops are visible
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMinVolume, setSelectedMinVolume] = useState('100'); // 100, 250, 500, 1000
+  const [selectedMinVolume, setSelectedMinVolume] = useState(''); // Empty by default to show all crops
   const [certifications, setCertifications] = useState({
-    land712: true,
+    land712: false,
     moistureLab: false,
     npopOrganic: false,
     singleFarm: false,
   });
   const [harvestDate, setHarvestDate] = useState('all'); // all, 15days, month, godown
   const [districts, setDistricts] = useState({
-    Rajkot: true,
-    Gondal: true,
+    Rajkot: false,
+    Gondal: false,
     Jamnagar: false,
     Mehsana: false,
     Amreli: false,
     Banaskantha: false,
   });
   const [weighment, setWeighment] = useState({
-    farm: true,
-    apmc: true,
+    farm: false,
+    apmc: false,
   });
   const [sortBy, setSortBy] = useState('qty_desc'); // qty_desc, price_asc, price_desc, latest
 
@@ -62,14 +67,14 @@ const BrowseMarketPage = () => {
   };
 
   const handleResetFilters = () => {
-    setSelectedMinVolume('100');
+    setSelectedMinVolume('');
     setCertifications({ land712: false, moistureLab: false, npopOrganic: false, singleFarm: false });
     setHarvestDate('all');
     setDistricts({ Rajkot: false, Gondal: false, Jamnagar: false, Mehsana: false, Amreli: false, Banaskantha: false });
     setWeighment({ farm: false, apmc: false });
     setSearchQuery('');
     setSortBy('qty_desc');
-    toast.success(isGu ? 'ફિલ્ટર્સ રીસેટ કર્યા' : 'Filters reset successfully');
+    toast.success(isGu ? 'ફિલ્ટર્સ રીસેટ કર્યા, બધા પાક ઉપલબ્ધ' : 'Filters reset, all crops displayed');
   };
 
   // Filter & Sort Logic
@@ -102,12 +107,20 @@ const BrowseMarketPage = () => {
     // District filters if any selected
     const activeDistricts = Object.keys(districts).filter((d) => districts[d]);
     if (activeDistricts.length > 0) {
+      const dGuMap = {
+        Rajkot: 'રાજકોટ', Gondal: 'ગોંડલ', Jamnagar: 'જામનગર',
+        Mehsana: 'મહેસાણા', Amreli: 'અમરેલી', Banaskantha: 'બનાસકાંઠા'
+      };
       result = result.filter((c) =>
-        activeDistricts.some((ad) =>
-          c.farmer?.district?.includes(ad) ||
-          c.farmer?.taluka?.includes(ad) ||
-          c.nameGu?.includes(ad)
-        )
+        activeDistricts.some((ad) => {
+          const gu = dGuMap[ad] || ad;
+          return (
+            c.farmer?.district?.includes(ad) || c.farmer?.district?.includes(gu) ||
+            c.farmer?.taluka?.includes(ad) || c.farmer?.taluka?.includes(gu) ||
+            c.nameGu?.includes(ad) || c.nameGu?.includes(gu) ||
+            c.nameEn?.toLowerCase().includes(ad.toLowerCase())
+          );
+        })
       );
     }
 
@@ -251,17 +264,31 @@ const BrowseMarketPage = () => {
               {isGu ? 'જથ્થો' : 'Bulk Quantity'} <small className="text-muted">{isGu ? 'ક્વિન્ટલ' : 'Quintals'}</small>
             </h4>
             <div className="bmp-radio-group">
+              <label className={`bmp-radio-item ${selectedMinVolume === '' ? 'selected' : ''}`}>
+                <input
+                  type="radio"
+                  name="volume"
+                  value=""
+                  checked={selectedMinVolume === ''}
+                  onChange={() => setSelectedMinVolume('')}
+                />
+                <span className="bmp-opt-dot"></span>
+                <span className="bmp-opt-text">{isGu ? 'બધા જથ્થા (બધા પાક)' : 'All Volumes (All Crops)'}</span>
+              </label>
+
               <label className={`bmp-radio-item ${selectedMinVolume === '100' ? 'selected' : ''}`}>
                 <input
                   type="radio"
                   name="volume"
                   value="100"
                   checked={selectedMinVolume === '100'}
-                  onChange={() => setSelectedMinVolume('100')}
+                  onChange={() => setSelectedMinVolume(selectedMinVolume === '100' ? '' : '100')}
                 />
                 <span className="bmp-opt-dot"></span>
                 <span className="bmp-opt-text">{isGu ? '૧૦૦+ ક્વિન્ટલથી વધુ' : '100+ Quintals'}</span>
-                <span className="bmp-opt-tag">{isGu ? 'પસંદ કરેલ' : 'Selected'}</span>
+                {selectedMinVolume === '100' && (
+                  <span className="bmp-opt-tag">{isGu ? 'પસંદ કરેલ' : 'Selected'}</span>
+                )}
               </label>
 
               <label className={`bmp-radio-item ${selectedMinVolume === '250' ? 'selected' : ''}`}>
@@ -270,7 +297,7 @@ const BrowseMarketPage = () => {
                   name="volume"
                   value="250"
                   checked={selectedMinVolume === '250'}
-                  onChange={() => setSelectedMinVolume('250')}
+                  onChange={() => setSelectedMinVolume(selectedMinVolume === '250' ? '' : '250')}
                 />
                 <span className="bmp-opt-dot"></span>
                 <span className="bmp-opt-text">{isGu ? '૨૫૦+ ક્વિન્ટલ' : '250+ Quintals'}</span>
@@ -283,7 +310,7 @@ const BrowseMarketPage = () => {
                   name="volume"
                   value="500"
                   checked={selectedMinVolume === '500'}
-                  onChange={() => setSelectedMinVolume('500')}
+                  onChange={() => setSelectedMinVolume(selectedMinVolume === '500' ? '' : '500')}
                 />
                 <span className="bmp-opt-dot"></span>
                 <span className="bmp-opt-text">{isGu ? '૫૦૦+ ક્વિન્ટલ' : '500+ Quintals'}</span>
@@ -296,7 +323,7 @@ const BrowseMarketPage = () => {
                   name="volume"
                   value="1000"
                   checked={selectedMinVolume === '1000'}
-                  onChange={() => setSelectedMinVolume('1000')}
+                  onChange={() => setSelectedMinVolume(selectedMinVolume === '1000' ? '' : '1000')}
                 />
                 <span className="bmp-opt-dot"></span>
                 <span className="bmp-opt-text">{isGu ? '૧૦૦૦+ ક્વિન્ટલ' : '1,000+ Quintals'}</span>
@@ -487,8 +514,8 @@ const BrowseMarketPage = () => {
                 const isSaved = traderService.isInWatchlist(crop.id);
                 const title = isGu ? crop.nameGu : (crop.nameEn || crop.nameGu);
                 const farmerTitle = isGu ? (crop.farmer?.name || 'ખેડૂત') : (crop.farmer?.nameEn || crop.farmer?.name || 'Farmer');
-                const taluka = crop.farmer?.taluka || '';
-                const district = crop.farmer?.district || '';
+                const taluka = isGu ? (crop.farmer?.taluka || '') : (crop.farmer?.talukaEn || crop.farmer?.taluka || '');
+                const district = isGu ? (crop.farmer?.district || '') : (crop.farmer?.districtEn || crop.farmer?.district || '');
 
                 return (
                   <div key={crop.id} className="bmp-crop-card">
@@ -499,7 +526,11 @@ const BrowseMarketPage = () => {
                         alt={title}
                         className="bmp-cc-img"
                       />
-                      <span className="bmp-cc-badge">{crop.gradeTag || crop.grade}</span>
+                      <span className="bmp-cc-badge">
+                        {isGu
+                          ? (crop.gradeTagGu || crop.gradeTag || crop.grade)
+                          : (crop.gradeTagEn || (crop.gradeTag || crop.grade).replace('(ઉત્તમ)', '(Premium)').replace('(સુપર પ્રીમિયમ)', '(Super Premium)'))}
+                      </span>
                       <div className="bmp-cc-loc-tag">
                         📍 {taluka}, {district}
                       </div>
@@ -517,7 +548,7 @@ const BrowseMarketPage = () => {
                           </h2>
                           <p className="bmp-cc-farmer-line">
                             {farmerTitle} • <span className="text-green">
-                              {isGu ? `✓ ${crop.farmer?.landVerified || '૭/૧૨ પ્રમાણિત'}` : '✓ 7/12 Land Record Verified'}
+                              {isGu ? `✓ ${crop.farmer?.landVerified || '૭/૧૨ પ્રમાણિત'}` : `✓ ${crop.farmer?.landVerifiedEn || '7/12 Land Record Verified'}`}
                             </span>
                           </p>
                         </div>
@@ -556,7 +587,9 @@ const BrowseMarketPage = () => {
                         <div className="bmp-grid-cell">
                           <span className="bmp-cell-lbl">{isGu ? 'સ્ટેપલ / વિશેષતા' : 'Staple / Specs'}</span>
                           <strong className="bmp-cell-val">
-                            {formatDigits(crop.quality?.stapleLength || crop.quality?.oilContent || crop.quality?.purity || (isGu ? 'પ્રીમિયમ ગ્રેડ' : 'Premium Grade'), isGu)}
+                            {isGu
+                              ? formatDigits(crop.quality?.stapleLength || crop.quality?.oilContent || crop.quality?.purity || 'પ્રીમિયમ ગ્રેડ', true)
+                              : (crop.quality?.stapleLengthEn || crop.quality?.oilContentEn || (crop.quality?.oilContent ? formatDigits(crop.quality.oilContent.replace('હાઇ ઓઇલ કન્ટેન્ટ', 'High Oil Content').replace('ઓઇલ કન્ટેન્ટ', 'Oil Content'), false) : null) || crop.quality?.purityEn || crop.quality?.stapleLength || 'Premium Grade')}
                           </strong>
                         </div>
                       </div>

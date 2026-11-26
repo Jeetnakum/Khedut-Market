@@ -41,7 +41,7 @@ export default function TraderProfileSettings() {
   useEffect(() => {
     const p = traderService.getProfile();
     setProfile(p);
-  }, []);
+  }, [lang]);
 
   const handleSaveProfile = () => {
     const updated = traderService.updateProfile({
@@ -134,7 +134,7 @@ export default function TraderProfileSettings() {
               </h2>
               <div className="proprietor-name">
                 👤 {isGu ? 'સંચાલક / પ્રોપરાઇટર:' : 'Proprietor / Director:'}{' '}
-                <strong>{profile.proprietor}</strong>
+                <strong>{isGu ? (profile.proprietorGu || profile.proprietor) : (profile.proprietorEn || 'Hasmukhbhai Puneetbhai Patel')}</strong>
               </div>
               <div className="license-tagline-badge">
                 ✓ {isGu ? profile.tagline : 'APMC Category-A Licensed Bulk Buyer & Processor'}
@@ -253,7 +253,7 @@ export default function TraderProfileSettings() {
                   {isGu ? 'મુખ્ય ખરીદતા પાક' : 'Commodities Procured'}
                 </span>
                 <div className="commodities-chips-row">
-                  {profile.commodities?.map((c, i) => (
+                  {(isGu ? profile.commodities : (profile.commoditiesEn || profile.commodities))?.map((c, i) => (
                     <span key={i} className="comm-chip">
                       ✓ {c}
                     </span>
@@ -342,9 +342,9 @@ export default function TraderProfileSettings() {
             <div className="section-card-body">
               <div className="bank-account-card">
                 <div className="bank-name-row">
-                  <span className="bank-title">{profile.bank?.name}</span>
+                  <span className="bank-title">{isGu ? (profile.bank?.nameGu || profile.bank?.name) : (profile.bank?.nameEn || profile.bank?.name)}</span>
                   <span className="bank-verified-tag">
-                    {isGu ? profile.bank?.status : 'Active Verified'}
+                    {isGu ? profile.bank?.status : (profile.bank?.statusEn || 'Active Verified')}
                   </span>
                 </div>
                 <div className="bank-details-grid">
@@ -352,7 +352,7 @@ export default function TraderProfileSettings() {
                     <span className="bank-label">
                       {isGu ? 'કરંટ એકાઉન્ટ નંબર:' : 'Current Account No:'}
                     </span>
-                    <span className="bank-val masked-acc">•••••••••••9182</span>
+                    <span className="bank-val masked-acc">{isGu ? '•••••••••••૯૧૮૨' : '•••••••••••9182'}</span>
                   </div>
                   <div>
                     <span className="bank-label">

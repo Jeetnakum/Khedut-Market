@@ -1187,3 +1187,644 @@
     flex-direction: column;
   }
 }
+
+/* ============================================================
+   LIGHT THEME OVERRIDES FOR TRADER MESSAGES (DEAL ROOM)
+   Matches Farmer Portal & Global Design System
+   ============================================================ */
+.trader-messages-page {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+.deal-breadcrumb-strip {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.deal-breadcrumb-text {
+  color: #15803d !important;
+}
+
+.deal-verified-firm-badge {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  border-color: #bbf7d0 !important;
+}
+
+.deal-sidebar-panel {
+  background: #ffffff !important;
+  border-right: 1px solid #e2e8f0 !important;
+}
+
+.sidebar-search-bar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.sidebar-search-bar input {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.deal-filter-tabs {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 8px 12px !important;
+  gap: 8px !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.deal-filter-tabs::-webkit-scrollbar {
+  display: none !important;
+}
+
+.deal-tab-btn {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  padding: 6px 12px !important;
+}
+
+.deal-tab-btn:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.deal-tab-btn.active {
+  background: #15803d !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.deal-thread-item {
+  background: #ffffff !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.deal-thread-item:hover, .deal-thread-item.selected-thread {
+  background: #f0fdf4 !important;
+  border-left: 3px solid #15803d !important;
+}
+
+.thread-farmer-name {
+  color: #0f172a !important;
+}
+
+.thread-sub-location {
+  color: #64748b !important;
+}
+
+.thread-time {
+  color: #94a3b8 !important;
+}
+
+.crop-title {
+  color: #1e293b !important;
+}
+
+.crop-vol {
+  color: #15803d !important;
+}
+
+.deal-farmer-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.farmer-main-name {
+  color: #0f172a !important;
+}
+
+.farmer-address, .farmer-phone-masked {
+  color: #64748b !important;
+}
+
+.farmer-land-verified-tag {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  border-color: #bbf7d0 !important;
+}
+
+.deal-agreement-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+}
+
+.agreement-title {
+  color: #0f172a !important;
+}
+
+.agreement-sub {
+  color: #64748b !important;
+}
+
+/* 4-Columns Agreement Grid */
+.agreement-grid-4cols {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  gap: 12px !important;
+}
+
+.agreement-col {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+}
+
+.col-label {
+  color: #64748b !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+}
+
+.col-main-val {
+  color: #0f172a !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+.col-main-val.price-gold {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+.col-main-val.total-green {
+  color: #15803d !important;
+  font-weight: 800 !important;
+}
+
+.rate-unit {
+  color: #64748b !important;
+  font-size: 12px !important;
+}
+
+.col-sub-pill {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  font-weight: 600 !important;
+}
+
+.col-sub-pill.escrow-pill {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  font-weight: 600 !important;
+}
+
+.col-sub-text {
+  color: #64748b !important;
+}
+
+/* Delivery Row */
+.agreement-delivery-row {
+  background: #f0fdf4 !important;
+  border: 1px solid #bbf7d0 !important;
+  color: #166534 !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+}
+
+/* Milestones Row */
+.agreement-milestones-row {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+}
+
+.milestone-title {
+  color: #15803d !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.milestones-steps-bar {
+  gap: 8px !important;
+}
+
+.step-circle {
+  font-weight: 700 !important;
+}
+
+.milestone-step.done .step-circle {
+  background: #15803d !important;
+  color: #ffffff !important;
+}
+
+.milestone-step.active .step-circle {
+  background: #f59e0b !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.4) !important;
+}
+
+.milestone-step.pending .step-circle {
+  background: #f1f5f9 !important;
+  color: #94a3b8 !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+
+.step-text strong {
+  color: #0f172a !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.step-text span {
+  color: #64748b !important;
+  font-size: 10px !important;
+}
+
+.step-connector {
+  background: #e2e8f0 !important;
+}
+
+.step-connector.done {
+  background: #15803d !important;
+}
+
+.step-connector.active {
+  background: #f59e0b !important;
+}
+
+/* Agreement Actions */
+.agreement-actions-bar {
+  gap: 12px !important;
+}
+
+.download-contract-btn {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+
+.download-contract-btn:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+.upload-slip-btn {
+  background: #f8fafc !important;
+  color: #15803d !important;
+  border: 1.5px solid #86efac !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+
+.upload-slip-btn:hover {
+  background: #f0fdf4 !important;
+  border-color: #22c55e !important;
+}
+
+.process-rtgs-btn {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+
+.process-rtgs-btn:hover {
+  background: #16a34a !important;
+}
+
+.deal-chat-feed {
+  background: #f8fafc !important;
+}
+
+.chat-bubble.trader-bubble {
+  background: #15803d !important;
+  color: #ffffff !important;
+}
+
+.chat-bubble.farmer-bubble {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+}
+
+.bubble-sender-name {
+  color: #64748b !important;
+}
+
+.trader-bubble .bubble-sender-name {
+  color: #bbf7d0 !important;
+}
+
+.bubble-timestamp {
+  color: #94a3b8 !important;
+}
+
+.trader-bubble .bubble-timestamp {
+  color: #dcfce7 !important;
+}
+
+.chat-date-separator span {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+}
+
+.deal-quick-replies-bar {
+  background: #ffffff !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+
+.quick-label {
+  color: #64748b !important;
+}
+
+.quick-chip {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.quick-chip:hover {
+  background: #e2e8f0 !important;
+}
+
+.deal-chat-input-bar {
+  background: #ffffff !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+
+.chat-text-input {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.chat-text-input::placeholder {
+  color: #94a3b8 !important;
+}
+
+.deal-room-container {
+  background: #f8fafc !important;
+  border-left: 1px solid #e2e8f0 !important;
+  border-right: 1px solid #e2e8f0 !important;
+}
+
+.deal-main-panel {
+  background: #f8fafc !important;
+}
+
+.modal-overlay,
+.modal-backdrop {
+  background: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.modal-box, 
+.modal-content-card,
+.slip-modal-content, 
+.rtgs-modal-content, 
+.farmer-profile-modal,
+.image-preview-modal-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+}
+
+.modal-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 16px 20px !important;
+}
+
+.modal-header h3,
+.modal-heading, 
+.slip-modal-title { 
+  color: #0f172a !important; 
+  font-weight: 700 !important;
+}
+
+.modal-subtext { color: #64748b !important; }
+
+.modal-close-btn { 
+  color: #64748b !important; 
+  background: #f1f5f9 !important;
+  border: none !important;
+  border-radius: 50% !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+.modal-close-btn:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* Farmer Profile Modal Light Styling */
+.farmer-badge-card {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  margin-bottom: 16px !important;
+}
+
+.farmer-avatar-circle {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 50% !important;
+  background: #15803d !important;
+  color: #ffffff !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.farmer-badge-card h4 {
+  margin: 0 0 2px 0 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+}
+
+.farmer-badge-card p {
+  margin: 0 0 6px 0 !important;
+  font-size: 13px !important;
+  color: #64748b !important;
+}
+
+.farmer-badge-card .verified-pill {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  border: 1px solid #86efac !important;
+  padding: 2px 8px !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.farmer-profile-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+  margin-bottom: 16px !important;
+}
+
+.p-stat {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 12px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  text-align: center !important;
+}
+
+.p-stat span {
+  font-size: 11px !important;
+  color: #64748b !important;
+  font-weight: 600 !important;
+}
+
+.p-stat strong {
+  font-size: 14px !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+.p-stat strong.green-txt {
+  color: #15803d !important;
+}
+
+.phone-display-box {
+  background: #f0fdf4 !important;
+  border: 1px solid #bbf7d0 !important;
+  border-radius: 10px !important;
+  padding: 14px !important;
+  text-align: center !important;
+  margin-bottom: 18px !important;
+}
+
+.phone-label {
+  font-size: 12px !important;
+  color: #166534 !important;
+  display: block !important;
+  font-weight: 600 !important;
+  margin-bottom: 4px !important;
+}
+
+.phone-number {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  color: #15803d !important;
+  letter-spacing: 0.5px !important;
+}
+
+.modal-actions-row {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+}
+
+.modal-submit-btn {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border: none !important;
+  padding: 10px 22px !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease !important;
+}
+
+.modal-submit-btn:hover {
+  background: #16a34a !important;
+}
+
+/* Weighbridge & RTGS Modals Light Styling */
+.weigh-center-preview {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
+  border-radius: 10px !important;
+}
+
+.file-upload-dropzone {
+  background: #f8fafc !important;
+  border: 2px dashed #cbd5e1 !important;
+  color: #475569 !important;
+  border-radius: 10px !important;
+}
+
+.file-upload-dropzone:hover {
+  border-color: #15803d !important;
+  background: #f0fdf4 !important;
+}
+
+.rtgs-account-box {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+}
+
+.rtgs-account-box h4 {
+  color: #0f172a !important;
+}
+
+.rtgs-account-box p {
+  color: #475569 !important;
+}
+
+.rtgs-amount-box {
+  background: #f0fdf4 !important;
+  border: 1px solid #86efac !important;
+  border-radius: 10px !important;
+}
+
+.rtgs-big-amount {
+  color: #15803d !important;
+}
+
+.rtgs-words {
+  color: #166534 !important;
+}
+
+.rtgs-escrow-note {
+  background: #fffbeb !important;
+  border: 1px solid #fde68a !important;
+  color: #92400e !important;
+  border-radius: 10px !important;
+}
+
+.modal-preview-body {
+  background: #ffffff !important;
+}
+
+.preview-caption {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
+}
+

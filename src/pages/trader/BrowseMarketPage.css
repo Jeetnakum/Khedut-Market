@@ -845,3 +845,402 @@
     text-align: center;
   }
 }
+
+/* ============================================================
+   LIGHT THEME OVERRIDES FOR BROWSE MARKET PAGE
+   Matches Farmer Portal & Global Design System
+   ============================================================ */
+.bmp-page {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  max-width: 100% !important;
+  padding: 1.5rem 3rem 3rem !important;
+}
+
+.bmp-header {
+  max-width: 1400px;
+  margin: 0 auto 1.25rem;
+}
+
+.bmp-action-strip {
+  max-width: 1400px;
+  margin: 0 auto 1.5rem;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.bmp-layout {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.bmp-title {
+  color: #0f172a !important;
+}
+
+.bmp-sub-bread {
+  color: #64748b !important;
+}
+
+.bmp-sub-bread span {
+  color: #15803d !important;
+}
+
+.bmp-stat-pill {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.bmp-stat-pill strong {
+  color: #0f172a !important;
+}
+
+.bmp-stat-pill.text-green strong {
+  color: #15803d !important;
+}
+
+.bmp-count-num {
+  color: #0f172a !important;
+}
+
+.bmp-count-text {
+  color: #64748b !important;
+}
+
+.bmp-search-box {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.bmp-sb-input {
+  color: #0f172a !important;
+}
+
+.bmp-sb-input::placeholder {
+  color: #94a3b8 !important;
+}
+
+.bmp-sort-wrap label {
+  color: #64748b !important;
+}
+
+.bmp-sort-select {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.bmp-sidebar {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.bmp-sb-header {
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.bmp-sb-header h3 {
+  color: #0f172a !important;
+}
+
+.bmp-fs-title {
+  color: #0f172a !important;
+}
+
+.bmp-filter-sec {
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.bmp-chk-item span, .bmp-radio-item span {
+  color: #334155 !important;
+}
+
+.bmp-radio-item {
+  color: #334155 !important;
+  border: 1px solid transparent !important;
+}
+
+.bmp-radio-item:hover {
+  background: #f8fafc !important;
+}
+
+.bmp-radio-item.selected {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  font-weight: 700 !important;
+  border: 1px solid #86efac !important;
+}
+
+.bmp-radio-item.selected span {
+  color: #15803d !important;
+  font-weight: 700 !important;
+}
+
+.bmp-opt-dot {
+  border-color: #94a3b8 !important;
+  background: #ffffff !important;
+}
+
+.bmp-radio-item.selected .bmp-opt-dot {
+  border-color: #15803d !important;
+  background: #15803d !important;
+}
+
+.bmp-opt-tag {
+  background: #15803d !important;
+  color: #ffffff !important;
+}
+
+.bmp-opt-text {
+  color: #0f172a !important;
+}
+
+.bmp-opt-badge {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+}
+
+.bmp-opt-item.selected .bmp-opt-badge {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+}
+
+.bmp-crop-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 12px !important;
+}
+
+.bmp-crop-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08) !important;
+  border-color: #cbd5e1 !important;
+}
+
+.bmp-cc-title-link {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+.bmp-cc-title-link:hover {
+  color: #15803d !important;
+}
+
+.bmp-cc-farmer-line {
+  color: #64748b !important;
+}
+
+/* Light Theme Price Box */
+.bmp-cc-price-box {
+  background: #f0fdf4 !important;
+  border: 1.5px solid #bbf7d0 !important;
+  border-radius: 10px !important;
+  padding: 0.5rem 0.85rem !important;
+  text-align: right !important;
+}
+
+.bmp-cc-price-lbl {
+  color: #15803d !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+}
+
+.bmp-cc-price-val {
+  color: #15803d !important;
+  font-size: 1.25rem !important;
+  font-weight: 800 !important;
+  display: block !important;
+}
+
+.bmp-cc-price-val small {
+  color: #166534 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+}
+
+.bmp-cc-price-qtl {
+  color: #475569 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+}
+
+/* 4-Cell Details Grid */
+.bmp-cc-grid {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  gap: 10px !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.bmp-grid-cell {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  padding: 8px 10px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02) !important;
+}
+
+.bmp-cell-lbl {
+  color: #64748b !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+}
+
+.bmp-cell-val {
+  color: #0f172a !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+}
+
+.bmp-cell-val.text-green {
+  color: #15803d !important;
+  font-weight: 800 !important;
+}
+
+.bmp-cell-val small {
+  color: #64748b !important;
+}
+
+/* Facilities */
+.bmp-cc-facilities {
+  color: #475569 !important;
+  gap: 0.75rem !important;
+}
+
+.bmp-fac-item {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
+  border-radius: 6px !important;
+  padding: 3px 8px !important;
+  font-weight: 500 !important;
+}
+
+/* Buttons */
+.bmp-btn-make-offer {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  border: none !important;
+  padding: 0.5rem 1rem !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.bmp-btn-make-offer:hover {
+  background: #16a34a !important;
+}
+
+.bmp-btn-view-details {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 0.5rem 1rem !important;
+  transition: all 0.2s ease !important;
+}
+
+.bmp-btn-view-details:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+.bmp-btn-bookmark {
+  background: #ffffff !important;
+  color: #64748b !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 0.5rem 1rem !important;
+}
+
+.bmp-btn-bookmark:hover {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+.bmp-btn-bookmark.saved {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+
+.bmp-btn-apply-filters {
+  background: #15803d !important;
+  color: #ffffff !important;
+}
+
+.bmp-btn-apply-filters:hover {
+  background: #16a34a !important;
+}
+
+/* Modal */
+.bmp-modal-content {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+  color: #0f172a !important;
+}
+
+.bmp-modal-header {
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.bmp-modal-header h3 {
+  color: #0f172a !important;
+}
+
+.bmp-modal-close {
+  color: #64748b !important;
+}
+
+.bmp-mf-sub {
+  color: #475569 !important;
+}
+
+.bmp-mf-group label {
+  color: #334155 !important;
+}
+
+.bmp-mf-input {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.bmp-mf-total {
+  background: #f0fdf4 !important;
+  border: 1px solid #bbf7d0 !important;
+  color: #15803d !important;
+}
+
+/* Empty State Light Theme */
+.bmp-empty-box {
+  background: #ffffff !important;
+  border: 2px dashed #cbd5e1 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+  color: #0f172a !important;
+}
+
+.bmp-empty-box h3 {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+.bmp-empty-box p {
+  color: #64748b !important;
+}

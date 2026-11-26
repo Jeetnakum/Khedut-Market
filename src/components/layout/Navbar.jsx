@@ -65,11 +65,11 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // If farmer is authenticated, farmer portal navigation remains active everywhere
-  const isFarmer = (isAuthenticated && user?.role === 'farmer') || location.pathname.startsWith('/farmer');
-  const isTrader = (isAuthenticated && user?.role === 'trader') || location.pathname.startsWith('/buyer');
-  const isPublicBuyer = (isAuthenticated && user?.role === 'publicBuyer') || location.pathname.startsWith('/public-buyer');
-  const homeLink = isFarmer ? '/farmer/dashboard' : (isTrader ? '/buyer/dashboard' : (isPublicBuyer ? '/public-buyer/dashboard' : '/'));
+  // Seamlessly identify role context based on path or authenticated user role
+  const isTrader = location.pathname.startsWith('/buyer') || (isAuthenticated && user?.role === 'trader' && !location.pathname.startsWith('/farmer') && !location.pathname.startsWith('/public-buyer'));
+  const isFarmer = (!isTrader && (location.pathname.startsWith('/farmer') || (isAuthenticated && user?.role === 'farmer' && !location.pathname.startsWith('/public-buyer'))));
+  const isPublicBuyer = (!isTrader && !isFarmer && (location.pathname.startsWith('/public-buyer') || (isAuthenticated && user?.role === 'publicBuyer')));
+  const homeLink = isTrader ? '/buyer/dashboard' : (isFarmer ? '/farmer/dashboard' : (isPublicBuyer ? '/public-buyer/dashboard' : '/'));
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -292,7 +292,18 @@ const Navbar = () => {
                   <span className="btn-icon">{isTrader ? '🏢' : isPublicBuyer ? '🛒' : '👤'}</span>
                   <div className="btn-text-stacked">
                     <span className="btn-main-txt">
-                      {user?.name?.split(' ')[0] || (isTrader ? (lang === 'gu' ? 'વેપારી' : 'Trader') : isPublicBuyer ? (lang === 'gu' ? 'ગ્રાહક' : 'Buyer') : (lang === 'gu' ? 'ખેડૂત' : 'Farmer'))}
+                      {(() => {
+                        if (lang === 'en') {
+                          if (user?.nameEn) return user.nameEn.split(' ')[0];
+                          const raw = user?.name || '';
+                          if (raw.includes('પરેશ')) return 'Pareshbhai';
+                          if (raw.includes('રમેશ')) return 'Rameshbhai';
+                          if (raw.includes('હસમુખ')) return 'Hasmukhbhai';
+                          if (raw.includes('કાનજી')) return 'Kanjibhai';
+                          return isTrader ? 'Trader' : isPublicBuyer ? 'Buyer' : 'Farmer';
+                        }
+                        return user?.name?.split(' ')[0] || (isTrader ? 'વેપારી' : isPublicBuyer ? 'ગ્રાહક' : 'ખેડૂત');
+                      })()}
                     </span>
                     <span className="btn-sub-txt">
                       {isTrader

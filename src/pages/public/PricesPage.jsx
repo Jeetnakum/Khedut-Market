@@ -335,96 +335,7 @@ const PricesPage = () => {
           </button>
         </div>
 
-        {/* 3. Top Mandi Highlights */}
-        <div className="pp-highlights-section">
-          <div className="pp-sec-head-row">
-            <div className="pp-sec-title">
-              📈 {lang === 'gu' ? 'મુખ્ય બજાર હાઇલાઇટ્સ (Top Mandi Highlights)' : 'Top Mandi Highlights'}
-            </div>
-            <div className="pp-sec-meta">
-              {lang === 'gu' ? '૨૭ મિનિટ / ૧ કલાક દીઠ ભાવ' : 'Updated 27 min ago'}
-            </div>
-          </div>
-
-          <div className="pp-highlights-grid">
-            {MANDI_HIGHLIGHTS.map((item, idx) => (
-              <div key={idx} className="pp-hl-card">
-                <div className="pp-hl-top">
-                  <span className="pp-hl-apmc">{lang === 'gu' ? item.apmcGu : item.apmcEn}</span>
-                  <span className={`pp-hl-tag ${item.tagClass}`}>{lang === 'gu' ? item.tagGu : item.tagEn}</span>
-                </div>
-                <h3 className="pp-hl-title">{lang === 'gu' ? item.titleGu : item.titleEn}</h3>
-                <div className="pp-hl-data-row">
-                  <div>
-                    <span className="hl-label">{lang === 'gu' ? 'હાજર આવક રેન્જ' : 'Price Range'}</span>
-                    <div className="hl-val-price">{lang === 'gu' ? item.priceRangeGu : item.priceRangeEn}</div>
-                  </div>
-                  <div className="text-right">
-                    <span className="hl-label">{lang === 'gu' ? 'દૈનિક આવક' : 'Daily Arrival'}</span>
-                    <div className="hl-val-arr">{lang === 'gu' ? item.arrivalGu : item.arrivalEn}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 4. 7-Day Price Movement Chart */}
-        <div className="pp-chart-card">
-          <div className="pp-chart-header">
-            <div>
-              <h2 className="pp-chart-title">
-                {lang === 'gu'
-                  ? 'છેલ્લા ૭ દિવસનો ભાવ ટ્રેન્ડ (7-Day Price Movement)'
-                  : '7-Day Price Movement Trend'}
-              </h2>
-              <span className="pp-chart-sub">
-                {lang === 'gu'
-                  ? 'રાજકોટ માર્કેટ યાર્ડ કપાસ શંકર-૬ દૈનિક મોડલ સરેરાશ ભાવ વિશ્લેષણ'
-                  : 'Rajkot APMC Shankar-6 Cotton Daily Modal Price Trend Analysis'}
-              </span>
-            </div>
-
-            <div className="pp-chart-stats">
-              <div className="pp-chart-stat-item">
-                <span className="cs-label">{isGu ? 'સૌથી ઊંચો ભાવ' : 'Highest Rate'}</span>
-                <span className="cs-val text-green">{isGu ? '₹૧,૭૪૦' : '₹1,740'}</span>
-              </div>
-              <div className="pp-chart-stat-item">
-                <span className="cs-label">{isGu ? 'સૌથી નીચો ભાવ' : 'Lowest Rate'}</span>
-                <span className="cs-val text-red">{isGu ? '₹૧,૬૩૦' : '₹1,630'}</span>
-              </div>
-              <div className="pp-chart-stat-item">
-                <span className="cs-label">{isGu ? 'સરેરાશ મોડલ ભાવ' : 'Modal Average'}</span>
-                <span className="cs-val text-blue">{isGu ? '₹૧,૬૮૫' : '₹1,685'}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="pp-chart-body">
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="day" stroke="#64748b" tick={{ fontSize: 12, fontWeight: 600 }} />
-                <YAxis domain={[1580, 1760]} stroke="#64748b" tick={{ fontSize: 12 }} />
-                <Tooltip
-                  formatter={(val) => [`${formatPrice(val, isGu)} ${isGu ? '/ મણ' : '/ 20kg'}`, isGu ? 'મોડલ ભાવ' : 'Modal Price']}
-                  contentStyle={{ background: '#1e293b', color: '#fff', borderRadius: '8px', border: 'none' }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="price"
-                  stroke="#15803d"
-                  strokeWidth={3}
-                  dot={{ r: 5, fill: '#15803d', stroke: '#ffffff', strokeWidth: 2 }}
-                  activeDot={{ r: 7 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* 5. Daily Mandi Rate Sheet (Table) */}
+        {/* 3. Daily Mandi Rate Sheet (Table) */}
         <div className="pp-table-card">
           <div className="pp-table-header-row">
             <div>
@@ -544,6 +455,95 @@ const PricesPage = () => {
                 {lang === 'gu' ? 'આગળ' : 'Next'}
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* 4. Top Mandi Highlights */}
+        <div className="pp-highlights-section">
+          <div className="pp-sec-head-row">
+            <div className="pp-sec-title">
+              📈 {lang === 'gu' ? 'મુખ્ય બજાર હાઇલાઇટ્સ (Top Mandi Highlights)' : 'Top Mandi Highlights'}
+            </div>
+            <div className="pp-sec-meta">
+              {lang === 'gu' ? '૨૭ મિનિટ / ૧ કલાક દીઠ ભાવ' : 'Updated 27 min ago'}
+            </div>
+          </div>
+
+          <div className="pp-highlights-grid">
+            {MANDI_HIGHLIGHTS.map((item, idx) => (
+              <div key={idx} className="pp-hl-card">
+                <div className="pp-hl-top">
+                  <span className="pp-hl-apmc">{lang === 'gu' ? item.apmcGu : item.apmcEn}</span>
+                  <span className={`pp-hl-tag ${item.tagClass}`}>{lang === 'gu' ? item.tagGu : item.tagEn}</span>
+                </div>
+                <h3 className="pp-hl-title">{lang === 'gu' ? item.titleGu : item.titleEn}</h3>
+                <div className="pp-hl-data-row">
+                  <div>
+                    <span className="hl-label">{lang === 'gu' ? 'હાજર આવક રેન્જ' : 'Price Range'}</span>
+                    <div className="hl-val-price">{lang === 'gu' ? item.priceRangeGu : item.priceRangeEn}</div>
+                  </div>
+                  <div className="text-right">
+                    <span className="hl-label">{lang === 'gu' ? 'દૈનિક આવક' : 'Daily Arrival'}</span>
+                    <div className="hl-val-arr">{lang === 'gu' ? item.arrivalGu : item.arrivalEn}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 5. 7-Day Price Movement Chart */}
+        <div className="pp-chart-card">
+          <div className="pp-chart-header">
+            <div>
+              <h2 className="pp-chart-title">
+                {lang === 'gu'
+                  ? 'છેલ્લા ૭ દિવસનો ભાવ ટ્રેન્ડ (7-Day Price Movement)'
+                  : '7-Day Price Movement Trend'}
+              </h2>
+              <span className="pp-chart-sub">
+                {lang === 'gu'
+                  ? 'રાજકોટ માર્કેટ યાર્ડ કપાસ શંકર-૬ દૈનિક મોડલ સરેરાશ ભાવ વિશ્લેષણ'
+                  : 'Rajkot APMC Shankar-6 Cotton Daily Modal Price Trend Analysis'}
+              </span>
+            </div>
+
+            <div className="pp-chart-stats">
+              <div className="pp-chart-stat-item">
+                <span className="cs-label">{isGu ? 'સૌથી ઊંચો ભાવ' : 'Highest Rate'}</span>
+                <span className="cs-val text-green">{isGu ? '₹૧,૭૪૦' : '₹1,740'}</span>
+              </div>
+              <div className="pp-chart-stat-item">
+                <span className="cs-label">{isGu ? 'સૌથી નીચો ભાવ' : 'Lowest Rate'}</span>
+                <span className="cs-val text-red">{isGu ? '₹૧,૬૩૦' : '₹1,630'}</span>
+              </div>
+              <div className="pp-chart-stat-item">
+                <span className="cs-label">{isGu ? 'સરેરાશ મોડલ ભાવ' : 'Modal Average'}</span>
+                <span className="cs-val text-blue">{isGu ? '₹૧,૬૮૫' : '₹1,685'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pp-chart-body">
+            <ResponsiveContainer width="100%" height={260}>
+              <LineChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="day" stroke="#64748b" tick={{ fontSize: 12, fontWeight: 600 }} />
+                <YAxis domain={[1580, 1760]} stroke="#64748b" tick={{ fontSize: 12 }} />
+                <Tooltip
+                  formatter={(val) => [`${formatPrice(val, isGu)} ${isGu ? '/ મણ' : '/ 20kg'}`, isGu ? 'મોડલ ભાવ' : 'Modal Price']}
+                  contentStyle={{ background: '#1e293b', color: '#fff', borderRadius: '8px', border: 'none' }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="price"
+                  stroke="#15803d"
+                  strokeWidth={3}
+                  dot={{ r: 5, fill: '#15803d', stroke: '#ffffff', strokeWidth: 2 }}
+                  activeDot={{ r: 7 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </div>
 

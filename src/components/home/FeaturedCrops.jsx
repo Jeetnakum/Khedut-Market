@@ -144,7 +144,7 @@ const FeaturedCrops = () => {
                       {lang === 'gu' ? 'માર્કેટ ભાવ:' : 'Market Price:'}
                     </span>
                     <div className="fc-card__price">
-                      {crop.priceGu} <span className="fc-card__price-unit">{lang === 'gu' ? crop.unitGu : crop.unitEn}</span>
+                      {lang === 'gu' ? crop.priceGu : crop.priceEn} <span className="fc-card__price-unit">{lang === 'gu' ? crop.unitGu : crop.unitEn}</span>
                     </div>
                   </div>
 

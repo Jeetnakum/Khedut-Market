@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatDigits, toEnDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './FarmerProfilePage.css';
 
@@ -14,11 +15,37 @@ const FarmerProfilePage = () => {
   const [activeTab, setActiveTab] = useState('profile'); // profile, land, payment, language
 
   // Form State
-  const [fullName, setFullName] = useState(user?.name || 'રમેશભાઈ કાનજીભાઈ પટેલ');
+  const [nameGu, setNameGu] = useState(user?.name || 'પરેશભાઈ કાનજીભાઈ પટેલ');
+  const [nameEn, setNameEn] = useState(user?.nameEn || 'Pareshbhai Kanjibhai Patel');
   const [mobile, setMobile] = useState(user?.mobile || '9825478210');
   const [payoutMode, setPayoutMode] = useState('bank'); // bank, upi, cash
   const [smsAlerts, setSmsAlerts] = useState(true);
   const [voiceCallAlerts, setVoiceCallAlerts] = useState(true);
+
+  const currentName = lang === 'gu' ? nameGu : nameEn;
+
+  const handleNameChange = (val) => {
+    if (lang === 'gu') {
+      setNameGu(val);
+    } else {
+      setNameEn(val);
+    }
+  };
+
+  const formatPhoneNumber = (digits, isGu) => {
+    const d = toEnDigits(digits).replace(/\D/g, '');
+    const formatted = d.length === 10 ? `${d.slice(0, 5)} ${d.slice(5)}` : d;
+    return isGu ? `+૯૧ ${formatDigits(formatted, true)}` : `+91 ${formatted}`;
+  };
+
+  const handleMobileChange = (e) => {
+    const raw = e.target.value
+      .replace('+91', '')
+      .replace('+૯૧', '')
+      .replace(/\s/g, '');
+    const cleanDigits = toEnDigits(raw).replace(/\D/g, '');
+    setMobile(cleanDigits);
+  };
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
@@ -53,7 +80,7 @@ const FarmerProfilePage = () => {
 
           <div className="fp-top-actions">
             <a href="https://wa.me/919429088211" target="_blank" rel="noreferrer" className="fp-btn-whatsapp-help">
-              💬 {lang === 'gu' ? 'APMC વ્હોટ્સએપ હેલ્પ' : 'APMC WhatsApp Help'}
+              💬 {lang === 'gu' ? 'APMC વ્હોટ્સએપ સહાય' : 'APMC WhatsApp Help'}
             </a>
             <button type="button" className="fp-btn-download-card" onClick={handleDownloadCard}>
               📄 {lang === 'gu' ? 'પ્રોફાઇલ કાર્ડ ડાઉનલોડ' : 'Download ID Card'}
@@ -64,7 +91,7 @@ const FarmerProfilePage = () => {
               onClick={handleLogout}
               title={lang === 'gu' ? 'લૉગઆઉટ કરો' : 'Logout'}
             >
-              🚪 {lang === 'gu' ? 'લૉગઆઉટ (Logout)' : 'Logout'}
+              🚪 {lang === 'gu' ? 'લૉગઆઉટ' : 'Logout'}
             </button>
           </div>
         </div>
@@ -72,7 +99,7 @@ const FarmerProfilePage = () => {
         {/* Header Hero Section */}
         <div className="fp-header-hero">
           <h1 className="fp-page-title">
-            {lang === 'gu' ? 'ખેડૂત પ્રોફાઈલ અને સેટિંગ્સ (Farmer Profile & Account Settings)' : 'Farmer Profile & Account Settings'}
+            {lang === 'gu' ? 'ખેડૂત પ્રોફાઈલ અને સેટિંગ્સ' : 'Farmer Profile & Account Settings'}
           </h1>
           <p className="fp-page-sub">
             {lang === 'gu'
@@ -88,21 +115,21 @@ const FarmerProfilePage = () => {
               <div className="fp-avatar-img-box">
                 <span className="fp-avatar-emoji">👨‍🌾</span>
               </div>
-              <button type="button" className="fp-avatar-cam-btn" title="Change photo">📷</button>
+              <button type="button" className="fp-avatar-cam-btn" title={lang === 'gu' ? 'ફોટો બદલો' : 'Change photo'}>📷</button>
             </div>
 
             <div className="fp-idc-details">
               <div className="fp-name-row">
-                <h2 className="fp-farmer-name">{fullName}</h2>
+                <h2 className="fp-farmer-name">{currentName}</h2>
                 <span className="fp-712-badge">
-                  🛡️ {lang === 'gu' ? '૭/૧૨ અને ૮-અ આધાર વેરિફાઇડ ખેડૂત (Verified Farmer)' : '7/12 & 8-A Aadhaar Verified Farmer'}
+                  🛡️ {lang === 'gu' ? '૭/૧૨ અને ૮-અ આધાર પ્રમાણિત ખેડૂત' : '7/12 & 8-A Aadhaar Verified Farmer'}
                 </span>
               </div>
 
               <div className="fp-idc-meta-line">
-                <span>🏷️ {lang === 'gu' ? 'કિસાન આઈડી:' : 'Farmer ID:'} <strong>#KB-GUJ-8841</strong></span>
+                <span>🏷️ {lang === 'gu' ? 'કિસાન આઈડી:' : 'Farmer ID:'} <strong>{lang === 'gu' ? '#KB-GUJ-૮૮૪૧' : '#KB-GUJ-8841'}</strong></span>
                 <span className="fp-meta-sep">•</span>
-                <span>📅 {lang === 'gu' ? 'સભ્ય બન્યા:' : 'Member since:'} <strong>જાન્યુઆરી ૨૦૨૪</strong></span>
+                <span>📅 {lang === 'gu' ? 'સભ્ય બન્યા:' : 'Member since:'} <strong>{lang === 'gu' ? 'જાન્યુઆરી ૨૦૨૪' : 'January 2024'}</strong></span>
               </div>
 
               <div className="fp-idc-address-line">
@@ -115,7 +142,7 @@ const FarmerProfilePage = () => {
             <div className="fp-mandi-badge-box">
               <span className="mb-label">{lang === 'gu' ? 'પ્રાથમિક માર્કેટ યાર્ડ' : 'Primary APMC Yard'}</span>
               <strong className="mb-mandi-name">🏛️ {lang === 'gu' ? 'જેતપુર & ગોંડલ APMC' : 'Jetpur & Gondal APMC'}</strong>
-              <span className="mb-grade-tag">{lang === 'gu' ? 'ગ્રેડ-A વેપારી માન્યતા' : 'Grade-A Mandi Certified'}</span>
+              <span className="mb-grade-tag">{lang === 'gu' ? 'ગ્રેડ-A માર્કેટ યાર્ડ પ્રમાણિત' : 'Grade-A Mandi Certified'}</span>
             </div>
           </div>
         </div>
@@ -127,28 +154,28 @@ const FarmerProfilePage = () => {
             className={`fp-tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
             onClick={() => setActiveTab('profile')}
           >
-            👤 {lang === 'gu' ? 'પ્રોફાઇલ વિગત' : 'Profile Details'}
+            👤 {lang === 'gu' ? 'પ્રોફાઇલ વિગતો' : 'Profile Details'}
           </button>
           <button
             type="button"
             className={`fp-tab-btn ${activeTab === 'land' ? 'active' : ''}`}
             onClick={() => setActiveTab('land')}
           >
-            🌾 {lang === 'gu' ? 'જમીન અને ૭/૧૨' : 'Land Records (7/12)'}
+            🌾 {lang === 'gu' ? 'જમીન રેકોર્ડ્સ (૭/૧૨)' : 'Land Records (7/12)'}
           </button>
           <button
             type="button"
             className={`fp-tab-btn ${activeTab === 'payment' ? 'active' : ''}`}
             onClick={() => setActiveTab('payment')}
           >
-            🏦 {lang === 'gu' ? 'પેમેન્ટ એકાઉન્ટ' : 'Payment Account'}
+            🏦 {lang === 'gu' ? 'પેમેન્ટ ખાતું' : 'Payment Account'}
           </button>
           <button
             type="button"
             className={`fp-tab-btn ${activeTab === 'language' ? 'active' : ''}`}
             onClick={() => setActiveTab('language')}
           >
-            ⚙️ {lang === 'gu' ? 'ભાષા અને સિક્યુરિટી' : 'Language & Security'}
+            ⚙️ {lang === 'gu' ? 'ભાષા અને સુરક્ષા' : 'Language & Security'}
           </button>
         </div>
 
@@ -162,11 +189,11 @@ const FarmerProfilePage = () => {
                 <span className="sc-icon">📋</span>
                 <div>
                   <h3 className="sc-title">
-                    {lang === 'gu' ? '૧. વ્યક્તિગત અને આધાર વિગતો (Personal & Aadhaar Verification)' : '1. Personal & Aadhaar Verification'}
+                    {lang === 'gu' ? '૧. વ્યક્તિગત અને આધાર વિગતો' : '1. Personal & Aadhaar Verification'}
                   </h3>
                 </div>
               </div>
-              <span className="sc-completed-tag">✓ {lang === 'gu' ? 'સંપૂર્ણ પૂર્ણ' : 'Verified'}</span>
+              <span className="sc-completed-tag">✓ {lang === 'gu' ? 'પ્રમાણિત' : 'Verified'}</span>
             </div>
 
             <div className="fp-sc-body">
@@ -174,12 +201,12 @@ const FarmerProfilePage = () => {
                 
                 {/* Full Name */}
                 <div className="fp-form-group">
-                  <label>{lang === 'gu' ? 'પૂરું નામ (Full Name - સરકારી રેકોર્ડ મુજબ) *' : 'Full Name (As per official records) *'}</label>
+                  <label>{lang === 'gu' ? 'પૂરું નામ (સરકારી રેકોર્ડ મુજબ) *' : 'Full Name (As per official records) *'}</label>
                   <div className="fp-input-icon-wrap">
                     <input
                       type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      value={currentName}
+                      onChange={(e) => handleNameChange(e.target.value)}
                       className="fp-input"
                     />
                     <span className="fp-input-check">✓</span>
@@ -189,17 +216,17 @@ const FarmerProfilePage = () => {
 
                 {/* Mobile Number */}
                 <div className="fp-form-group">
-                  <label>{lang === 'gu' ? 'મોબાઇલ નંબર (Mobile Number) *' : 'Mobile Number *'}</label>
+                  <label>{lang === 'gu' ? 'મોબાઇલ નંબર *' : 'Mobile Number *'}</label>
                   <div className="fp-input-icon-wrap">
                     <input
                       type="text"
-                      value={`+91 ${mobile}`}
-                      onChange={(e) => setMobile(e.target.value.replace('+91 ', ''))}
+                      value={formatPhoneNumber(mobile, lang === 'gu')}
+                      onChange={handleMobileChange}
                       className="fp-input"
                     />
-                    <span className="fp-badge-otp">✓ {lang === 'gu' ? 'વેરિફાઇડ OTP થી' : 'Verified OTP'}</span>
+                    <span className="fp-badge-otp">✓ {lang === 'gu' ? 'OTP ચકાસાયેલ' : 'Verified OTP'}</span>
                   </div>
-                  <span className="fp-hint">{lang === 'gu' ? 'આ નંબર પર ડીલ્સ અને પેમેન્ટ એલર્ટ આવશે.' : 'Alerts and OTPs sent to this number.'}</span>
+                  <span className="fp-hint">{lang === 'gu' ? 'આ નંબર પર ડીલ્સ અને પેમેન્ટ એલર્ટ મોકલવામાં આવશે.' : 'Alerts and OTPs sent to this number.'}</span>
                 </div>
 
               </div>
@@ -209,9 +236,11 @@ const FarmerProfilePage = () => {
                 <div className="ab-left">
                   <span className="ab-icon">🪪</span>
                   <div>
-                    <span className="ab-label">{lang === 'gu' ? 'આધાર કાર્ડ વેરિફિકેશન સ્થિતિ (UIDAI Status)' : 'Aadhaar Verification Status (UIDAI)'}</span>
-                    <strong className="ab-number">XXXXXXXX4589</strong>
-                    <span className="ab-sub-text">✓ UIDAI ઈ-કેવાયસી વેરિફાઇડ</span>
+                    <span className="ab-label">{lang === 'gu' ? 'આધાર કાર્ડ વેરિફિકેશન સ્થિતિ' : 'Aadhaar Verification Status (UIDAI)'}</span>
+                    <strong className="ab-number">{lang === 'gu' ? 'XXXXXXXX૪૫૮૯' : 'XXXXXXXX4589'}</strong>
+                    <span className="ab-sub-text">
+                      ✓ {lang === 'gu' ? 'UIDAI ઈ-કેવાયસી પ્રમાણિત' : 'UIDAI e-KYC Verified'}
+                    </span>
                   </div>
                 </div>
 
@@ -221,7 +250,7 @@ const FarmerProfilePage = () => {
               </div>
 
               <div className="fp-security-notice">
-                🔒 {lang === 'gu' ? 'સરકારી ડેટા સુરક્ષા ધારા અનુસાર તમામ વ્યક્તિગત ડેટા એન્ક્રિપ્ટેડ છે.' : 'All personal data is encrypted according to Digital Personal Data Protection Act.'}
+                🔒 {lang === 'gu' ? 'સરકારી ડિજિટલ ડેટા સુરક્ષા ધારા અનુસાર તમામ વ્યક્તિગત માહિતી એન્ક્રિપ્ટેડ છે.' : 'All personal data is encrypted according to Digital Personal Data Protection Act.'}
               </div>
             </div>
           </div>
@@ -233,11 +262,11 @@ const FarmerProfilePage = () => {
                 <span className="sc-icon">🌾</span>
                 <div>
                   <h3 className="sc-title">
-                    {lang === 'gu' ? '૨. જમીન અને વાવેતરની વિગતો (Land Records - 7/12 & 8-A)' : '2. Land Records (7/12 & 8-A)'}
+                    {lang === 'gu' ? '૨. જમીન અને વાવેતરની વિગતો' : '2. Land Records (7/12 & 8-A)'}
                   </h3>
                 </div>
               </div>
-              <span className="sc-anyror-tag">🌐 AnyRoR કનેક્ટેડ</span>
+              <span className="sc-anyror-tag">🌐 {lang === 'gu' ? 'AnyRoR પોર્ટલ સાથે જોડાયેલ' : 'AnyRoR Connected'}</span>
             </div>
 
             <div className="fp-sc-body">
@@ -253,7 +282,7 @@ const FarmerProfilePage = () => {
                 {/* Survey Number */}
                 <div className="fp-info-tile">
                   <span className="it-lbl">{lang === 'gu' ? 'સર્વે / ખાતા નંબર' : 'Survey / Khata Number'}</span>
-                  <strong className="it-val">૧૨૪/૨</strong>
+                  <strong className="it-val">{lang === 'gu' ? '૧૨૪/૨' : '124/2'}</strong>
                   <span className="it-sub">🏛️ {lang === 'gu' ? 'જેતપુર સબ-ડિવિઝન રેકોર્ડ' : 'Jetpur Sub-Division Record'}</span>
                 </div>
 
@@ -261,19 +290,19 @@ const FarmerProfilePage = () => {
 
               {/* Current Season Crops */}
               <div className="fp-crops-season-box">
-                <span className="csb-title">{lang === 'gu' ? 'મુખ્ય વાવેતર કરેલા પાક (Current Season Crops)' : 'Current Season Crops'}</span>
+                <span className="csb-title">{lang === 'gu' ? 'મુખ્ય વાવેતર કરેલા પાક' : 'Current Season Crops'}</span>
                 <div className="csb-grid">
                   <div className="csb-item">
                     <span className="csb-dot green"></span>
                     <div>
-                      <strong>{lang === 'gu' ? 'કપાસ (Cotton)' : 'Cotton'}</strong>
+                      <strong>{lang === 'gu' ? 'કપાસ' : 'Cotton'}</strong>
                       <span className="csb-sub">{lang === 'gu' ? '૧૦ વીઘા વાવેતર' : '10 Vigha cultivated'}</span>
                     </div>
                   </div>
                   <div className="csb-item">
                     <span className="csb-dot orange"></span>
                     <div>
-                      <strong>{lang === 'gu' ? 'જીરૂ (Cumin Seed)' : 'Cumin Seed'}</strong>
+                      <strong>{lang === 'gu' ? 'જીરૂ' : 'Cumin Seed'}</strong>
                       <span className="csb-sub">{lang === 'gu' ? '૫ વીઘા વાવેતર' : '5 Vigha cultivated'}</span>
                     </div>
                   </div>
@@ -285,7 +314,7 @@ const FarmerProfilePage = () => {
                 <div className="psc-left">
                   <span className="psc-check">✓</span>
                   <div>
-                    <strong>AnyRoR રેકોર્ડ વેરિફાઇડ ✓</strong>
+                    <strong>{lang === 'gu' ? 'AnyRoR રેકોર્ડ વેરિફાઇડ ✓' : 'AnyRoR Verified Record ✓'}</strong>
                     <span className="psc-sub">{lang === 'gu' ? 'તાજેતરનું ૭/૧૨ અને ૮-અ નકલ પ્રમાણપત્ર સંલગ્ન છે.' : 'Latest 7/12 & 8-A certified revenue extract linked.'}</span>
                   </div>
                 </div>
@@ -310,14 +339,14 @@ const FarmerProfilePage = () => {
                 <span className="sc-icon">💳</span>
                 <div>
                   <h3 className="sc-title">
-                    {lang === 'gu' ? '૩. પેમેન્ટ અને બેંક વિગતો (Payment & Bank Transfer Settings)' : '3. Payment & Bank Transfer Settings'}
+                    {lang === 'gu' ? '૩. પેમેન્ટ અને બેંક વિગતો' : '3. Payment & Bank Transfer Settings'}
                   </h3>
                   <span className="sc-sub-text">
                     {lang === 'gu' ? 'મંડીમાં વેચાણ થયેલા પાકની રકમ સીધા તમારા બેંક ખાતામાં જમા કરવામાં આવે છે.' : 'Crop sale proceeds deposited directly into your verified bank account.'}
                   </span>
                 </div>
               </div>
-              <span className="sc-escrow-badge">🛡️ {lang === 'gu' ? 'એસ્ક્રો પેમેન્ટ સુરક્ષા સક્રિય છે (૧૦૦% સલામત)' : 'Escrow Protection Active (100% Safe)'}</span>
+              <span className="sc-escrow-badge">🛡️ {lang === 'gu' ? 'એસ્ક્રો પેમેન્ટ સુરક્ષા સક્રિય (૧૦૦% સલામત)' : 'Escrow Protection Active (100% Safe)'}</span>
             </div>
 
             <div className="fp-sc-body">
@@ -348,7 +377,7 @@ const FarmerProfilePage = () => {
                       checked={payoutMode === 'upi'}
                       onChange={() => setPayoutMode('upi')}
                     />
-                    <strong>UPI પેમેન્ટ</strong>
+                    <strong>{lang === 'gu' ? 'UPI પેમેન્ટ' : 'UPI Payment'}</strong>
                     {payoutMode === 'upi' && <span className="poc-check">✓</span>}
                   </div>
                   <span className="poc-sub">GPay / PhonePe / BHIM</span>
@@ -363,7 +392,7 @@ const FarmerProfilePage = () => {
                       checked={payoutMode === 'cash'}
                       onChange={() => setPayoutMode('cash')}
                     />
-                    <strong>{lang === 'gu' ? 'રોકડ / કેશ (APMC યાર્ડ)' : 'Cash at Mandi Yard'}</strong>
+                    <strong>{lang === 'gu' ? 'રોકડ (APMC યાર્ડ)' : 'Cash at Mandi Yard'}</strong>
                     {payoutMode === 'cash' && <span className="poc-check">✓</span>}
                   </div>
                   <span className="poc-sub">{lang === 'gu' ? 'રૂબરૂ રોકડ રસીદ મેળવીને' : 'In-person printed receipt'}</span>
@@ -378,13 +407,13 @@ const FarmerProfilePage = () => {
                     <span className="abc-bank-icon">🏛️</span>
                     <div>
                       <strong className="abc-bank-name">State Bank of India (SBI)</strong>
-                      <span className="abc-branch">{lang === 'gu' ? 'શાખા: જેતપુર મુખ્ય બજાર (Jetpur Main)' : 'Branch: Jetpur Main Market'}</span>
+                      <span className="abc-branch">{lang === 'gu' ? 'શાખા: જેતપુર મુખ્ય બજાર' : 'Branch: Jetpur Main Market'}</span>
                     </div>
                   </div>
 
                   <div className="abc-right">
                     <span className="abc-primary-tag">✓ {lang === 'gu' ? 'પ્રાથમિક ખાતું સક્રિય' : 'Primary Account Active'}</span>
-                    <button type="button" className="abc-btn-change" onClick={() => toast.success('Bank edit modal')}>
+                    <button type="button" className="abc-btn-change" onClick={() => toast.success(lang === 'gu' ? 'બેંક ખાતું બદલવાની સુવિધા' : 'Change bank account modal')}>
                       {lang === 'gu' ? 'ખાતું બદલો' : 'Change Account'}
                     </button>
                   </div>
@@ -393,7 +422,7 @@ const FarmerProfilePage = () => {
                 <div className="abc-body-grid">
                   <div className="abc-item">
                     <span className="abc-lbl">{lang === 'gu' ? 'બેંક ખાતા નંબર:' : 'Bank Account Number:'}</span>
-                    <strong className="abc-val">••••••••••••૫૬૭૮</strong>
+                    <strong className="abc-val">••••••••••••{lang === 'gu' ? '૫૬૭૮' : '5678'}</strong>
                   </div>
 
                   <div className="abc-item">
@@ -403,7 +432,7 @@ const FarmerProfilePage = () => {
 
                   <div className="abc-item">
                     <span className="abc-lbl">{lang === 'gu' ? 'ખાતાનો પ્રકાર:' : 'Account Type:'}</span>
-                    <strong className="abc-val">{lang === 'gu' ? 'કિસાન ક્રેડિટ બચત ખાતું (KCC Savings)' : 'Kisan Credit Savings (KCC)'}</strong>
+                    <strong className="abc-val">{lang === 'gu' ? 'કિસાન ક્રેડિટ બચત ખાતું (KCC)' : 'Kisan Credit Savings (KCC)'}</strong>
                   </div>
                 </div>
               </div>
@@ -418,7 +447,7 @@ const FarmerProfilePage = () => {
                 <span className="sc-icon">⚙️</span>
                 <div>
                   <h3 className="sc-title">
-                    {lang === 'gu' ? '૪. સિસ્ટમ ભાષા અને નોટિફિકેશન પસંદગી (Language & Alert Preferences)' : '4. Language & Alert Preferences'}
+                    {lang === 'gu' ? '૪. ભાષા અને નોટિફિકેશન પસંદગી' : '4. Language & Alert Preferences'}
                   </h3>
                   <span className="sc-sub-text">
                     {lang === 'gu' ? 'દૈનિક ભાવ ફેરફાર અને પેમેન્ટ કન્ફર્મેશન એલર્ટ મેળવવાના વિકલ્પો.' : 'Options for daily APMC rate movements and auction payout alerts.'}
@@ -432,7 +461,7 @@ const FarmerProfilePage = () => {
                 
                 {/* Language Picker */}
                 <div className="fp-pref-col">
-                  <label className="pref-heading">{lang === 'gu' ? 'એપ્લિકેશન ભાષા પસંદ કરો (Language)' : 'Select Application Language'}</label>
+                  <label className="pref-heading">{lang === 'gu' ? 'એપ્લિકેશન ભાષા પસંદ કરો' : 'Select Application Language'}</label>
                   <div className="fp-lang-selector-grid">
                     <button
                       type="button"
@@ -440,7 +469,7 @@ const FarmerProfilePage = () => {
                       onClick={() => setLang('gu')}
                     >
                       <strong className="lc-title">ગુજરાતી</strong>
-                      <span className="lc-sub">Selected</span>
+                      <span className="lc-sub">{lang === 'gu' ? 'પસંદ કરેલ' : 'Gujarati'}</span>
                     </button>
 
                     <button
@@ -449,30 +478,30 @@ const FarmerProfilePage = () => {
                       onClick={() => setLang('en')}
                     >
                       <strong className="lc-title">English</strong>
-                      <span className="lc-sub">અંગ્રેજી</span>
+                      <span className="lc-sub">{lang === 'gu' ? 'અંગ્રેજી' : 'English'}</span>
                     </button>
 
                     <button
                       type="button"
                       className="lang-choice-card"
-                      onClick={() => toast.success('Hindi coming soon')}
+                      onClick={() => toast.success(lang === 'gu' ? 'હિન્દી ટૂંક સમયમાં આવી રહ્યું છે' : 'Hindi coming soon')}
                     >
                       <strong className="lc-title">हिंदी</strong>
-                      <span className="lc-sub">હિન્દી</span>
+                      <span className="lc-sub">{lang === 'gu' ? 'હિન્દી' : 'Hindi'}</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Alert Channels */}
                 <div className="fp-pref-col">
-                  <label className="pref-heading">{lang === 'gu' ? 'સંચાર અને ચેતવણી ચેનલો (Alert Channels)' : 'Communication & Alert Channels'}</label>
+                  <label className="pref-heading">{lang === 'gu' ? 'સંચાર અને નોટિફિકેશન ચેનલો' : 'Communication & Alert Channels'}</label>
                   
                   <div className="fp-toggle-row">
                     <div className="tr-info">
                       <span className="tr-icon">📱</span>
                       <div>
                         <strong>{lang === 'gu' ? 'SMS / WhatsApp એલર્ટ્સ' : 'SMS / WhatsApp Alerts'}</strong>
-                        <p>{lang === 'gu' ? 'નવી બોલી ઓફર, મંડી ભાવ ફેરફાર અને પેમેન્ટ કન્ફર્મેશન સંદેશ.' : 'New offers, mandi rate sheets and payout confirmations.'}</p>
+                        <p>{lang === 'gu' ? 'નવી બોલી ઑફર, મંડી ભાવ ફેરફાર અને પેમેન્ટ કન્ફર્મેશન સંદેશ.' : 'New offers, mandi rate sheets and payout confirmations.'}</p>
                       </div>
                     </div>
                     <label className="switch">
@@ -489,7 +518,7 @@ const FarmerProfilePage = () => {
                     <div className="tr-info">
                       <span className="tr-icon">📞</span>
                       <div>
-                        <strong>{lang === 'gu' ? 'મહત્વપૂર્ણ ઓક્શન કોલ (Voice Call)' : 'Critical Auction Voice Call'}</strong>
+                        <strong>{lang === 'gu' ? 'મહત્વપૂર્ણ ઓક્શન કૉલ (Voice Call)' : 'Critical Auction Voice Call'}</strong>
                         <p>{lang === 'gu' ? 'જો પાકની બોલી અંતિમ તબક્કામાં હોય ત્યારે તાત્કાલિક કૉલ.' : 'Urgent call when live bids reach threshold.'}</p>
                       </div>
                     </div>
@@ -521,13 +550,13 @@ const FarmerProfilePage = () => {
                 className="bab-btn-cancel"
                 onClick={() => toast.success(lang === 'gu' ? 'ફેરફારો રદ કર્યા' : 'Changes discarded')}
               >
-                {lang === 'gu' ? 'રદ કરો (Cancel)' : 'Cancel'}
+                {lang === 'gu' ? 'રદ કરો' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 className="bab-btn-save"
               >
-                💾 {lang === 'gu' ? 'પ્રોફાઇલ સાચવો (Save Changes)' : 'Save Profile Changes'}
+                💾 {lang === 'gu' ? 'પ્રોફાઇલ સાચવો' : 'Save Profile Changes'}
               </button>
             </div>
           </div>

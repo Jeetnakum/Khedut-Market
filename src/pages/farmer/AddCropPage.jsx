@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatDigits, formatPrice, formatNumber } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './AddCropPage.css';
 
@@ -33,10 +34,10 @@ const AddCropPage = () => {
 
   // Photos state (4 default uploaded matching PDF)
   const [photos, setPhotos] = useState([
-    { id: 1, labelGu: 'પાકનો મુખ્ય ઢગલો', labelEn: 'Main Crop Heap', size: '2.1 MB', tag: 'મુખ્ય ઢગલો (Main Heap)', img: '/crops/cotton.jpg' },
-    { id: 2, labelGu: 'દાણા / સ્ટેપલ ક્લોઝ-અપ', labelEn: 'Fibers / Close-up', size: '1.4 MB', tag: 'સ્ટેપલ લંબાઈ (Fibers)', img: '/crops/cotton.jpg' },
-    { id: 3, labelGu: 'વજન કાંટો / પેકિંગ', labelEn: 'Weigh Scale / Packing', size: '2.1 MB', tag: 'વજન કાંટો (Weigh Scale)', img: '/crops/cotton.jpg' },
-    { id: 4, labelGu: 'ગ્રેડિંગ / લેબ ટેસ્ટ સ્લિપ', labelEn: 'Grading / Lab Slip', size: '1.2 MB', tag: 'વેરિફિકેશન સ્લિપ (Lab)', img: '/crops/cotton.jpg' },
+    { id: 1, labelGu: 'પાકનો મુખ્ય ઢગલો', labelEn: 'Main Crop Heap', sizeGu: '૨.૧ MB', sizeEn: '2.1 MB', tagGu: 'મુખ્ય ઢગલો (Main Heap)', tagEn: 'Main Heap', img: '/crops/cotton.jpg' },
+    { id: 2, labelGu: 'દાણા / સ્ટેપલ ક્લોઝ-અપ', labelEn: 'Fibers / Close-up', sizeGu: '૧.૪ MB', sizeEn: '1.4 MB', tagGu: 'સ્ટેપલ લંબાઈ (Fibers)', tagEn: 'Fibers', img: '/crops/cotton.jpg' },
+    { id: 3, labelGu: 'વજન કાંટો / પેકિંગ', labelEn: 'Weigh Scale / Packing', sizeGu: '૨.૧ MB', sizeEn: '2.1 MB', tagGu: 'વજન કાંટો (Weigh Scale)', tagEn: 'Weigh Scale', img: '/crops/cotton.jpg' },
+    { id: 4, labelGu: 'ગ્રેડિંગ / લેબ ટેસ્ટ સ્લિપ', labelEn: 'Grading / Lab Slip', sizeGu: '૧.૨ MB', sizeEn: '1.2 MB', tagGu: 'વેરિફિકેશન સ્લિપ (Lab)', tagEn: 'Lab Slip', img: '/crops/cotton.jpg' },
   ]);
 
   // Step 4 Location
@@ -104,7 +105,7 @@ const AddCropPage = () => {
         <div className="ac-header-hero">
           <div className="ac-header-left">
             <div className="ac-auto-id-pill">
-              {lang === 'gu' ? 'લિસ્ટિંગ આઈડી: #APMC-GJ-2025-084 (ઓટો જનરેટ)' : 'Listing ID: #APMC-GJ-2025-084 (Auto Generated)'}
+              {lang === 'gu' ? `લિસ્ટિંગ આઈડી: #APMC-GJ-${formatDigits('2025', true)}-${formatDigits('084', true)} (ઓટો જનરેટ)` : 'Listing ID: #APMC-GJ-2025-084 (Auto Generated)'}
             </div>
             <h1 className="ac-hero-title">
               {lang === 'gu' ? 'નવો પાક વેચાણ માટે મૂકો (List New Crop for Sale)' : 'List New Crop for Sale'}
@@ -129,7 +130,7 @@ const AddCropPage = () => {
         {/* 4-Step Wizard Navigation */}
         <div className="ac-wizard-nav">
           <div className={`ac-step-node ${currentStep > 1 ? 'completed' : currentStep === 1 ? 'active' : ''}`} onClick={() => setCurrentStep(1)}>
-            <div className="step-num-circle">{currentStep > 1 ? '✓' : '૧'}</div>
+            <div className="step-num-circle">{currentStep > 1 ? '✓' : (lang === 'gu' ? '૧' : '1')}</div>
             <div className="step-label-group">
               <span className="step-tag">{lang === 'gu' ? 'પગલું ૧ (Step 1)' : 'Step 1'} {currentStep > 1 && <span className="step-status-tag">પૂર્ણ</span>}</span>
               <span className="step-name">{lang === 'gu' ? 'પાકની મૂળભૂત વિગતો' : 'Crop Basic Details'}</span>
@@ -139,7 +140,7 @@ const AddCropPage = () => {
           <div className="step-connector"></div>
 
           <div className={`ac-step-node ${currentStep > 2 ? 'completed' : currentStep === 2 ? 'active' : ''}`} onClick={() => setCurrentStep(2)}>
-            <div className="step-num-circle">{currentStep > 2 ? '✓' : '૨'}</div>
+            <div className="step-num-circle">{currentStep > 2 ? '✓' : (lang === 'gu' ? '૨' : '2')}</div>
             <div className="step-label-group">
               <span className="step-tag">{lang === 'gu' ? 'પગલું ૨ (Step 2)' : 'Step 2'} {currentStep > 2 && <span className="step-status-tag">પૂર્ણ</span>}</span>
               <span className="step-name">{lang === 'gu' ? 'ક્વોલિટી & અપેક્ષિત ભાવ' : 'Quality & Price'}</span>
@@ -149,7 +150,7 @@ const AddCropPage = () => {
           <div className="step-connector"></div>
 
           <div className={`ac-step-node ${currentStep === 3 ? 'active current' : currentStep > 3 ? 'completed' : ''}`} onClick={() => setCurrentStep(3)}>
-            <div className="step-num-circle">{currentStep > 3 ? '✓' : '૩'}</div>
+            <div className="step-num-circle">{currentStep > 3 ? '✓' : (lang === 'gu' ? '૩' : '3')}</div>
             <div className="step-label-group">
               <span className="step-tag">{lang === 'gu' ? 'પગલું ૩ (Step 3)' : 'Step 3'} <span className="step-status-tag live">ચાલુ (Active)</span></span>
               <span className="step-name">{lang === 'gu' ? 'પાકના ફોટા અપલોડ' : 'Photos & Proofs'}</span>
@@ -159,7 +160,7 @@ const AddCropPage = () => {
           <div className="step-connector"></div>
 
           <div className={`ac-step-node ${currentStep === 4 ? 'active' : ''}`} onClick={() => setCurrentStep(4)}>
-            <div className="step-num-circle">૪</div>
+            <div className="step-num-circle">{lang === 'gu' ? '૪' : '4'}</div>
             <div className="step-label-group">
               <span className="step-tag">{lang === 'gu' ? 'પગલું ૪ (Step 4)' : 'Step 4'}</span>
               <span className="step-name">{lang === 'gu' ? 'સ્થાન & ઇન્સ્ટન્ટ પબ્લિશ' : 'Location & Publish'}</span>
@@ -177,7 +178,7 @@ const AddCropPage = () => {
             <div className="ac-card ac-step-card">
               <div className="ac-step-header">
                 <div className="ac-sh-left">
-                  <span className="ac-sh-num green">૧</span>
+                  <span className="ac-sh-num green">{lang === 'gu' ? '૧' : '1'}</span>
                   <div className="ac-sh-titles">
                     <h2 className="ac-sh-main">{lang === 'gu' ? 'પગલું ૧: પાકની મૂળભૂત વિગતો' : 'Step 1: Crop Basic Details'}</h2>
                     <span className="ac-sh-sub">{lang === 'gu' ? 'પાક પસંદ કરો અને અંદાજિત જથ્થો નોંધાવો' : 'Select crop & declare available stock'}</span>
@@ -213,7 +214,7 @@ const AddCropPage = () => {
                         />
                         <span className="ac-unit-badge">{lang === 'gu' ? 'ક્વિન્ટલ' : 'Quintal'}</span>
                       </div>
-                      <span className="ac-input-hint">{lang === 'gu' ? `અંદાજે ${Math.round(quantity * 0.75)} + ${Math.round(quantity * 0.25)} બોરી` : `Approx ${Math.round(quantity * 0.75)} + ${Math.round(quantity * 0.25)} Bags`}</span>
+                      <span className="ac-input-hint">{lang === 'gu' ? `અંદાજે ${formatDigits(Math.round(quantity * 0.75), true)} + ${formatDigits(Math.round(quantity * 0.25), true)} બોરી` : `Approx ${Math.round(quantity * 0.75)} + ${Math.round(quantity * 0.25)} Bags`}</span>
                     </div>
 
                     <div className="ac-input-group">
@@ -241,8 +242,8 @@ const AddCropPage = () => {
                   </div>
                   <div className="sum-col">
                     <span className="sum-label">{lang === 'gu' ? 'કુલ ઉપલબ્ધ જથ્થો / Total Quantity' : 'Total Quantity'}</span>
-                    <strong className="sum-val">{quantity} {lang === 'gu' ? 'ક્વિન્ટલ (Quintals)' : 'Quintals'}</strong>
-                    <span className="sum-sub">{lang === 'gu' ? 'અંદાજે ૧૫૦ + ૧૨૦ બોરી' : 'Approx 150+120 Bags'}</span>
+                    <strong className="sum-val">{formatDigits(quantity, lang === 'gu')} {lang === 'gu' ? 'ક્વિન્ટલ (Quintals)' : 'Quintals'}</strong>
+                    <span className="sum-sub">{lang === 'gu' ? `અંદાજે ${formatDigits(150, true)} + ${formatDigits(120, true)} બોરી` : 'Approx 150+120 Bags'}</span>
                   </div>
                   <div className="sum-col">
                     <span className="sum-label">{lang === 'gu' ? 'પેકિંગ પ્રકાર / Packaging Type' : 'Packaging Type'}</span>
@@ -257,7 +258,7 @@ const AddCropPage = () => {
             <div className="ac-card ac-step-card">
               <div className="ac-step-header">
                 <div className="ac-sh-left">
-                  <span className="ac-sh-num green">૨</span>
+                  <span className="ac-sh-num green">{lang === 'gu' ? '૨' : '2'}</span>
                   <div className="ac-sh-titles">
                     <h2 className="ac-sh-main">{lang === 'gu' ? 'પગલું ૨: ક્વોલિટી અને અપેક્ષિત ભાવ' : 'Step 2: Quality & Expected Price'}</h2>
                     <span className="ac-sh-sub">{lang === 'gu' ? 'ગુણવત્તા માપદંડ, ઓર્ગેનિક પ્રમાણપત્ર અને પ્રતિ મણ ભાવ' : 'Quality parameters, organic certification & price per 20kg'}</span>
@@ -279,7 +280,7 @@ const AddCropPage = () => {
                         <span className="q-title">{lang === 'gu' ? 'Grade A (ઉત્તમ / Premium)' : 'Grade A (Premium)'}</span>
                         {qualityGrade === 'Grade A' && <span className="q-check">✓</span>}
                       </div>
-                      <p className="q-desc">{lang === 'gu' ? 'સ્વચ્છ, સૂકી, સફેદ રંગ, મિશ્ર માત્રા < 2%' : 'Clean, dry, white fiber, impurity < 2%'}</p>
+                      <p className="q-desc">{lang === 'gu' ? 'સ્વચ્છ, સૂકી, સફેદ રંગ, મિશ્ર માત્રા < ૨%' : 'Clean, dry, white fiber, impurity < 2%'}</p>
                     </div>
 
                     <div
@@ -313,7 +314,7 @@ const AddCropPage = () => {
                         <span className="ref-dot">📈</span>
                         <span className="ref-text">
                           {lang === 'gu' ? `રાજકોટ યાર્ડનો આજનો મોડલ ભાવ: ` : `Rajkot APMC Today's Modal Rate: `}
-                          <strong>₹{selectedCrop.apmcPrice} / ૨૦ કિગ્રા (મણ)</strong>
+                          <strong>{formatPrice(selectedCrop.apmcPrice, lang === 'gu')} / {lang === 'gu' ? '૨૦ કિગ્રા (મણ)' : '20kg (Mound)'}</strong>
                         </span>
                       </div>
                       <span className="apmc-benchmark-tag">{lang === 'gu' ? 'યાર્ડ અપડેટ: આજે સવારે ૧૧:૧૫' : 'Yard Update: Today 11:15 AM'}</span>
@@ -334,7 +335,7 @@ const AddCropPage = () => {
                       <div className="price-diff-hint">
                         {expectedPrice > selectedCrop.apmcPrice ? (
                           <span className="diff-higher">
-                            ▲ {lang === 'gu' ? `તમારો ભાવ બજાર ભાવથી +₹${expectedPrice - selectedCrop.apmcPrice} વધુ છે (ઉચ્ચ ગુણવત્તા આધારિત)` : `Your rate is +₹${expectedPrice - selectedCrop.apmcPrice} higher than APMC modal`}
+                            ▲ {lang === 'gu' ? `તમારો ભાવ બજાર ભાવથી +${formatPrice(expectedPrice - selectedCrop.apmcPrice, true)} વધુ છે (ઉચ્ચ ગુણવત્તા આધારિત)` : `Your rate is +₹${expectedPrice - selectedCrop.apmcPrice} higher than APMC modal`}
                           </span>
                         ) : (
                           <span className="diff-fair">
@@ -365,8 +366,8 @@ const AddCropPage = () => {
                   </div>
                   <div className="sum-col">
                     <span className="sum-label">{lang === 'gu' ? 'અપેક્ષિત ભાવ / Expected Rate' : 'Expected Rate'}</span>
-                    <strong className="sum-val text-green-bold">₹{expectedPrice} / મણ</strong>
-                    <span className="sum-sub">{lang === 'gu' ? `બજાર ભાવ કરતાં +₹${expectedPrice - selectedCrop.apmcPrice} વધુ` : `+₹${expectedPrice - selectedCrop.apmcPrice} vs APMC`}</span>
+                    <strong className="sum-val text-green-bold">{formatPrice(expectedPrice, lang === 'gu')} {lang === 'gu' ? '/ મણ' : '/ Mound'}</strong>
+                    <span className="sum-sub">{lang === 'gu' ? `બજાર ભાવ કરતાં +${formatPrice(expectedPrice - selectedCrop.apmcPrice, true)} વધુ` : `+₹${expectedPrice - selectedCrop.apmcPrice} vs APMC`}</span>
                   </div>
                 </div>
               )}
@@ -376,14 +377,14 @@ const AddCropPage = () => {
             <div className={`ac-card ac-step-card ${currentStep === 3 ? 'active-step-border' : ''}`}>
               <div className="ac-step-header">
                 <div className="ac-sh-left">
-                  <span className="ac-sh-num green">૩</span>
+                  <span className="ac-sh-num green">{lang === 'gu' ? '૩' : '3'}</span>
                   <div className="ac-sh-titles">
                     <h2 className="ac-sh-main">{lang === 'gu' ? 'પગલું ૩: પાકના ફોટા અપલોડ કરો (Step 3: Crop Photos Upload)' : 'Step 3: Crop Photos Upload'}</h2>
                     <span className="ac-sh-sub">{lang === 'gu' ? 'ખરીદદારો અને વ્યાપારીઓનો વિશ્વાસ જીતવા ૫ સ્પષ્ટ ફોટા અપલોડ કરો (મહત્તમ ૫ ફોટા)' : 'Upload up to 5 clear photos for instant buyer confidence'}</span>
                   </div>
                 </div>
                 <div className="ac-photos-count-badge">
-                  {lang === 'gu' ? '૪/૫ ફોટા અપલોડ થયેલ' : '4/5 Photos Uploaded'}
+                  {lang === 'gu' ? `${formatDigits(photos.length, true)}/૫ ફોટા અપલોડ થયેલ` : `${photos.length}/5 Photos Uploaded`}
                 </div>
               </div>
 
@@ -402,11 +403,11 @@ const AddCropPage = () => {
                       <div className="tile-img-box">
                         <img src={item.img} alt={item.labelGu} />
                         <span className="tile-check-badge">✓</span>
-                        <div className="tile-header-tag">{item.tag}</div>
+                        <div className="tile-header-tag">{lang === 'gu' ? item.tagGu : item.tagEn}</div>
                       </div>
                       <div className="tile-footer">
                         <span className="tile-name">{lang === 'gu' ? item.labelGu : item.labelEn}</span>
-                        <span className="tile-size">{item.size}</span>
+                        <span className="tile-size">{lang === 'gu' ? item.sizeGu : item.sizeEn}</span>
                       </div>
                     </div>
                   ))}
@@ -439,7 +440,7 @@ const AddCropPage = () => {
                       : 'Farmers who upload 4 or more high-quality photos receive offers 15% to 20% faster at better prices.'}
                   </div>
                   <div className="expert-format-hint">
-                    {lang === 'gu' ? 'માન્ય ફોર્મેટ: મહત્તમ 10MB | JPG/PNG' : 'Max size: 10MB | JPG/PNG'}
+                    {lang === 'gu' ? 'માન્ય ફોર્મેટ: મહત્તમ ૧૦ MB | JPG/PNG' : 'Max size: 10MB | JPG/PNG'}
                   </div>
                 </div>
 
@@ -459,7 +460,7 @@ const AddCropPage = () => {
             <div className={`ac-card ac-step-card ${currentStep === 4 ? 'active-step-border' : ''}`}>
               <div className="ac-step-header">
                 <div className="ac-sh-left">
-                  <span className="ac-sh-num green">૪</span>
+                  <span className="ac-sh-num green">{lang === 'gu' ? '૪' : '4'}</span>
                   <div className="ac-sh-titles">
                     <h2 className="ac-sh-main">{lang === 'gu' ? 'પગલું ૪: સ્થાન અને પબ્લિશ (Step 4: Location & Publish)' : 'Step 4: Location & Publish'}</h2>
                     <span className="ac-sh-sub">{lang === 'gu' ? 'ખેતરનું સચોટ સરનામું, વ્યાપારી મુલાકાત મંજૂરી અને પબ્લિશ નિયમો' : 'Farm address, inspection readiness & instant live broadcast'}</span>
@@ -567,11 +568,11 @@ const AddCropPage = () => {
                 <div className="pv-price-stock-grid">
                   <div className="pv-price-box">
                     <span className="pv-sub-label">{lang === 'gu' ? 'અપેક્ષિત ભાવ (Expected Rate)' : 'Expected Rate'}</span>
-                    <strong className="pv-rate-highlight">₹{expectedPrice.toLocaleString()} <span className="mound-unit">{lang === 'gu' ? '/ મણ (૨૦ કિગ્રા)' : '/ Mound (20kg)'}</span></strong>
+                    <strong className="pv-rate-highlight">{formatPrice(expectedPrice, lang === 'gu')} <span className="mound-unit">{lang === 'gu' ? '/ મણ (૨૦ કિગ્રા)' : '/ Mound (20kg)'}</span></strong>
                   </div>
                   <div className="pv-stock-box">
                     <span className="pv-sub-label">{lang === 'gu' ? 'કુલ સ્ટોક' : 'Total Stock'}</span>
-                    <strong className="pv-qty-val">{quantity} {lang === 'gu' ? 'ક્વિન્ટલ' : 'Qtl'}</strong>
+                    <strong className="pv-qty-val">{formatDigits(quantity, lang === 'gu')} {lang === 'gu' ? 'ક્વિન્ટલ' : 'Qtl'}</strong>
                   </div>
                 </div>
 
@@ -594,15 +595,15 @@ const AddCropPage = () => {
                   </div>
                   <div className="bench-row">
                     <span>{lang === 'gu' ? 'રાજકોટ યાર્ડ (મોડલ):' : 'Rajkot APMC (Modal):'}</span>
-                    <strong>₹{selectedCrop.apmcPrice}</strong>
+                    <strong>{formatPrice(selectedCrop.apmcPrice, lang === 'gu')}</strong>
                   </div>
                   <div className="bench-row">
                     <span>{lang === 'gu' ? 'ગોંડલ યાર્ડ:' : 'Gondal APMC:'}</span>
-                    <strong>₹{selectedCrop.apmcPrice - 5}</strong>
+                    <strong>{formatPrice(selectedCrop.apmcPrice - 5, lang === 'gu')}</strong>
                   </div>
                   <div className="bench-row">
                     <span>{lang === 'gu' ? 'અમરેલી યાર્ડ:' : 'Amreli APMC:'}</span>
-                    <strong>₹{selectedCrop.apmcPrice - 30}</strong>
+                    <strong>{formatPrice(selectedCrop.apmcPrice - 30, lang === 'gu')}</strong>
                   </div>
                   <div className="pv-mandi-conclusion">
                     ✓ {lang === 'gu' ? 'તમારો ભાવ વ્યાજબી અને વ્યાપારીઓ માટે આકર્ષક છે.' : 'Your price is competitive and attractive to buyers.'}
@@ -614,7 +615,7 @@ const AddCropPage = () => {
                   <div className="help-icon">📞</div>
                   <div className="help-text">
                     <span className="help-q">{lang === 'gu' ? 'મદદ જોઈએ છે?' : 'Need Help?'}</span>
-                    <span className="help-num">{lang === 'gu' ? 'કિસાન મિત્ર હેલ્પલાઇન: 1800-543-388' : 'Kisan Helpline: 1800-543-388'}</span>
+                    <span className="help-num">{lang === 'gu' ? `કિસાન મિત્ર હેલ્પલાઇન: ${formatDigits('1800-543-388', true)}` : 'Kisan Helpline: 1800-543-388'}</span>
                   </div>
                 </div>
 

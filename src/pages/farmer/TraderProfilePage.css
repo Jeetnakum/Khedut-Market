@@ -1,857 +1,1118 @@
 /* ========================================================
-   TRADER PROFILE & BUYING DEMANDS STYLES (MATCHING FARMER_PAGE_6.JPG)
+   FARMER - TRADER PROFILE & BUYING DEMANDS STYLES
+   Modern Agri-Tech Theme with Deep Emerald & Golden Harvest
    ======================================================== */
 
-.trader-profile-page {
-  background: #f8fafc;
+.farmer-trader-profile-page {
+  background: #F4F7F5;
   min-height: 100vh;
-  padding: 16px 0 60px 0;
-  color: #1e293b;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 18px 0 60px 0;
+  color: #0F2018;
+  font-family: 'Inter', 'Noto Sans Gujarati', system-ui, -apple-system, sans-serif;
 }
 
-.tp-container {
-  max-width: 1440px;
+.farmer-trader-profile-page .tp-container {
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
-/* Top Nav Bar */
-.tp-top-nav-bar {
+/* ---- Top Nav Bar ---- */
+.farmer-trader-profile-page .tp-top-nav-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.tp-back-link {
-  color: #15803d;
-  font-size: 13px;
+.farmer-trader-profile-page .tp-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0E4B33;
+  background: #ffffff;
+  font-size: 13.5px;
   font-weight: 700;
   text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid #E2ECE5;
+  box-shadow: 0 1px 3px rgba(14, 75, 51, 0.04);
+  transition: all 0.18s ease;
 }
 
-.tp-zone-pill {
-  font-size: 12px;
-  color: #64748b;
-  background: #ffffff;
-  padding: 4px 12px;
-  border-radius: 6px;
-  border: 1px solid #e2e8f0;
+.farmer-trader-profile-page .tp-back-link:hover {
+  background: #E8F5EE;
+  color: #093322;
+  border-color: #A7D7C1;
+  transform: translateX(-2px);
 }
 
-/* Trader Profile Header Card */
-.tp-header-card {
+.farmer-trader-profile-page .tp-zone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0E4B33;
+  background: #E8F5EE;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1px solid #A7D7C1;
+}
+
+.farmer-trader-profile-page .tp-zone-dot {
+  color: #15803D;
+  font-size: 10px;
+}
+
+/* ---- Trader Profile Header Hero Card ---- */
+.farmer-trader-profile-page .tp-header-card {
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  padding: 24px 28px;
+  border-radius: 20px;
+  border: 1px solid #E2ECE5;
+  padding: 28px 32px;
   margin-bottom: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 20px rgba(14, 75, 51, 0.05);
 }
 
-.tp-hc-top-row {
+.farmer-trader-profile-page .tp-hc-top-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 20px;
+  gap: 28px;
+  margin-bottom: 24px;
   flex-wrap: wrap;
 }
 
-.tp-hc-identity {
+.farmer-trader-profile-page .tp-hc-identity {
   display: flex;
   align-items: flex-start;
-  gap: 18px;
+  gap: 22px;
+  flex: 1;
+  min-width: 320px;
 }
 
-.tp-factory-avatar {
+.farmer-trader-profile-page .tp-factory-avatar {
   position: relative;
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  background: #f0fdf4;
-  border: 2px solid #86efac;
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #E8F5EE 0%, #D1EAD9 100%);
+  border: 2px solid #A7D7C1;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 30px;
+  font-size: 34px;
   flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(14, 75, 51, 0.08);
 }
 
-.fa-online-dot {
+.farmer-trader-profile-page .fa-online-dot {
   position: absolute;
   bottom: -2px;
   right: -2px;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   background: #22c55e;
-  border: 2px solid #ffffff;
+  border: 3px solid #ffffff;
   border-radius: 50%;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
 }
 
-.tp-trader-name {
-  font-size: 24px;
-  font-weight: 800;
-  color: #0f172a;
-  margin: 0 0 2px 0;
-}
-
-.tp-trader-sub {
-  font-size: 13px;
-  color: #64748b;
-  margin-bottom: 8px;
-  display: block;
-}
-
-.tp-owner-strip {
+.farmer-trader-profile-page .tp-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: #475569;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.farmer-trader-profile-page .tp-trader-name {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0E4B33;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.farmer-trader-profile-page .tp-live-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #E8F5EE;
+  color: #0E4B33;
+  border: 1px solid #A7D7C1;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.farmer-trader-profile-page .live-dot-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.farmer-trader-profile-page .tp-trader-sub {
+  font-size: 13.5px;
+  color: #64748b;
   margin-bottom: 10px;
+  display: block;
+  font-weight: 500;
+}
+
+.farmer-trader-profile-page .tp-owner-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #334155;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
-.tp-dot-sep {
+.farmer-trader-profile-page .tp-dot-sep {
   color: #cbd5e1;
 }
 
-.tp-online-status {
-  color: #15803d;
-  font-weight: 600;
+.farmer-trader-profile-page .tp-online-status {
+  color: #0E4B33;
+  font-weight: 700;
+  background: #E8F5EE;
+  padding: 2px 8px;
+  border-radius: 6px;
 }
 
-.tp-cert-badges-row {
+.farmer-trader-profile-page .tp-cert-badges-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
-.cert-badge {
-  font-size: 11px;
+.farmer-trader-profile-page .cert-badge {
+  font-size: 12px;
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 4px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.cert-badge.govt {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
+.farmer-trader-profile-page .cert-badge.govt {
+  background: #E8F5EE;
+  color: #0E4B33;
+  border: 1px solid #A7D7C1;
 }
 
-.cert-badge.protect {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+.farmer-trader-profile-page .cert-badge.protect {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
 }
 
-.tp-rating-line {
-  font-size: 12.5px;
+.farmer-trader-profile-page .tp-rating-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
   color: #475569;
 }
 
-.stars-val {
-  color: #ca8a04;
+.farmer-trader-profile-page .stars-val {
+  color: #D97706;
   font-weight: 800;
-  margin-right: 6px;
+  font-size: 15px;
+}
+
+.farmer-trader-profile-page .review-count {
+  color: #64748B;
+  font-weight: 600;
 }
 
 /* Header CTAs */
-.tp-hc-actions {
+.farmer-trader-profile-page .tp-hc-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
+  min-width: 250px;
 }
 
-.tp-btn-direct-call {
-  background: #15803d;
+.farmer-trader-profile-page .tp-btn-direct-call {
+  background: linear-gradient(135deg, #0E4B33 0%, #15803D 100%);
   color: #ffffff;
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 700;
-  padding: 10px 20px;
-  border-radius: 8px;
-  text-align: center;
-  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
-  transition: all 0.15s ease;
-}
-
-.tp-btn-direct-call:hover {
-  background: #166534;
-}
-
-.tp-btn-send-deal {
-  background: #ea580c;
-  color: #ffffff;
-  border: none;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 10px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
-  transition: all 0.15s ease;
-}
-
-.tp-btn-send-deal:hover {
-  background: #c2410c;
-}
-
-/* 4 Metrics Grid */
-.tp-stats-metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  padding-top: 18px;
-  border-top: 1px solid #f1f5f9;
-}
-
-.tp-metric-box {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 12px 16px;
+  padding: 12px 20px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   gap: 12px;
+  box-shadow: 0 4px 14px rgba(14, 75, 51, 0.22);
+  transition: all 0.2s ease;
 }
 
-.m-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+.farmer-trader-profile-page .tp-btn-direct-call:hover {
+  background: linear-gradient(135deg, #093322 0%, #0E4B33 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(14, 75, 51, 0.3);
+}
+
+.farmer-trader-profile-page .btn-call-icon {
+  font-size: 20px;
+}
+
+.farmer-trader-profile-page .btn-call-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.farmer-trader-profile-page .btn-call-label {
+  font-size: 11px;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.farmer-trader-profile-page .btn-call-num {
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.farmer-trader-profile-page .tp-btn-send-deal {
+  background: linear-gradient(135deg, #D97706 0%, #EA580C 100%);
+  color: #ffffff;
+  border: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 13px 20px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.25);
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  gap: 8px;
 }
 
-.m-icon.green { background: #dcfce7; color: #15803d; }
-.m-icon.blue { background: #e0f2fe; color: #0284c7; }
-.m-icon.purple { background: #f3e8ff; color: #9333ea; }
-.m-icon.orange { background: #ffedd5; color: #ea580c; }
+.farmer-trader-profile-page .tp-btn-send-deal:hover {
+  background: linear-gradient(135deg, #B45309 0%, #C2410C 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
+}
 
-.m-text {
+/* ---- 4 Stats Metrics Row ---- */
+.farmer-trader-profile-page .tp-stats-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  border-top: 1px solid #E2ECE5;
+  padding-top: 22px;
+}
+
+.farmer-trader-profile-page .tp-metric-box {
+  background: #F8FAF8;
+  border: 1px solid #E2ECE5;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.2s ease;
+}
+
+.farmer-trader-profile-page .tp-metric-box:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(14, 75, 51, 0.06);
+  border-color: #A7D7C1;
+}
+
+.farmer-trader-profile-page .m-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.farmer-trader-profile-page .m-icon.green { background: #E8F5EE; color: #0E4B33; }
+.farmer-trader-profile-page .m-icon.blue { background: #E0F2FE; color: #0284C7; }
+.farmer-trader-profile-page .m-icon.purple { background: #F3E8FF; color: #9333EA; }
+.farmer-trader-profile-page .m-icon.orange { background: #FEF3C7; color: #D97706; }
+
+.farmer-trader-profile-page .m-text {
   display: flex;
   flex-direction: column;
 }
 
-.m-num {
-  font-size: 17px;
+.farmer-trader-profile-page .m-num {
+  font-size: 22px;
   font-weight: 800;
-  color: #0f172a;
+  color: #0E4B33;
+  line-height: 1.2;
 }
 
-.m-lbl {
-  font-size: 11px;
-  color: #64748b;
+.farmer-trader-profile-page .m-lbl {
+  font-size: 12px;
+  color: #64748B;
+  font-weight: 600;
+  margin-top: 2px;
 }
 
-/* 2-Column Grid */
-.tp-content-grid {
+/* ---- 2-Column Content Grid ---- */
+.farmer-trader-profile-page .tp-content-grid {
   display: grid;
   grid-template-columns: 1fr 390px;
   gap: 24px;
-  align-items: start;
+  align-items: flex-start;
 }
 
-.tp-card {
+.farmer-trader-profile-page .tp-col-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.farmer-trader-profile-page .tp-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---- Common Card ---- */
+.farmer-trader-profile-page .tp-card {
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-  margin-bottom: 24px;
+  border-radius: 18px;
+  border: 1px solid #E2ECE5;
+  box-shadow: 0 2px 10px rgba(14, 75, 51, 0.04);
   overflow: hidden;
 }
 
-.tp-card-header {
-  padding: 16px 20px;
+.farmer-trader-profile-page .tp-card-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #E2ECE5;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #f1f5f9;
-  background: #f8fafc;
+  background: #FAFCFA;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.ch-left {
+.farmer-trader-profile-page .ch-left {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.ch-icon {
-  font-size: 18px;
+.farmer-trader-profile-page .ch-icon {
+  font-size: 20px;
 }
 
-.ch-title {
-  font-size: 15px;
+.farmer-trader-profile-page .ch-title {
+  font-size: 17px;
   font-weight: 800;
-  color: #0f172a;
+  color: #0E4B33;
   margin: 0;
 }
 
-.tp-sector-tag {
-  background: #e2e8f0;
-  color: #475569;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-}
-
-.tp-live-buying-pill {
-  background: #dcfce7;
-  color: #15803d;
-  font-size: 11px;
+.farmer-trader-profile-page .tp-sector-tag {
+  font-size: 12px;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 12px;
+  color: #0E4B33;
+  background: #E8F5EE;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid #A7D7C1;
 }
 
-.tp-card-body {
-  padding: 20px;
+.farmer-trader-profile-page .tp-live-buying-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #15803D;
+  background: #DCFCE7;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: 1px solid #86EFAC;
 }
 
-/* Office Address Banner */
-.tp-office-address-banner {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 14px 18px;
+.farmer-trader-profile-page .btn-all-reviews {
+  background: none;
+  border: none;
+  color: #0E4B33;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.farmer-trader-profile-page .btn-all-reviews:hover {
+  background: #E8F5EE;
+  color: #093322;
+}
+
+.farmer-trader-profile-page .tp-card-body {
+  padding: 22px 24px;
+}
+
+/* ---- Locations & Yard Facilities ---- */
+.farmer-trader-profile-page .tp-office-address-banner {
+  background: #F8FAF8;
+  border: 1px solid #E2ECE5;
+  border-radius: 14px;
+  padding: 18px 20px;
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 20px;
+  flex-wrap: wrap;
 }
 
-.oa-icon {
-  font-size: 24px;
+.farmer-trader-profile-page .oa-icon {
+  font-size: 26px;
+  color: #0E4B33;
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
-.oa-info {
+.farmer-trader-profile-page .oa-info {
   flex: 1;
+  min-width: 250px;
 }
 
-.oa-info strong {
+.farmer-trader-profile-page .oa-info strong {
+  font-size: 14.5px;
+  color: #0E4B33;
   display: block;
-  font-size: 13px;
-  color: #0f172a;
   margin-bottom: 4px;
 }
 
-.oa-text {
-  font-size: 13px;
+.farmer-trader-profile-page .oa-text {
+  font-size: 13.5px;
   color: #334155;
-  margin: 0 0 4px 0;
-  line-height: 1.4;
+  margin: 0 0 6px 0;
+  line-height: 1.5;
 }
 
-.oa-landmark {
-  font-size: 11.5px;
-  color: #64748b;
+.farmer-trader-profile-page .oa-landmark {
+  font-size: 12.5px;
+  color: #64748B;
   display: block;
 }
 
-.oa-btn-map {
+.farmer-trader-profile-page .oa-btn-map {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #0284c7;
-  font-size: 12px;
+  color: #0E4B33;
+  border: 1.5px solid #0E4B33;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 6px;
   cursor: pointer;
-  white-space: nowrap;
+  align-self: center;
+  transition: all 0.15s ease;
 }
 
-/* Yard Facilities Tiles */
-.tp-facilities-grid {
+.farmer-trader-profile-page .oa-btn-map:hover {
+  background: #0E4B33;
+  color: #ffffff;
+}
+
+/* 3 Facilities Tiles */
+.farmer-trader-profile-page .tp-facilities-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 
-.tp-fac-tile {
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 14px;
+.farmer-trader-profile-page .tp-fac-tile {
+  background: #F8FAF8;
+  border: 1px solid #E2ECE5;
+  border-radius: 14px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
+  transition: all 0.2s ease;
 }
 
-.fac-icon {
-  font-size: 22px;
-  margin-bottom: 6px;
+.farmer-trader-profile-page .tp-fac-tile:hover {
+  background: #ffffff;
+  border-color: #A7D7C1;
+  box-shadow: 0 4px 14px rgba(14, 75, 51, 0.06);
+  transform: translateY(-2px);
 }
 
-.fac-title {
-  font-size: 13px;
-  color: #0f172a;
+.farmer-trader-profile-page .fac-icon {
+  font-size: 26px;
+  margin-bottom: 8px;
 }
 
-.fac-sub {
-  font-size: 10.5px;
-  color: #64748b;
-  margin-bottom: 6px;
+.farmer-trader-profile-page .fac-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0E4B33;
+  margin-bottom: 2px;
 }
 
-.fac-desc {
+.farmer-trader-profile-page .fac-sub {
   font-size: 11.5px;
+  color: #64748B;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.farmer-trader-profile-page .fac-desc {
+  font-size: 12.5px;
   color: #475569;
-  line-height: 1.4;
-  margin: 0 0 10px 0;
-  flex: 1;
+  line-height: 1.5;
+  margin: 0 0 14px 0;
+  flex-grow: 1;
 }
 
-.fac-tag {
-  font-size: 10.5px;
-  color: #15803d;
+.farmer-trader-profile-page .fac-tag {
+  font-size: 11.5px;
   font-weight: 700;
-  background: #f0fdf4;
-  padding: 2px 6px;
-  border-radius: 4px;
+  color: #0E4B33;
+  background: #E8F5EE;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #A7D7C1;
+  align-self: flex-start;
 }
 
-/* Currently Buying Commodities */
-.tp-commodities-list {
+/* ---- Buying Commodities List ---- */
+.farmer-trader-profile-page .tp-commodities-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.tp-comm-card {
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 16px;
+.farmer-trader-profile-page .tp-comm-card {
+  background: #F8FAF8;
+  border: 1.5px solid #E2ECE5;
+  border-radius: 16px;
+  padding: 20px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  transition: all 0.15s ease;
-}
-
-.tp-comm-card:hover {
-  border-color: #86efac;
-}
-
-.comm-left {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.comm-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  background: #f0fdf4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-}
-
-.comm-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
+  transition: all 0.2s ease;
   flex-wrap: wrap;
 }
 
-.comm-name {
-  font-size: 16px;
-  font-weight: 800;
-  color: #0f172a;
-  margin: 0;
+.farmer-trader-profile-page .tp-comm-card:hover {
+  background: #ffffff;
+  border-color: #A7D7C1;
+  box-shadow: 0 4px 16px rgba(14, 75, 51, 0.06);
 }
 
-.comm-sub-txt {
-  font-size: 12px;
-  color: #64748b;
-}
-
-.comm-grade-tag {
-  background: #dcfce7;
-  color: #15803d;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 4px;
-}
-
-.comm-specs-row {
-  font-size: 12px;
-  color: #475569;
+.farmer-trader-profile-page .comm-left {
   display: flex;
-  gap: 8px;
-  margin-bottom: 6px;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
+  min-width: 280px;
 }
 
-.comm-dot {
-  color: #cbd5e1;
-}
-
-.comm-payment-hint {
-  font-size: 12px;
-  color: #15803d;
-  font-weight: 700;
-}
-
-.comm-right {
+.farmer-trader-profile-page .comm-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid #E2ECE5;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
   flex-shrink: 0;
 }
 
-.comm-price-label {
-  font-size: 11px;
-  color: #64748b;
+.farmer-trader-profile-page .comm-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.comm-price-val {
-  font-size: 18px;
+.farmer-trader-profile-page .comm-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.farmer-trader-profile-page .comm-name {
+  font-size: 17px;
   font-weight: 800;
-  color: #15803d;
+  color: #0E4B33;
+  margin: 0;
 }
 
-.mound-txt {
-  font-size: 11px;
-  color: #64748b;
-  font-weight: normal;
+.farmer-trader-profile-page .comm-sub-txt {
+  font-size: 12.5px;
+  color: #64748B;
 }
 
-.btn-offer-commodity {
-  background: #15803d;
-  color: #ffffff;
-  border: none;
-  padding: 6px 14px;
-  border-radius: 6px;
+.farmer-trader-profile-page .comm-grade-tag {
+  background: #E8F5EE;
+  color: #0E4B33;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid #A7D7C1;
+}
+
+.farmer-trader-profile-page .comm-specs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #475569;
+  flex-wrap: wrap;
+}
+
+.farmer-trader-profile-page .comm-dot {
+  color: #cbd5e1;
+}
+
+.farmer-trader-profile-page .comm-payment-hint {
   font-size: 12px;
   font-weight: 700;
-  cursor: pointer;
-  margin-top: 4px;
+  color: #15803D;
+  margin-top: 2px;
 }
 
-/* Reviews List */
-.btn-all-reviews {
-  background: none;
-  border: none;
-  color: #15803d;
+.farmer-trader-profile-page .comm-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.farmer-trader-profile-page .comm-price-label {
+  font-size: 11.5px;
+  color: #64748B;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.farmer-trader-profile-page .comm-price-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0E4B33;
+}
+
+.farmer-trader-profile-page .mound-txt {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.farmer-trader-profile-page .btn-offer-commodity {
+  background: #ffffff;
+  color: #0E4B33;
+  border: 1.5px solid #0E4B33;
+  padding: 8px 16px;
+  border-radius: 8px;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.15s ease;
+  margin-top: 4px;
 }
 
-.tp-reviews-list {
+.farmer-trader-profile-page .btn-offer-commodity:hover {
+  background: #0E4B33;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(14, 75, 51, 0.2);
+}
+
+/* ---- Farmer Reviews ---- */
+.farmer-trader-profile-page .tp-reviews-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.tp-review-item {
+.farmer-trader-profile-page .tp-review-item {
+  background: #F8FAF8;
+  border: 1px solid #E2ECE5;
+  border-radius: 14px;
+  padding: 18px 20px;
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #f1f5f9;
+  gap: 16px;
 }
 
-.ri-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.farmer-trader-profile-page .ri-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 13px;
   color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
   flex-shrink: 0;
 }
 
-.ri-avatar.rp { background: #15803d; }
-.ri-avatar.kc { background: #0284c7; }
+.farmer-trader-profile-page .ri-avatar.rp { background: #0E4B33; }
+.farmer-trader-profile-page .ri-avatar.kc { background: #0284C7; }
 
-.ri-content {
+.farmer-trader-profile-page .ri-content {
   flex: 1;
 }
 
-.ri-head {
+.farmer-trader-profile-page .ri-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 6px;
+  gap: 12px;
   flex-wrap: wrap;
-  gap: 8px;
 }
 
-.ri-name {
-  font-size: 13.5px;
-  color: #0f172a;
-}
-
-.ri-loc {
-  font-size: 12px;
-  color: #64748b;
-}
-
-.ri-sold-tag {
-  display: block;
-  font-size: 11px;
-  color: #047857;
-  font-weight: 600;
-}
-
-.ri-stars {
-  color: #ca8a04;
+.farmer-trader-profile-page .ri-name {
+  font-size: 14.5px;
   font-weight: 800;
-  font-size: 12px;
+  color: #0E4B33;
 }
 
-.ri-comment {
+.farmer-trader-profile-page .ri-loc {
   font-size: 12.5px;
+  color: #64748B;
+}
+
+.farmer-trader-profile-page .ri-sold-tag {
+  display: block;
+  font-size: 11.5px;
+  color: #0E4B33;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.farmer-trader-profile-page .ri-stars {
+  color: #D97706;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.farmer-trader-profile-page .ri-comment {
+  font-size: 13.5px;
   color: #334155;
   line-height: 1.5;
-  margin: 0 0 6px 0;
+  margin: 0 0 8px 0;
 }
 
-.ri-date {
-  font-size: 11px;
-  color: #94a3b8;
+.farmer-trader-profile-page .ri-date {
+  font-size: 11.5px;
+  color: #94A3B8;
 }
 
-/* Sidebar: Escrow Card */
-.tp-escrow-card {
-  border: 1.5px solid #86efac;
+/* ---- Right Column: Escrow Card ---- */
+.farmer-trader-profile-page .tp-escrow-card {
+  border: 1.5px solid #A7D7C1;
   background: #ffffff;
 }
 
-.tp-escrow-head {
-  padding: 14px 18px;
-  background: #f0fdf4;
-  border-bottom: 1px solid #bbf7d0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.esc-shield-icon {
-  font-size: 22px;
-}
-
-.esc-title {
-  font-size: 14px;
-  font-weight: 800;
-  color: #166534;
-  margin: 0;
-}
-
-.esc-sub {
-  font-size: 10.5px;
-  color: #15803d;
-}
-
-.esc-gov-tag {
-  margin-left: auto;
-  background: #15803d;
+.farmer-trader-profile-page .tp-escrow-head {
+  background: linear-gradient(135deg, #0E4B33 0%, #15803D 100%);
   color: #ffffff;
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.tp-escrow-body {
-  padding: 16px 18px;
-}
-
-.esc-point {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 12px;
-  color: #334155;
-  margin-bottom: 10px;
-  line-height: 1.4;
-}
-
-.ep-tick {
-  color: #15803d;
-  font-weight: 900;
-}
-
-.esc-cert-box {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 8px 12px;
+  padding: 18px 20px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 12px 0;
+  gap: 12px;
 }
 
-.ecb-check {
-  font-size: 18px;
-  color: #15803d;
+.farmer-trader-profile-page .esc-shield-icon {
+  font-size: 26px;
 }
 
-.esc-cert-box strong {
-  display: block;
-  font-size: 11.5px;
-  color: #0f172a;
-}
-
-.ecb-sub {
-  font-size: 10px;
-  color: #64748b;
-}
-
-.esc-help-row {
-  font-size: 11.5px;
-  color: #047857;
-  font-weight: 700;
-  text-align: center;
-  padding-top: 8px;
-  border-top: 1px solid #f1f5f9;
-}
-
-/* Direct Deal Form Card */
-.tp-deal-form-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid #f1f5f9;
-  background: #f8fafc;
-}
-
-.df-title {
-  font-size: 15px;
+.farmer-trader-profile-page .esc-title {
+  font-size: 16px;
   font-weight: 800;
-  color: #0f172a;
-  margin: 0 0 4px 0;
-}
-
-.df-sub {
-  font-size: 12px;
-  color: #64748b;
   margin: 0;
-  line-height: 1.4;
+  color: #ffffff;
 }
 
-.tp-deal-form-body {
-  padding: 18px 20px;
+.farmer-trader-profile-page .esc-sub {
+  font-size: 11.5px;
+  opacity: 0.9;
+  display: block;
+}
+
+.farmer-trader-profile-page .esc-gov-tag {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.farmer-trader-profile-page .tp-escrow-body {
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.df-group {
+.farmer-trader-profile-page .esc-point {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #334155;
 }
 
-.df-group label {
+.farmer-trader-profile-page .ep-tick {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #DCFCE7;
+  color: #15803D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.farmer-trader-profile-page .esc-cert-box {
+  background: #E8F5EE;
+  border: 1px solid #A7D7C1;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.farmer-trader-profile-page .ecb-check {
+  font-size: 22px;
+}
+
+.farmer-trader-profile-page .esc-cert-box strong {
+  font-size: 13px;
+  color: #0E4B33;
+  display: block;
+}
+
+.farmer-trader-profile-page .ecb-sub {
+  font-size: 11px;
+  color: #64748B;
+  display: block;
+}
+
+.farmer-trader-profile-page .esc-help-row {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0E4B33;
+  text-align: center;
+  padding-top: 6px;
+  border-top: 1px dashed #E2ECE5;
+}
+
+/* ---- Direct Deal Proposal Form ---- */
+.farmer-trader-profile-page .tp-deal-form-card {
+  border: 1.5px solid #FCD34D;
+  background: #ffffff;
+}
+
+.farmer-trader-profile-page .tp-deal-form-header {
+  padding: 18px 20px;
+  background: #FEF3C7;
+  border-bottom: 1px solid #FDE68A;
+}
+
+.farmer-trader-profile-page .df-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #92400E;
+  margin: 0 0 4px 0;
+}
+
+.farmer-trader-profile-page .df-sub {
+  font-size: 12px;
+  color: #78350F;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.farmer-trader-profile-page .tp-deal-form-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.farmer-trader-profile-page .df-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.farmer-trader-profile-page .df-group label {
   font-size: 12.5px;
   font-weight: 700;
   color: #334155;
 }
 
-.df-input, .df-select {
-  padding: 9px 12px;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 13.5px;
-  color: #0f172a;
-  background: #ffffff;
-  outline: none;
-}
-
-.df-input:focus, .df-select:focus {
-  border-color: #15803d;
-}
-
-.df-btn-submit {
-  background: #15803d;
-  color: #ffffff;
-  border: none;
-  padding: 12px;
+.farmer-trader-profile-page .df-input,
+.farmer-trader-profile-page .df-select {
+  padding: 10px 14px;
+  border: 1.5px solid #CBD5E1;
   border-radius: 8px;
   font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
-  margin-top: 4px;
+  color: #0F172A;
+  background: #ffffff;
+  outline: none;
   transition: all 0.15s ease;
 }
 
-.df-btn-submit:hover {
-  background: #166534;
+.farmer-trader-profile-page .df-input:focus,
+.farmer-trader-profile-page .df-select:focus {
+  border-color: #0E4B33;
+  box-shadow: 0 0 0 3px rgba(14, 75, 51, 0.1);
 }
 
-/* Yard Operating Hours Card */
-.tp-yard-hours-card {
-  padding: 16px 18px;
+.farmer-trader-profile-page .df-btn-submit {
+  background: linear-gradient(135deg, #0E4B33 0%, #15803D 100%);
+  color: #ffffff;
+  border: none;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(14, 75, 51, 0.25);
+  margin-top: 6px;
+  transition: all 0.2s ease;
 }
 
-.yh-head {
+.farmer-trader-profile-page .df-btn-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, #093322 0%, #0E4B33 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(14, 75, 51, 0.35);
+}
+
+.farmer-trader-profile-page .df-btn-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ---- Yard Operating Hours ---- */
+.farmer-trader-profile-page .tp-yard-hours-card {
+  padding: 18px 20px;
+}
+
+.farmer-trader-profile-page .yh-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
-.yh-title {
-  font-size: 13px;
-  color: #0f172a;
+.farmer-trader-profile-page .yh-clock {
+  font-size: 18px;
 }
 
-.yh-body {
+.farmer-trader-profile-page .yh-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0E4B33;
+}
+
+.farmer-trader-profile-page .yh-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 12.5px;
 }
 
-.yh-row {
+.farmer-trader-profile-page .yh-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px dashed #F1F5F3;
 }
 
-.yh-row span {
-  color: #64748b;
+.farmer-trader-profile-page .yh-row:last-child {
+  border-bottom: none;
 }
 
-.yh-row strong {
-  color: #0f172a;
+.farmer-trader-profile-page .yh-row span {
+  color: #64748B;
+  font-weight: 500;
 }
 
-.yh-sub {
-  color: #ea580c;
-  font-weight: 600;
+.farmer-trader-profile-page .yh-row strong {
+  color: #0F172A;
+  font-weight: 700;
 }
 
-/* Responsive */
-@media (max-width: 1024px) {
-  .tp-content-grid {
+.farmer-trader-profile-page .text-green-bold {
+  color: #15803D !important;
+  font-weight: 800;
+}
+
+.farmer-trader-profile-page .yh-sub {
+  color: #D97706;
+  font-weight: 700;
+}
+
+/* ---- Responsive Styles ---- */
+@media (max-width: 1080px) {
+  .farmer-trader-profile-page .tp-content-grid {
     grid-template-columns: 1fr;
   }
-  .tp-stats-metrics-grid {
+  .farmer-trader-profile-page .tp-stats-metrics-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .tp-facilities-grid {
+  .farmer-trader-profile-page .tp-facilities-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .farmer-trader-profile-page .tp-hc-identity {
+    flex-direction: column;
+  }
+  .farmer-trader-profile-page .tp-stats-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .farmer-trader-profile-page .tp-hc-actions {
+    width: 100%;
+  }
+  .farmer-trader-profile-page .tp-header-card {
+    padding: 20px 16px;
   }
 }

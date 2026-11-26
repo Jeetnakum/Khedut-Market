@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatNumber, formatPrice } from '../../utils/numberUtils';
@@ -11,12 +11,24 @@ const PublicBuyerOrderHelpPage = () => {
   const navigate = useNavigate();
 
   // Form State for Option A (Address & Reschedule)
-  const [flatSociety, setFlatSociety] = useState('બી-૪૦૨, શિવમ સ્લાઇડ્સ');
-  const [landmark, setLandmark] = useState('પકવાન ચાર રસ્તા પાસે');
-  const [areaCity, setAreaCity] = useState('બોડકદેવ, એસ.જી. હાઇવે, અમદાવાદ');
+  const [flatSociety, setFlatSociety] = useState(isGu ? 'બી-૪૦૨, શિવમ સ્લાઇડ્સ' : 'B-402, Shivam Slides');
+  const [landmark, setLandmark] = useState(isGu ? 'પકવાન ચાર રસ્તા પાસે' : 'Near Pakwan Cross Roads');
+  const [areaCity, setAreaCity] = useState(isGu ? 'બોડકદેવ, એસ.જી. હાઇવે, અમદાવાદ' : 'Bodakdev, S.G. Highway, Ahmedabad');
   const [pincode, setPincode] = useState('380054');
   const [altPhone, setAltPhone] = useState('+91 98795 24110');
   const [selectedSlot, setSelectedSlot] = useState('today_eve'); // 'today_eve', 'tmrw_morn', 'tmrw_noon'
+
+  useEffect(() => {
+    if (isGu) {
+      setFlatSociety((prev) => (prev === 'B-402, Shivam Slides' ? 'બી-૪૦૨, શિવમ સ્લાઇડ્સ' : prev));
+      setLandmark((prev) => (prev === 'Near Pakwan Cross Roads' ? 'પકવાન ચાર રસ્તા પાસે' : prev));
+      setAreaCity((prev) => (prev === 'Bodakdev, S.G. Highway, Ahmedabad' ? 'બોડકદેવ, એસ.જી. હાઇવે, અમદાવાદ' : prev));
+    } else {
+      setFlatSociety((prev) => (prev === 'બી-૪૦૨, શિવમ સ્લાઇડ્સ' ? 'B-402, Shivam Slides' : prev));
+      setLandmark((prev) => (prev === 'પકવાન ચાર રસ્તા પાસે' ? 'Near Pakwan Cross Roads' : prev));
+      setAreaCity((prev) => (prev === 'બોડકદેવ, એસ.જી. હાઇવે, અમદાવાદ' ? 'Bodakdev, S.G. Highway, Ahmedabad' : prev));
+    }
+  }, [isGu]);
 
   // Form State for Option B (Cancel Order)
   const [cancelReason, setCancelReason] = useState('not_available');
@@ -49,18 +61,18 @@ const PublicBuyerOrderHelpPage = () => {
       <div className="kb-help-topbar">
         <div className="kb-help-container">
           <div className="kb-help-breadcrumbs">
-            <Link to="/public-buyer/dashboard">🏠 {isGu ? 'હોમ' : 'Home'}</Link>
+            <Link to="/public-buyer/dashboard">🏠 {isGu ? 'મુખ્ય પેજ' : 'Home'}</Link>
             <span>/</span>
             <Link to="/public-buyer/orders">{isGu ? 'મારા ઓર્ડર્સ' : 'My Orders'}</Link>
             <span>/</span>
-            <Link to="/public-buyer/orders">#{isGu ? 'KB-ORD-98421' : 'KB-ORD-98421'}</Link>
+            <Link to="/public-buyer/orders">#KB-ORD-98421</Link>
             <span>/</span>
-            <span className="crumb-active">{isGu ? 'ઓર્ડર સહાયતા કેન્દ્ર (Help Center)' : 'Order Help Center'}</span>
+            <span className="crumb-active">{isGu ? 'ઓર્ડર સહાયતા કેન્દ્ર' : 'Order Help Center'}</span>
           </div>
 
           <div className="kb-help-live-assist">
             <span className="kb-assist-dot"></span>
-            <span>{isGu ? 'લાઈવ સહાયતા સર્વર સક્રિય | Live Assist Connected' : 'Live Assist Server Active'}</span>
+            <span>{isGu ? 'લાઈવ સહાયતા સર્વર સક્રિય' : 'Live Assist Server Active'}</span>
           </div>
         </div>
       </div>
@@ -74,14 +86,14 @@ const PublicBuyerOrderHelpPage = () => {
             <div className="kb-hos-meta">
               <div className="kb-hos-badges">
                 <span className="kb-hos-id">#KB-ORD-98421</span>
-                <span className="kb-hos-verified">🌱 {isGu ? 'ખેડૂત સીધો પાક (Farm Verified)' : 'Farm Verified'}</span>
+                <span className="kb-hos-verified">🌱 {isGu ? 'ખેડૂત સીધો પાક (પ્રમાણિત)' : 'Farm Verified'}</span>
               </div>
               <h2 className="kb-hos-title">
                 {isGu ? 'ભાલિયા શરબતી ઘઉં (૨૫ કિલો કટો) + ઊંઝા શુદ્ધ જીરું (૧ કિલો)' : 'Bhalia Sharbati Wheat (25 kg) + Unjha Pure Cumin (1 kg)'}
               </h2>
               <p className="kb-hos-sub">
                 {isGu ? 'ખેડૂત: રમેશભાઈ પટેલ (બોડકદેવ) • કુલ ચૂકવેલ રકમ: ' : 'Farmer: Ramesh Patel • Paid: '}
-                <strong>{formatPrice(1420, isGu)}</strong> (UPI Paid)
+                <strong>{formatPrice(1420, isGu)}</strong> {isGu ? '(UPI દ્વારા ચૂકવેલ)' : '(UPI Paid)'}
               </p>
             </div>
           </div>
@@ -89,7 +101,7 @@ const PublicBuyerOrderHelpPage = () => {
           <div className="kb-hos-right">
             <div className="kb-hos-status-pill">
               <span className="kb-hos-dot"></span>
-              {isGu ? 'વાહન રવાના (OUT FOR DELIVERY)' : 'OUT FOR DELIVERY'}
+              {isGu ? 'વાહન રવાના' : 'OUT FOR DELIVERY'}
             </div>
             <div className="kb-hos-eta">{isGu ? 'આજે સાંજે ૦૫:૩૦ વાગ્યે' : 'Today by 05:30 PM'}</div>
             <div className="kb-hos-dist">{isGu ? 'ડ્રાઇવર અંતર: ૨.૪ કિમી દૂર' : 'Driver Distance: 2.4 km away'}</div>
@@ -115,11 +127,11 @@ const PublicBuyerOrderHelpPage = () => {
               <div className="kb-hc-badge-opt">
                 <span className="kb-opt-circle">A</span>
                 <div>
-                  <span className="kb-opt-tag">{isGu ? 'વિકલ્પ A / OPTION A' : 'OPTION A'}</span>
+                  <span className="kb-opt-tag">{isGu ? 'વિકલ્પ A' : 'OPTION A'}</span>
                   <h3 className="kb-opt-title">{isGu ? 'સરનામું અથવા ડિલિવરી સમય બદલો' : 'Update Address or Reschedule Delivery'}</h3>
                 </div>
               </div>
-              <span className="kb-badge-instant">{isGu ? 'ઝડપી મંજૂરી (Instant)' : 'Instant Approval'}</span>
+              <span className="kb-badge-instant">{isGu ? 'ઝડપી મંજૂરી' : 'Instant Approval'}</span>
             </div>
 
             <div className="kb-opt-note-green">
@@ -130,29 +142,29 @@ const PublicBuyerOrderHelpPage = () => {
 
             <form onSubmit={handleUpdateAddress} className="kb-help-form">
               <div className="kb-hf-group">
-                <label>{isGu ? 'ફ્લેટ / મકાન નં. અને સોસાયટી (House/Flat No. & Society)' : 'House / Flat No. & Society'}</label>
+                <label>{isGu ? 'ફ્લેટ / મકાન નં. અને સોસાયટી' : 'House / Flat No. & Society'}</label>
                 <input 
                   type="text" 
                   value={flatSociety}
                   onChange={(e) => setFlatSociety(e.target.value)}
-                  placeholder="e.g. B-402, Shivam Slides"
+                  placeholder={isGu ? 'દા.ત. બી-૪૦૨, શિવમ સ્લાઇડ્સ' : 'e.g. B-402, Shivam Slides'}
                   required
                 />
               </div>
 
               <div className="kb-hf-group">
-                <label>{isGu ? 'લેન્ડમાર્ક / નજીકની જાણીતી જગ્યા (Landmark)' : 'Landmark'}</label>
+                <label>{isGu ? 'લેન્ડમાર્ક / નજીકની જાણીતી જગ્યા' : 'Landmark'}</label>
                 <input 
                   type="text" 
                   value={landmark}
                   onChange={(e) => setLandmark(e.target.value)}
-                  placeholder="e.g. Near Pakwan Cross Roads"
+                  placeholder={isGu ? 'દા.ત. પકવાન ચાર રસ્તા પાસે' : 'e.g. Near Pakwan Cross Roads'}
                 />
               </div>
 
               <div className="kb-hf-row">
                 <div className="kb-hf-group flex-2">
-                  <label>{isGu ? 'વિસ્તાર અને શહેર (Area & City)' : 'Area & City'}</label>
+                  <label>{isGu ? 'વિસ્તાર અને શહેર' : 'Area & City'}</label>
                   <input 
                     type="text" 
                     value={areaCity}
@@ -161,7 +173,7 @@ const PublicBuyerOrderHelpPage = () => {
                   />
                 </div>
                 <div className="kb-hf-group flex-1">
-                  <label>{isGu ? 'પીનકોડ (Pincode)' : 'Pincode'}</label>
+                  <label>{isGu ? 'પીનકોડ' : 'Pincode'}</label>
                   <input 
                     type="text" 
                     value={pincode}
@@ -173,8 +185,8 @@ const PublicBuyerOrderHelpPage = () => {
 
               <div className="kb-hf-group">
                 <label>
-                  {isGu ? 'ડિલિવરી સમયે વૈકલ્પિક ફોન નંબર (Alternate Mobile Number)' : 'Alternate Mobile for Delivery'}
-                  <span className="kb-label-hint">({isGu ? 'ડ્રાઇવર કોલિંગ માટે' : 'For driver contact'})</span>
+                  {isGu ? 'ડિલિવરી સમયે વૈકલ્પિક ફોન નંબર' : 'Alternate Mobile for Delivery'}
+                  <span className="kb-label-hint">({isGu ? 'ડ્રાઇવર સંપર્ક માટે' : 'For driver contact'})</span>
                 </label>
                 <input 
                   type="text" 
@@ -187,7 +199,7 @@ const PublicBuyerOrderHelpPage = () => {
               {/* Slot Reschedule Selector */}
               <div className="kb-hf-slots-section">
                 <label className="kb-slots-label">
-                  🕒 {isGu ? 'ડિલિવરી સમય સ્લોટ બદલો (Reschedule Slot)' : 'Reschedule Delivery Slot'}
+                  🕒 {isGu ? 'ડિલિવરી સમય સ્લોટ બદલો' : 'Reschedule Delivery Slot'}
                   <span className="kb-slots-hint">{isGu ? 'જો તમે હાજર ન હોવ, તો અનુકૂળ સમય પસંદ કરો:' : 'Select preferred convenient time:'}</span>
                 </label>
 
@@ -197,7 +209,7 @@ const PublicBuyerOrderHelpPage = () => {
                     onClick={() => setSelectedSlot('today_eve')}
                   >
                     <div className="kb-sc-title">{isGu ? 'આજે સાંજે' : 'Today Evening'}</div>
-                    <div className="kb-sc-time">04:30 - 06:00</div>
+                    <div className="kb-sc-time">{isGu ? '૦૪:૩૦ - ૦૬:૦૦' : '04:30 - 06:00'}</div>
                     <span className="kb-sc-badge">{isGu ? 'હાલનો સ્લોટ' : 'Current Slot'}</span>
                   </div>
 
@@ -206,7 +218,7 @@ const PublicBuyerOrderHelpPage = () => {
                     onClick={() => setSelectedSlot('tmrw_morn')}
                   >
                     <div className="kb-sc-title">{isGu ? 'કાલે સવારે' : 'Tomorrow Morning'}</div>
-                    <div className="kb-sc-time">09:00 - 11:00</div>
+                    <div className="kb-sc-time">{isGu ? '૦૯:૦૦ - ૧૧:૦૦' : '09:00 - 11:00'}</div>
                     <span className="kb-sc-badge sub">{isGu ? 'સવારનો સમય' : 'Morning Slot'}</span>
                   </div>
 
@@ -215,14 +227,14 @@ const PublicBuyerOrderHelpPage = () => {
                     onClick={() => setSelectedSlot('tmrw_noon')}
                   >
                     <div className="kb-sc-title">{isGu ? 'કાલે બપોરે' : 'Tomorrow Afternoon'}</div>
-                    <div className="kb-sc-time">01:00 - 03:00</div>
+                    <div className="kb-sc-time">{isGu ? '૦૧:૦૦ - ૦૩:૦૦' : '01:00 - 03:00'}</div>
                     <span className="kb-sc-badge sub">{isGu ? 'બપોરનો સ્લોટ' : 'Afternoon Slot'}</span>
                   </div>
                 </div>
               </div>
 
               <button type="submit" className="kb-btn-save-address">
-                💾 {isGu ? 'નવું સરનામું & સમય સાચવો (Update Address)' : 'Update Address & Schedule'}
+                💾 {isGu ? 'નવું સરનામું અને સમય સાચવો' : 'Update Address & Schedule'}
               </button>
             </form>
           </div>
@@ -233,8 +245,8 @@ const PublicBuyerOrderHelpPage = () => {
               <div className="kb-hc-badge-opt">
                 <span className="kb-opt-circle red">B</span>
                 <div>
-                  <span className="kb-opt-tag red">{isGu ? 'વિકલ્પ B / OPTION B' : 'OPTION B'}</span>
-                  <h3 className="kb-opt-title">{isGu ? 'ઓર્ડર કેન્સલ કરો (Cancel Order)' : 'Cancel Order'}</h3>
+                  <span className="kb-opt-tag red">{isGu ? 'વિકલ્પ B' : 'OPTION B'}</span>
+                  <h3 className="kb-opt-title">{isGu ? 'ઓર્ડર રદ કરો' : 'Cancel Order'}</h3>
                 </div>
               </div>
             </div>
@@ -248,7 +260,7 @@ const PublicBuyerOrderHelpPage = () => {
             {/* Refund Calculation Box */}
             <div className="kb-refund-card">
               <div className="kb-rc-header">
-                <span className="kb-rc-title">{isGu ? 'રિફંડ વિગત (100% REFUND)' : 'Refund Details (100% REFUND)'}</span>
+                <span className="kb-rc-title">{isGu ? 'રિફંડ વિગત (૧૦૦% રિફંડ)' : 'Refund Details (100% Refund)'}</span>
                 <span className="kb-rc-auto-tag">{isGu ? 'ઓટોમેટિક' : 'Automatic'}</span>
               </div>
               <div className="kb-rc-amount">
@@ -330,7 +342,7 @@ const PublicBuyerOrderHelpPage = () => {
         <div className="kb-help-channels-section">
           <div className="kb-hcs-header">
             <h3 className="kb-hcs-title">
-              📞 {isGu ? 'ડાયરેક્ટ સપોર્ટ ચેનલ્સ (Instant Channels)' : 'Instant Direct Support Channels'}
+              📞 {isGu ? 'ડાયરેક્ટ સપોર્ટ ચેનલ્સ' : 'Instant Direct Support Channels'}
             </h3>
             <span className="kb-hcs-timing">
               {isGu ? 'સવારના ૦૮:૦૦ થી રાત્રિના ૦૯:૦૦ સુધી ઉપલબ્ધ' : 'Available 08:00 AM to 09:00 PM'}
@@ -345,7 +357,7 @@ const PublicBuyerOrderHelpPage = () => {
                 <div className="kb-cc-icon driver">🚚</div>
                 <span className="kb-cc-status live">{isGu ? 'લાઇવ ઓન-રૂટ' : 'Live On-Route'}</span>
               </div>
-              <div className="kb-cc-role">{isGu ? 'ડિલિવરી પાર્ટનર (Delivery Driver)' : 'Delivery Partner'}</div>
+              <div className="kb-cc-role">{isGu ? 'ડિલિવરી પાર્ટનર' : 'Delivery Partner'}</div>
               <h4 className="kb-cc-name">{isGu ? 'મહેશભાઈ રબારી' : 'Maheshbhai Rabari'}</h4>
               <p className="kb-cc-desc">
                 {isGu 
@@ -363,7 +375,7 @@ const PublicBuyerOrderHelpPage = () => {
                 <div className="kb-cc-icon whatsapp">💬</div>
                 <span className="kb-cc-status quick">{isGu ? '૨ મિનિટમાં જવાબ' : '2 min reply'}</span>
               </div>
-              <div className="kb-cc-role">{isGu ? 'લાઈવ વ્હોટ્સએપ હેલ્પ (WhatsApp Help)' : 'WhatsApp Live Help'}</div>
+              <div className="kb-cc-role">{isGu ? 'લાઈવ વ્હોટ્સએપ સહાય' : 'WhatsApp Live Help'}</div>
               <h4 className="kb-cc-name">{isGu ? 'કિસાન બજાર ચેટ આસિસ્ટન્ટ' : 'KisanBazaar Chat Assistant'}</h4>
               <p className="kb-cc-desc">
                 {isGu 
@@ -385,7 +397,7 @@ const PublicBuyerOrderHelpPage = () => {
                 <div className="kb-cc-icon helpline">🎧</div>
                 <span className="kb-cc-status free">{isGu ? 'ટોલ-ફ્રી સેવા' : 'Toll-Free'}</span>
               </div>
-              <div className="kb-cc-role">{isGu ? 'ગ્રાહક સંભાળ ટીમ (Helpline)' : 'Customer Care'}</div>
+              <div className="kb-cc-role">{isGu ? 'ગ્રાહક સંભાળ ટીમ' : 'Customer Care'}</div>
               <h4 className="kb-cc-name">1800-543-388</h4>
               <p className="kb-cc-desc">
                 {isGu 
@@ -405,7 +417,7 @@ const PublicBuyerOrderHelpPage = () => {
           <div className="kb-tcc-header">
             <span className="kb-tcc-icon">🛡️</span>
             <div>
-              <span className="kb-tcc-tag">{isGu ? 'કિસાન બજાર ગ્રાહક હિત નીતિ (CONSUMER TRUST CHARTER)' : 'CONSUMER TRUST CHARTER'}</span>
+              <span className="kb-tcc-tag">{isGu ? 'કિસાન બજાર ગ્રાહક હિત નીતિ' : 'CONSUMER TRUST CHARTER'}</span>
               <h3 className="kb-tcc-title">
                 {isGu ? 'ખેડૂતો અને ગ્રાહકો બંનેના હિતનું રક્ષણ કરતું પારદર્શક પ્લેટફોર્મ' : 'A Transparent Platform Protecting Both Farmers and Consumers'}
               </h3>

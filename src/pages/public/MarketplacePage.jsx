@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { formatNumber, formatPrice } from '../../utils/numberUtils';
+import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './MarketplacePage.css';
 
@@ -241,9 +241,9 @@ const GRADE_PILLS = [
 
 /* Quantity filters */
 const QTY_PILLS = [
-  { min: 50, label: '50+ Qtl' },
-  { min: 100, label: '100+ Qtl' },
-  { min: 500, label: '500+ Qtl' },
+  { min: 50, labelGu: '50+ ક્વિ.', labelEn: '50+ Qtl' },
+  { min: 100, labelGu: '100+ ક્વિ.', labelEn: '100+ Qtl' },
+  { min: 500, labelGu: '500+ ક્વિ.', labelEn: '500+ Qtl' },
 ];
 
 const MarketplacePage = () => {
@@ -252,15 +252,15 @@ const MarketplacePage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // Filters State — Pre-populated to mirror the screenshot exactly by default
+  // Filters State — Clean default state showing all crops without pre-applied filters
   const [keyword, setKeyword] = useState(searchParams.get('search') || '');
   const [districtSearch, setDistrictSearch] = useState('');
-  const [selectedDistricts, setSelectedDistricts] = useState(['Rajkot', 'Junagadh']);
-  const [selectedCategories, setSelectedCategories] = useState(['Cotton', 'Cumin']);
-  const [selectedGrade, setSelectedGrade] = useState('Grade A');
-  const [priceMin, setPriceMin] = useState(500);
-  const [priceMax, setPriceMax] = useState(6000);
-  const [selectedQty, setSelectedQty] = useState(100);
+  const [selectedDistricts, setSelectedDistricts] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [selectedGrade, setSelectedGrade] = useState(null);
+  const [priceMin, setPriceMin] = useState(300);
+  const [priceMax, setPriceMax] = useState(8000);
+  const [selectedQty, setSelectedQty] = useState(null);
   const [sortBy, setSortBy] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -349,8 +349,8 @@ const MarketplacePage = () => {
   const handleOpenChat = (crop) => {
     const text = encodeURIComponent(
       lang === 'gu'
-        ? `નમસ્તે ${crop.farmerGu}, મેં કિસાન બજાર પર તમારો ${crop.titleGu} (ભાવ ₹${crop.price20kg}/મણ) જોયો છે. મારે આ ખરીદવો છે.`
-        : `Hello ${crop.farmerEn}, I saw your listing for ${crop.titleEn} (₹${crop.price20kg}/20kg) on KisanBazaar. I am interested in buying.`
+        ? `નમસ્તે ${crop.farmerGu}, મેં કિસાન બજાર પર તમારો ${crop.titleGu} (ભાવ ${formatPrice(crop.price20kg, true)}/મણ) જોયો છે. મારે આ ખરીદવો છે.`
+        : `Hello ${crop.farmerEn}, I saw your listing for ${crop.titleEn} (${formatPrice(crop.price20kg, false)}/20kg) on KisanBazaar. I am interested in buying.`
     );
     const waUrl = `https://wa.me/${crop.farmerPhone.replace(/[^0-9]/g, '')}?text=${text}`;
     window.open(waUrl, '_blank');
@@ -582,9 +582,14 @@ const MarketplacePage = () => {
                 <div className="mkt-price-field">
                   <span className="currency-symbol">₹</span>
                   <input
-                    type="number"
-                    value={priceMin}
-                    onChange={(e) => setPriceMin(Number(e.target.value))}
+                    type="text"
+                    inputMode="numeric"
+                    value={formatDigits(priceMin, lang === 'gu')}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/[^\d૦-૯]/g, '');
+                      const en = raw.replace(/[૦-૯]/g, (d) => '૦૧૨૩૪૫૬૭૮૯'.indexOf(d).toString());
+                      setPriceMin(Number(en) || 0);
+                    }}
                     className="mkt-price-input"
                   />
                 </div>
@@ -597,9 +602,14 @@ const MarketplacePage = () => {
                 <div className="mkt-price-field">
                   <span className="currency-symbol">₹</span>
                   <input
-                    type="number"
-                    value={priceMax}
-                    onChange={(e) => setPriceMax(Number(e.target.value))}
+                    type="text"
+                    inputMode="numeric"
+                    value={formatDigits(priceMax, lang === 'gu')}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/[^\d૦-૯]/g, '');
+                      const en = raw.replace(/[૦-૯]/g, (d) => '૦૧૨૩૪૫૬૭૮૯'.indexOf(d).toString());
+                      setPriceMax(Number(en) || 0);
+                    }}
                     className="mkt-price-input"
                   />
                 </div>
@@ -620,7 +630,7 @@ const MarketplacePage = () => {
                   className={`mkt-qty-btn ${selectedQty === q.min ? 'active' : ''}`}
                   onClick={() => setSelectedQty(selectedQty === q.min ? null : q.min)}
                 >
-                  {q.label}
+                  {lang === 'gu' ? q.labelGu : q.labelEn}
                 </button>
               ))}
             </div>
@@ -639,7 +649,7 @@ const MarketplacePage = () => {
                   ? '૧,૨૪૮ પાકની જાહેરાતો ઉપલબ્ધ'
                   : '1,248 Active Crop Listings'}
                 <span className="mkt-results-sub">
-                  ({filteredCrops.length} {lang === 'gu' ? 'મળ્યા' : 'Active Listings'})
+                  ({formatNumber(filteredCrops.length, lang === 'gu')} {lang === 'gu' ? 'મળ્યા' : 'Active Listings'})
                 </span>
               </h1>
 
@@ -909,10 +919,10 @@ const MarketplacePage = () => {
                 <h2>{lang === 'gu' ? activeModalCrop.titleGu : activeModalCrop.titleEn}</h2>
                 <p className="modal-en-title">{activeModalCrop.titleEn}</p>
                 <div className="mkt-modal-price-tag">
-                  <span className="tag-price">₹{activeModalCrop.price20kg}</span>
+                  <span className="tag-price">{formatPrice(activeModalCrop.price20kg, lang === 'gu')}</span>
                   <span className="tag-unit">{lang === 'gu' ? 'પ્રતિ 20 કિલો મણ' : 'per 20kg'}</span>
                   <span className="tag-apmc">
-                    (APMC: ₹{activeModalCrop.apmcRate20kg})
+                    (APMC: {formatPrice(activeModalCrop.apmcRate20kg, lang === 'gu')})
                   </span>
                 </div>
               </div>

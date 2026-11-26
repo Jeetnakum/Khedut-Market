@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { formatDigits, formatPrice } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './NearbyTradersPage.css';
 
@@ -12,19 +13,26 @@ const TRADERS_DATA = [
     ownerGu: 'પરેશભાઈ પટેલ',
     ownerEn: 'Pareshbhai Patel',
     distance: 8.5,
-    distanceGu: '૮.૫ કિમી (8.5 km)',
+    distanceGu: '૮.૫ કિમી',
+    distanceEn: '8.5 km',
     locationGu: 'જેતપુર-ગોંડલ હાઇવે',
+    locationEn: 'Jetpur-Gondal Highway',
     license: '#RJT-421',
     rating: 4.9,
     dealsCount: 142,
     tierGu: 'સુવર્ણ વેપારી (Gold Tier)',
+    tierEn: 'Gold Tier Trader',
     gradeGu: 'GRADE A (ઉત્તમ વેપારી)',
+    gradeEn: 'GRADE A (Premium Buyer)',
     gradeSubGu: 'ઓન-સાઇટ કાંટા વજન સુવિધા',
+    gradeSubEn: 'On-site Weighbridge Facility',
     cropsGu: 'શંકર કપાસ (Cotton), મગફળી (Groundnut)',
     cropsEn: 'Shankar Cotton, Groundnut',
-    dailyRate: '₹૧,૭૫૦/મણ',
+    dailyRateNum: 1750,
     paymentTrackGu: '૨૪ કલાકમાં RTGS બેંક ટ્રાન્સફર (૧૦૦% રેકોર્ડ)',
+    paymentTrackEn: 'RTGS Bank Transfer in 24 Hours (100% Record)',
     paymentReceiptGu: 'તાત્કાલિક પહોંચ (GST & Mandi Cess રસીદ)',
+    paymentReceiptEn: 'Instant GST & Mandi Cess Receipt',
     phone: '+91 98254 11223',
     verified712: true,
   },
@@ -35,19 +43,26 @@ const TRADERS_DATA = [
     ownerGu: 'હસમુખભાઈ શાહ',
     ownerEn: 'Hasmukhbhai Shah',
     distance: 14.2,
-    distanceGu: '૧૪.૨ કિમી (14.2 km)',
+    distanceGu: '૧૪.૨ કિમી',
+    distanceEn: '14.2 km',
     locationGu: 'જૂની માર્કેટ યાર્ડ પાસે, ગોંડલ',
+    locationEn: 'Near Old Market Yard, Gondal',
     license: '#GDL-882',
     rating: 4.8,
     dealsCount: 68,
     tierGu: 'મોટો સંગ્રહ વેરહાઉસ ઉપલબ્ધ',
+    tierEn: 'Large Storage Warehouse',
     gradeGu: 'GRADE A (સુપર પ્રીમિયમ)',
+    gradeEn: 'GRADE A (Super Premium)',
     gradeSubGu: 'સરકારી માન્ય લેબ ટેસ્ટિંગ',
+    gradeSubEn: 'Govt Approved Lab Testing',
     cropsGu: 'જીરૂ (Cumin Seed), રાયડો (Mustard), ધાણા (Coriander)',
     cropsEn: 'Cumin Seed, Mustard, Coriander',
-    dailyRate: '₹૫,૪૦૦/મણ',
+    dailyRateNum: 5400,
     paymentTrackGu: 'IMPS / RTGS અથવા યાર્ડ ચેક',
+    paymentTrackEn: 'IMPS / RTGS or Yard Cheque',
     paymentReceiptGu: 'સોદાના તે જ દિવસે વજન પછી રસીદ',
+    paymentReceiptEn: 'Receipt Same Day After Weighment',
     phone: '+91 98254 22334',
     verified712: false,
   },
@@ -58,19 +73,26 @@ const TRADERS_DATA = [
     ownerGu: 'રમેશભાઈ ગોંડલિયા',
     ownerEn: 'Rameshbhai Gondaliya',
     distance: 22.0,
-    distanceGu: '૨૨ કિમી (22 km)',
+    distanceGu: '૨૨ કિમી',
+    distanceEn: '22 km',
     locationGu: 'શાપર વેરાવળ ઇન્ડસ્ટ્રીયલ એરિયા',
+    locationEn: 'Shapar Veraval Industrial Area',
     license: '#SHP-109',
     rating: 4.7,
     dealsCount: 210,
     tierGu: 'ખેતરેથી માલ ઉપાડવાની સુવિધા',
+    tierEn: 'Farm Pickup Facility',
     gradeGu: 'GRADE A (મોટી જથ્થાબંધ)',
+    gradeEn: 'GRADE A (Bulk Quantity)',
     gradeSubGu: 'બલ્ક ખરીદી સ્પેશિયાલિસ્ટ',
+    gradeSubEn: 'Bulk Purchase Specialist',
     cropsGu: 'મગફળી G-20 (Groundnut G-20), તલ (Sesame)',
     cropsEn: 'Groundnut G-20, Sesame',
-    dailyRate: '₹૧,૪૪૦/મણ',
+    dailyRateNum: 1440,
     paymentTrackGu: 'સીધા બેંક ખાતામાં ૧૦૦% સુરક્ષિત પેમેન્ટ',
+    paymentTrackEn: '100% Secure Bank Transfer',
     paymentReceiptGu: 'સરકારી ઈ-નામ (e-NAM) પોર્ટલ રજિસ્ટર્ડ',
+    paymentReceiptEn: 'Govt e-NAM Portal Registered',
     phone: '+91 98254 33445',
     verified712: false,
   },
@@ -137,7 +159,7 @@ const NearbyTradersPage = () => {
             <div className="nt-trader-count-box">
               <span className="tc-icon">🏭</span>
               <div className="tc-text">
-                <span className="tc-num">૪૮+</span>
+                <span className="tc-num">{lang === 'gu' ? '૪૮+' : '48+'}</span>
                 <span className="tc-label">{lang === 'gu' ? 'સક્રિય વેપારીઓ (૨૫ કિમી માં)' : 'Active Buyers (in 25km)'}</span>
               </div>
             </div>
@@ -157,28 +179,28 @@ const NearbyTradersPage = () => {
                   className={`pill-btn ${radiusFilter === 10 ? 'active' : ''}`}
                   onClick={() => setRadiusFilter(10)}
                 >
-                  10 km
+                  {lang === 'gu' ? '૧૦ કિમી' : '10 km'}
                 </button>
                 <button
                   type="button"
                   className={`pill-btn ${radiusFilter === 25 ? 'active' : ''}`}
                   onClick={() => setRadiusFilter(25)}
                 >
-                  ✓ 25 km {lang === 'gu' ? '(પસંદ કરેલ)' : ''}
+                  {radiusFilter === 25 ? '✓ ' : ''}{lang === 'gu' ? '૨૫ કિમી' : '25 km'} {radiusFilter === 25 && lang === 'gu' ? '(પસંદ કરેલ)' : ''}
                 </button>
                 <button
                   type="button"
                   className={`pill-btn ${radiusFilter === 40 ? 'active' : ''}`}
                   onClick={() => setRadiusFilter(40)}
                 >
-                  40 km
+                  {lang === 'gu' ? '૪૦ કિમી' : '40 km'}
                 </button>
                 <button
                   type="button"
                   className={`pill-btn ${radiusFilter === 100 ? 'active' : ''}`}
                   onClick={() => setRadiusFilter(100)}
                 >
-                  100 km
+                  {lang === 'gu' ? '૧૦૦ કિમી' : '100 km'}
                 </button>
                 <button
                   type="button"
@@ -264,7 +286,7 @@ const NearbyTradersPage = () => {
                 <span>✓ {lang === 'gu' ? 'માત્ર તાત્કાલિક RTGS પેમેન્ટ વાળા' : 'Direct RTGS Payout Only'}</span>
               </label>
               <span className="results-count-text">
-                {lang === 'gu' ? `કુલ પરિણામો: ${filteredTraders.length} ઉપલબ્ધ` : `Results: ${filteredTraders.length} available`}
+                {lang === 'gu' ? `કુલ પરિણામો: ${formatDigits(filteredTraders.length, true)} ઉપલબ્ધ` : `Results: ${filteredTraders.length} available`}
               </span>
             </div>
           </div>
@@ -314,32 +336,32 @@ const NearbyTradersPage = () => {
                   <line x1="160" y1="210" x2="280" y2="110" stroke="#ea580c" strokeWidth="2" strokeDasharray="4,4" />
 
                   {/* Towns labels */}
-                  <text x="60" y="70" fill="#64748b" fontSize="11" fontWeight="600">રાજકોટ (Rajkot Urban)</text>
-                  <text x="240" y="170" fill="#64748b" fontSize="11" fontWeight="600">શાપર-વેરાવળ જીઆઈડીસી</text>
-                  <text x="220" y="380" fill="#64748b" fontSize="11" fontWeight="600">જેતપુર યાર્ડ રોડ (Jetpur)</text>
+                  <text x="60" y="70" fill="#64748b" fontSize="11" fontWeight="600">{lang === 'gu' ? 'રાજકોટ (Rajkot Urban)' : 'Rajkot (Rajkot Urban)'}</text>
+                  <text x="240" y="170" fill="#64748b" fontSize="11" fontWeight="600">{lang === 'gu' ? 'શાપર-વેરાવળ જીઆઈડીસી' : 'Shapar-Veraval GIDC'}</text>
+                  <text x="220" y="380" fill="#64748b" fontSize="11" fontWeight="600">{lang === 'gu' ? 'જેતપુર યાર્ડ રોડ (Jetpur)' : 'Jetpur Yard Road'}</text>
 
                   {/* Trader 3 Pin: Maruti Oil Mills (22km) */}
                   <g className="map-pin-group" onClick={() => setSelectedTraderPin('trader_3')}>
                     <circle cx="280" cy="110" r="14" fill="#ea580c" />
-                    <text x="280" y="114" fill="#ffffff" fontSize="10" fontWeight="800" textAnchor="middle">૨૨</text>
+                    <text x="280" y="114" fill="#ffffff" fontSize="10" fontWeight="800" textAnchor="middle">{lang === 'gu' ? '૨૨' : '22'}</text>
                     <rect x="235" y="80" width="90" height="18" rx="4" fill="#ffffff" stroke="#ea580c" />
-                    <text x="280" y="93" fill="#ea580c" fontSize="9.5" fontWeight="700" textAnchor="middle">મારૂતિ ઓઇલ મિલ્સ</text>
+                    <text x="280" y="93" fill="#ea580c" fontSize="9.5" fontWeight="700" textAnchor="middle">{lang === 'gu' ? 'મારૂતિ ઓઇલ મિલ્સ' : 'Maruti Oil Mills'}</text>
                   </g>
 
                   {/* Trader 2 Pin: Kishan Trading Co (14.2km) */}
                   <g className="map-pin-group" onClick={() => setSelectedTraderPin('trader_2')}>
                     <circle cx="110" cy="150" r="14" fill="#0284c7" />
-                    <text x="110" y="154" fill="#ffffff" fontSize="9" fontWeight="800" textAnchor="middle">૧૪.૨</text>
+                    <text x="110" y="154" fill="#ffffff" fontSize="9" fontWeight="800" textAnchor="middle">{lang === 'gu' ? '૧૪.૨' : '14.2'}</text>
                     <rect x="65" y="122" width="90" height="18" rx="4" fill="#ffffff" stroke="#0284c7" />
-                    <text x="110" y="135" fill="#0284c7" fontSize="9.5" fontWeight="700" textAnchor="middle">કિસાન ટ્રેડિંગ કંપની</text>
+                    <text x="110" y="135" fill="#0284c7" fontSize="9.5" fontWeight="700" textAnchor="middle">{lang === 'gu' ? 'કિસાન ટ્રેડિંગ કંપની' : 'Kisan Trading Co'}</text>
                   </g>
 
                   {/* Trader 1 Pin: Shree Ginning (8.5km) */}
                   <g className="map-pin-group" onClick={() => setSelectedTraderPin('trader_1')}>
                     <circle cx="220" cy="280" r="16" fill="#15803d" />
-                    <text x="220" y="285" fill="#ffffff" fontSize="10" fontWeight="800" textAnchor="middle">૮.૫</text>
+                    <text x="220" y="285" fill="#ffffff" fontSize="10" fontWeight="800" textAnchor="middle">{lang === 'gu' ? '૮.૫' : '8.5'}</text>
                     <rect x="170" y="250" width="100" height="20" rx="4" fill="#ffffff" stroke="#15803d" strokeWidth="1.5" />
-                    <text x="220" y="264" fill="#15803d" fontSize="10" fontWeight="800" textAnchor="middle">શ્રી જીનિંગ ઇન્ડસ્ટ્રીઝ</text>
+                    <text x="220" y="264" fill="#15803d" fontSize="10" fontWeight="800" textAnchor="middle">{lang === 'gu' ? 'શ્રી જીનિંગ ઇન્ડસ્ટ્રીઝ' : 'Shree Ginning'}</text>
                   </g>
 
                   {/* Farmer Farm Pin (Center pulse) */}
@@ -348,7 +370,7 @@ const NearbyTradersPage = () => {
                     <circle cx="160" cy="210" r="16" fill="#15803d" />
                     <text x="160" y="215" fill="#ffffff" fontSize="12" fontWeight="800" textAnchor="middle">🌾</text>
                     <rect x="105" y="180" width="110" height="20" rx="4" fill="#0f172a" />
-                    <text x="160" y="194" fill="#ffffff" fontSize="10" fontWeight="800" textAnchor="middle">તમારું ખેતર (Your Farm)</text>
+                    <text x="160" y="194" fill="#ffffff" fontSize="10" fontWeight="800" textAnchor="middle">{lang === 'gu' ? 'તમારું ખેતર' : 'Your Farmland'}</text>
                   </g>
                 </svg>
               </div>
@@ -363,7 +385,7 @@ const NearbyTradersPage = () => {
                   <span className="leg-dot trader"></span>
                   <span>{lang === 'gu' ? 'પ્રમાણિત વેપારીઓ' : 'Verified Traders'}</span>
                 </div>
-                <span className="gis-tag">Google Maps & ISRO Bhuvan GIS આધારિત</span>
+                <span className="gis-tag">{lang === 'gu' ? 'Google Maps & ISRO Bhuvan GIS આધારિત' : 'Google Maps & ISRO GIS Based'}</span>
               </div>
 
               {/* Highway Tip */}
@@ -392,8 +414,8 @@ const NearbyTradersPage = () => {
                     {trader.verified712 && (
                       <span className="badge-712">🛡️ {lang === 'gu' ? 'ખેડૂત પ્રમાણિત (7/12 & 8-A)' : '7/12 Certified'}</span>
                     )}
-                    <span className="badge-lic">APMC લાઇસન્સ: {trader.license}</span>
-                    <span className="badge-dist">📍 {trader.distanceGu} • {trader.locationGu}</span>
+                    <span className="badge-lic">{lang === 'gu' ? `APMC લાઇસન્સ: ${trader.license}` : `APMC License: ${trader.license}`}</span>
+                    <span className="badge-dist">📍 {lang === 'gu' ? trader.distanceGu : trader.distanceEn} • {lang === 'gu' ? trader.locationGu : trader.locationEn}</span>
                   </div>
 
                   {/* Main Details Row */}
@@ -403,15 +425,15 @@ const NearbyTradersPage = () => {
                       <div className="nt-tc-owner-row">
                         <span>{lang === 'gu' ? `સંચાલક: ${trader.ownerGu}` : `Proprietor: ${trader.ownerEn}`}</span>
                         <span className="nt-sep">•</span>
-                        <span className="star-rating">⭐ {trader.rating} ★ ({trader.dealsCount} {lang === 'gu' ? 'સફળ સોદા' : 'deals'})</span>
+                        <span className="star-rating">⭐ {formatDigits(trader.rating, lang === 'gu')} ★ ({formatDigits(trader.dealsCount, lang === 'gu')} {lang === 'gu' ? 'સફળ સોદા' : 'deals'})</span>
                         <span className="nt-sep">•</span>
-                        <span className="tier-tag">{trader.tierGu}</span>
+                        <span className="tier-tag">{lang === 'gu' ? trader.tierGu : trader.tierEn}</span>
                       </div>
                     </div>
 
                     <div className="nt-tc-grade-box">
-                      <span className="tc-grade-main">{trader.gradeGu}</span>
-                      <span className="tc-grade-sub">{trader.gradeSubGu}</span>
+                      <span className="tc-grade-main">{lang === 'gu' ? trader.gradeGu : trader.gradeEn}</span>
+                      <span className="tc-grade-sub">{lang === 'gu' ? trader.gradeSubGu : trader.gradeSubEn}</span>
                     </div>
                   </div>
 
@@ -419,14 +441,18 @@ const NearbyTradersPage = () => {
                   <div className="nt-tc-specs-grid">
                     <div className="spec-box">
                       <span className="spec-label">🌾 {lang === 'gu' ? 'ખરીદી પાક (CROPS BUYING):' : 'Crops Buying:'}</span>
-                      <strong className="spec-val">{trader.cropsGu}</strong>
-                      <span className="spec-sub">{lang === 'gu' ? `રોજેરોજ ભાવ: ${trader.dailyRate}` : `Daily benchmark: ${trader.dailyRate}`}</span>
+                      <strong className="spec-val">{lang === 'gu' ? trader.cropsGu : trader.cropsEn}</strong>
+                      <span className="spec-sub">
+                        {lang === 'gu'
+                          ? `રોજેરોજ ભાવ: ${formatPrice(trader.dailyRateNum, true)}/મણ`
+                          : `Daily benchmark: ${formatPrice(trader.dailyRateNum, false)}/20 kg`}
+                      </span>
                     </div>
 
                     <div className="spec-box">
                       <span className="spec-label">💳 {lang === 'gu' ? 'પેમેન્ટ ટ્રેક રેકોર્ડ:' : 'Payment Track Record:'}</span>
-                      <strong className="spec-val text-green-bold">{trader.paymentTrackGu}</strong>
-                      <span className="spec-sub">{trader.paymentReceiptGu}</span>
+                      <strong className="spec-val text-green-bold">{lang === 'gu' ? trader.paymentTrackGu : trader.paymentTrackEn}</strong>
+                      <span className="spec-sub">{lang === 'gu' ? trader.paymentReceiptGu : trader.paymentReceiptEn}</span>
                     </div>
                   </div>
 

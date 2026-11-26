@@ -52,29 +52,13 @@ import PublicBuyerFeedbackPage from './pages/publicBuyer/PublicBuyerFeedbackPage
 import './index.css';
 
 function AppContent() {
-  const { user, isAuthenticated } = useAuth();
-
-  // If farmer is logged in, their Home is FarmerDashboard; if trader, TraderDashboard; if publicBuyer, PublicBuyerDashboard; else public HomePage
-  const getHomeRouteElement = () => {
-    if (isAuthenticated && user?.role === 'farmer') {
-      return <Navigate to="/farmer/dashboard" replace />;
-    }
-    if (isAuthenticated && user?.role === 'trader') {
-      return <Navigate to="/buyer/dashboard" replace />;
-    }
-    if (isAuthenticated && user?.role === 'publicBuyer') {
-      return <Navigate to="/public-buyer/dashboard" replace />;
-    }
-    return <HomePage />;
-  };
-
   return (
     <>
       <Toaster position="top-right" />
       <Navbar />
       <Routes>
         {/* Public Routes */}
-        <Route path="/" element={getHomeRouteElement()} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/listings" element={<MarketplacePage />} />
         <Route path="/listings/:id" element={<CropDetailPage />} />
         <Route path="/prices" element={<PricesPage />} />

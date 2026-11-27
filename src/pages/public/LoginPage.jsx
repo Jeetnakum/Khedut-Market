@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import toast from 'react-hot-toast';
@@ -64,24 +64,11 @@ const CROPS_LIST = [
 
 const LoginPage = () => {
   const [searchParams] = useSearchParams();
-  const { login, switchRole } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const { lang } = useLanguage();
   const navigate = useNavigate();
 
-  const handleQuickDemo = (demoRole) => {
-    switchRole(demoRole);
-    toast.success(
-      lang === 'gu'
-        ? `ડેમો ${demoRole === 'farmer' ? 'ખેડૂત' : demoRole === 'trader' ? 'વેપારી' : demoRole === 'publicBuyer' ? 'નાગરિક ખરીદદાર' : 'એડમિન'} પ્રોફાઇલ સક્રિય થઈ! 🎉`
-        : `Switched to Demo ${demoRole.toUpperCase()} profile! 🎉`
-    );
-    if (demoRole === 'farmer') navigate('/farmer/dashboard');
-    else if (demoRole === 'trader') navigate('/buyer/dashboard');
-    else if (demoRole === 'publicBuyer') navigate('/public-buyer/dashboard');
-    else navigate('/admin/dashboard');
-  };
-
-  // Tabs: 'register' or 'login'
+  // All useState hooks MUST come before any early returns (Rules of Hooks)
   const [tab, setTab] = useState(searchParams.get('tab') === 'login' ? 'login' : 'register');
   const [role, setRole] = useState(
     searchParams.get('role') === 'publicBuyer'
@@ -90,8 +77,6 @@ const LoginPage = () => {
       ? 'trader'
       : 'farmer'
   );
-
-  // Form Fields
   const [mobile, setMobile] = useState('9825478210');
   const [otpSent, setOtpSent] = useState(true);
   const [otp, setOtp] = useState(['5', '8', '2', '9', '1', '0']);
@@ -104,9 +89,9 @@ const LoginPage = () => {
   const [termsAgreed, setTermsAgreed] = useState(true);
   const [loading, setLoading] = useState(false);
 
+  // useRef and useEffect MUST be before any early return (Rules of Hooks)
   const otpRefs = useRef([]);
 
-  // Timer countdown
   useEffect(() => {
     let interval = null;
     if (otpSent && timer > 0) {
@@ -114,6 +99,73 @@ const LoginPage = () => {
     }
     return () => clearInterval(interval);
   }, [otpSent, timer]);
+
+  // ✅ If already logged in, redirect away from login page (after all hooks are called)
+  if (isAuthenticated && user) {
+    if (user.role === 'farmer') return <Navigate to="/farmer/dashboard" replace />;
+    if (user.role === 'trader') return <Navigate to="/buyer/dashboard" replace />;
+    if (user.role === 'publicBuyer') return <Navigate to="/public-buyer/dashboard" replace />;
+    if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+  }
+
+  const handleQuickDemo = (demoRole) => {
+    const demoUsers = {
+      farmer: {
+        _id: 'farmer_1',
+        name: 'રમેશભાઈ કાનજીભાઈ પટેલ',
+        nameEn: 'Rameshbhai K. Patel',
+        role: 'farmer',
+        mobile: '9825478210',
+        district: 'Rajkot',
+        taluka: 'Jetpur',
+        village: 'નવાગઢ (Navagadh)',
+        farmerId: '#KB-GUJ-8841',
+        verified712: true,
+        rating: 4.9,
+      },
+      trader: {
+        _id: 'trader_1',
+        name: 'શ્રી જીનિંગ એન્ડ પ્રોસેસિંગ ઇન્ડસ્ટ્રીઝ',
+        nameEn: 'Shree Ginning & Processing Industries',
+        proprietor: 'હસમુખભાઈ પૂનીતભાઈ પટેલ',
+        role: 'trader',
+        mobile: '9825499999',
+        district: 'Rajkot',
+        taluka: 'Gondal',
+        licenseNo: '#RJT-421',
+        gstin: '24AAACS1234F1Z8',
+        verified: true,
+      },
+      publicBuyer: {
+        _id: 'buyer_public_1',
+        name: 'રમેશભાઈ કાંતિલાલ શાહ',
+        nameEn: 'Rameshbhai K. Shah',
+        role: 'publicBuyer',
+        buyerType: 'family',
+        mobile: '9876543210',
+        district: 'Ahmedabad',
+        city: 'અમદાવાદ (Ahmedabad)',
+        verified: true,
+      },
+      admin: {
+        _id: 'admin_1',
+        name: 'APMC એડમિનિસ્ટ્રેટર',
+        role: 'admin',
+      },
+    };
+    const demoUser = demoUsers[demoRole];
+    const demoToken = 'demo_' + demoRole + '_token_' + Date.now();
+    login(demoToken, demoUser);
+    toast.success(
+      lang === 'gu'
+        ? `ડેમો ${demoRole === 'farmer' ? 'ખેડૂત' : demoRole === 'trader' ? 'વેપારી' : demoRole === 'publicBuyer' ? 'નાગરિક ખરીદદાર' : 'એડમિન'} પ્રોફાઇલ સક્રિય થઈ! 🎉`
+        : `Switched to Demo ${demoRole.toUpperCase()} profile! 🎉`
+    );
+    if (demoRole === 'farmer') navigate('/farmer/dashboard');
+    else if (demoRole === 'trader') navigate('/buyer/dashboard');
+    else if (demoRole === 'publicBuyer') navigate('/public-buyer/dashboard');
+    else navigate('/admin/dashboard');
+  };
 
   const handleSendOtp = () => {
     if (mobile.length !== 10) {

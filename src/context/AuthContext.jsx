@@ -38,13 +38,18 @@ export const DEFAULT_PUBLIC_BUYER_USER = {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(() => localStorage.getItem('km_token') || 'demo_farmer_token');
+  // Only restore from localStorage — never auto-inject a default token.
+  // If 'km_token' is absent (first visit or after logout), token = null → not authenticated.
+  const [token, setToken] = useState(() => localStorage.getItem('km_token') || null);
   const [user, setUser] = useState(() => {
+    // Only restore user if a valid token exists
+    const savedToken = localStorage.getItem('km_token');
+    if (!savedToken) return null;
     const saved = localStorage.getItem('km_user');
     if (saved) {
       try { return JSON.parse(saved); } catch { /* ignore */ }
     }
-    return DEFAULT_FARMER_USER;
+    return null;
   });
   const [loading, setLoading] = useState(false);
 
@@ -96,7 +101,9 @@ export const AuthProvider = ({ children }) => {
         role: 'admin',
       };
     }
-    const tokenVal = localStorage.getItem('km_token') || ('demo_' + newRole + '_token');
+    // Keep existing token if already logged-in; create a fresh demo token otherwise
+    const existing = localStorage.getItem('km_token');
+    const tokenVal = existing || ('demo_' + newRole + '_token');
     setUser(updated);
     setToken(tokenVal);
     localStorage.setItem('km_user', JSON.stringify(updated));

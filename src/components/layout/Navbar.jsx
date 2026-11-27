@@ -428,29 +428,52 @@ const Navbar = () => {
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle navigation"
             >
-              <span></span>
-              <span></span>
-              <span></span>
+              <span className="hamburger-bar bar-top"></span>
+              <span className="hamburger-bar bar-mid"></span>
+              <span className="hamburger-bar bar-bot"></span>
             </button>
           </div>
 
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile Navigation Drawer with Backdrop Overlay */}
         {menuOpen && (
-          <div className="navbar__mobile-drawer">
-            <div className="drawer__top">
-              <span className="drawer__title">{lang === 'gu' ? 'મેનુ' : 'Menu'}</span>
-              <button
-                type="button"
-                className="drawer__close"
-                onClick={() => setMenuOpen(false)}
-              >
-                ✕
-              </button>
-            </div>
+          <div className="navbar__mobile-overlay" onClick={() => setMenuOpen(false)}>
+            <div className="navbar__mobile-drawer" onClick={(e) => e.stopPropagation()}>
+              <div className="drawer__top">
+                <div className="drawer__top-brand">
+                  <div className="drawer__top-icon">🚜</div>
+                  <span className="drawer__title">{lang === 'gu' ? 'કિસાન બજાર' : 'KisanBazaar'}</span>
+                </div>
+                <button
+                  type="button"
+                  className="drawer__close"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close menu"
+                >
+                  ✕
+                </button>
+              </div>
 
-            <nav className="drawer__links">
+              {isAuthenticated && user && (
+                <div className="drawer__user-banner">
+                  <div className="drawer__ub-avatar">{isTrader ? '🏢' : isPublicBuyer ? '🛒' : '👨‍🌾'}</div>
+                  <div className="drawer__ub-info">
+                    <strong className="drawer__ub-name">
+                      {user?.name || (isTrader ? 'Ganesh Trading' : isPublicBuyer ? 'Rameshbhai Shah' : 'Rameshbhai Patel')}
+                    </strong>
+                    <span className="drawer__ub-role">
+                      {isTrader
+                        ? (lang === 'gu' ? '🛡️ APMC લાયસન્સ વેપારી' : '🛡️ APMC Licensed Trader')
+                        : isPublicBuyer
+                        ? (lang === 'gu' ? '🛡️ પ્રમાણિત ગ્રાહક' : '🛡️ Verified Buyer')
+                        : (lang === 'gu' ? '🛡️ ૭/૧૨ પ્રમાણિત ખેડૂત' : '🛡️ 7/12 Verified Farmer')}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <nav className="drawer__links">
               {isFarmer ? (
                 <>
                   <Link to="/farmer/dashboard" className="drawer__link" onClick={() => setMenuOpen(false)}>
@@ -562,8 +585,9 @@ const Navbar = () => {
               )}
             </nav>
           </div>
-        )}
-      </header>
+        </div>
+      )}
+    </header>
     </>
   );
 };

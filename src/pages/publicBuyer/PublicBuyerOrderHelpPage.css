@@ -803,3 +803,18 @@
   color: #475569;
   margin: 0;
 }
+
+/* ===== RESPONSIVE: PublicBuyerOrderHelpPage ===== */
+@media (max-width: 768px) {
+  .pbohp-page { padding: 0 0 80px; }
+  .pbohp-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
+  .pbohp-layout { flex-direction: column; gap: 12px; padding: 10px; }
+  .pbohp-left, .pbohp-right { width: 100%; }
+  .pbohp-card { padding: 14px; }
+  .pbohp-options { flex-direction: column; gap: 10px; }
+  .pbohp-option { padding: 12px; }
+  .pbohp-address-fields { grid-template-columns: 1fr; gap: 10px; }
+  .pbohp-submit-row { flex-direction: column; gap: 8px; }
+  .pbohp-btn-submit, .pbohp-btn-cancel { width: 100%; }
+  .pbohp-refund-box { padding: 12px; }
+}

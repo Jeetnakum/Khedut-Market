@@ -780,3 +780,18 @@
 .kb-btn-submit-review:hover {
   background: #166534;
 }
+
+/* ===== RESPONSIVE: PublicBuyerFeedbackPage ===== */
+@media (max-width: 768px) {
+  .kb-feedback-page { padding: 0 0 80px; }
+  .kb-feedback-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
+  .kb-feedback-layout { flex-direction: column; gap: 12px; padding: 10px; }
+  .kb-feedback-left, .kb-feedback-right { width: 100%; }
+  .kb-feedback-card { padding: 14px; }
+  .kb-rating-stars { font-size: 1.8rem; gap: 6px; }
+  .kb-feedback-actions { flex-direction: column; gap: 8px; }
+  .kb-btn-submit-review { width: 100%; }
+  .kb-reviews-list { gap: 10px; }
+  .kb-review-item { padding: 12px; }
+  .kb-review-top { flex-direction: column; gap: 6px; }
+}

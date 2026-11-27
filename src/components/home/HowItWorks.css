@@ -114,3 +114,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: HowItWorks ===== */
+@media (max-width: 768px) {
+  .how-pdf1 { padding: 20px 14px; }
+  .how-pdf1__grid { grid-template-columns: 1fr; gap: 14px; }
+  .how-pdf1__step { padding: 14px; }
+  .how-pdf1__step-icon { width: 48px; height: 48px; font-size: 1.3rem; }
+  .how-pdf1__step-title { font-size: 0.95rem; }
+}

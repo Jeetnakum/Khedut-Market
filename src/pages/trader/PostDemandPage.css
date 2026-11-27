@@ -959,3 +959,19 @@
     flex-direction: column;
   }
 }
+
+/* ===== RESPONSIVE: PostDemandPage ===== */
+@media (max-width: 768px) {
+  .pdp-page { padding: 0 0 80px; }
+  .pdp-layout { flex-direction: column; gap: 12px; padding: 10px; }
+  .pdp-form-col { width: 100%; }
+  .pdp-preview-col { width: 100%; }
+  .pdp-form-card { padding: 14px; }
+  .pdp-form-row { grid-template-columns: 1fr; gap: 10px; }
+  .pdp-two-col { grid-template-columns: 1fr; gap: 10px; }
+  .validity-pills-row { flex-wrap: wrap; gap: 6px; }
+  .validity-pill { font-size: 0.75rem; }
+  .pdp-submit-row { flex-direction: column; gap: 8px; }
+  .pdp-btn-submit, .pdp-btn-preview { width: 100%; }
+  .pdp-preview-card { padding: 14px; }
+}

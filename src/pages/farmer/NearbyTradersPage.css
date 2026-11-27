@@ -687,3 +687,18 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: NearbyTradersPage ===== */
+@media (max-width: 768px) {
+  .nt-page { padding: 0 0 80px; }
+  .nt-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
+  .nt-header h1 { font-size: 1.1rem; }
+  .nt-filter-bar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .nt-filter-bar select, .nt-filter-bar input { width: 100%; }
+  .nt-cards-grid { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+  .nt-trader-card { padding: 14px; }
+  .nt-tc-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .nt-tc-actions { flex-direction: row; gap: 8px; width: 100%; }
+  .nt-tc-btn-contact, .nt-tc-btn-view { flex: 1; font-size: 0.78rem; }
+  .nt-tc-specs-grid { grid-template-columns: 1fr; gap: 6px; }
+}

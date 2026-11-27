@@ -1001,3 +1001,16 @@
 .kb-cab-btn:hover {
   background: #166534;
 }
+/* ===== RESPONSIVE: PublicBuyerB2BPage ===== */
+@media (max-width: 768px) {
+  .kb-b2b-page { padding: 0 0 80px; }
+  .kb-b2b-hero { flex-direction: column; gap: 10px; padding: 14px; }
+  .kb-b2b-hero h1 { font-size: 1.2rem; }
+  .kb-b2b-cards-grid { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+  .kb-b2b-card { padding: 14px; }
+  .kb-b2b-card-actions { flex-direction: row; gap: 8px; }
+  .kb-cab-btn { flex: 1; font-size: 0.75rem; }
+  .kb-b2b-steps { flex-direction: column; gap: 10px; }
+  .kb-b2b-step { flex-direction: row; gap: 10px; }
+  .kb-b2b-features { grid-template-columns: 1fr; gap: 10px; }
+}

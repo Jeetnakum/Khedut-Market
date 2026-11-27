@@ -935,3 +935,23 @@ input:checked + .slider:before {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: FarmerProfilePage ===== */
+@media (max-width: 768px) {
+  .fpp-page { padding: 0 0 80px; }
+  .fpp-hero { flex-direction: column; align-items: center; text-align: center; padding: 20px 14px; gap: 12px; }
+  .fpp-avatar { width: 72px; height: 72px; font-size: 1.8rem; }
+  .fpp-hero-info h1 { font-size: 1.2rem; }
+  .fpp-tabs { overflow-x: auto; white-space: nowrap; gap: 4px; padding: 0 10px; }
+  .fpp-tab-btn { font-size: 0.8rem; padding: 8px 12px; }
+  .fpp-section { padding: 14px; }
+  .fpp-info-grid { grid-template-columns: 1fr; gap: 10px; }
+  .fpp-two-col { grid-template-columns: 1fr; gap: 10px; }
+  .fpp-crops-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .fpp-cert-grid { grid-template-columns: 1fr; gap: 10px; }
+  .fpp-stats-row { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+@media (max-width: 480px) {
+  .fpp-crops-grid { grid-template-columns: 1fr 1fr; }
+  .fpp-stats-row { grid-template-columns: 1fr 1fr; }
+}

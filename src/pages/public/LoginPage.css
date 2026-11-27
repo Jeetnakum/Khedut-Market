@@ -729,3 +729,27 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: LoginPage ===== */
+@media (max-width: 768px) {
+  .login-pdf1-wrapper { padding: 0; min-height: 100vh; }
+  .login-pdf1-container { flex-direction: column; min-height: 100vh; }
+  .login-pdf1__left { display: none; }
+  .login-pdf1__right { width: 100%; padding: 20px 16px 40px; }
+  .lp-form-card { padding: 16px; }
+  .lp-role-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lp-role-card { padding: 10px; }
+  .lp-role-label { font-size: 0.75rem; }
+  .lp-otp-row { gap: 6px; }
+  .lp-otp-input { width: 38px; height: 42px; font-size: 1.1rem; }
+  .lp-submit-btn { font-size: 0.9rem; padding: 12px; }
+  .lp-eval-demo-box { padding: 12px; }
+  .lp-edb-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .lp-edb-btn { font-size: 0.8rem; padding: 10px; }
+  .lp-tabs { gap: 4px; }
+  .lp-tab-btn { font-size: 0.85rem; padding: 10px 14px; }
+}
+@media (max-width: 360px) {
+  .lp-role-cards { grid-template-columns: 1fr; }
+  .lp-otp-input { width: 34px; height: 38px; font-size: 1rem; }
+}

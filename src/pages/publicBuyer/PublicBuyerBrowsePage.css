@@ -479,3 +479,21 @@
     margin-top: 0;
   }
 }
+
+/* ===== RESPONSIVE: PublicBuyerBrowsePage ===== */
+@media (max-width: 768px) {
+  .pbb-page { padding: 0 0 80px; }
+  .pbb-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
+  .pbb-filter-bar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .pbb-filter-bar select, .pbb-filter-bar input { width: 100%; }
+  .pbb-cards-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+  .pbb-crop-card { width: 100%; }
+  .pbb-card-img { height: 130px; }
+  .pbb-card-actions { flex-direction: column; gap: 6px; }
+  .pbb-btn-buy, .pbb-btn-detail { width: 100%; font-size: 0.75rem; }
+  .pbb-organic-toggle { margin-top: 0; }
+}
+@media (max-width: 480px) {
+  .pbb-cards-grid { grid-template-columns: 1fr; }
+  .pbb-filter-tabs { overflow-x: auto; white-space: nowrap; }
+}

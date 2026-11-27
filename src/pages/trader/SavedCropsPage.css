@@ -1446,3 +1446,18 @@
   background: rgba(15, 23, 42, 0.75) !important;
   color: #ffffff !important;
 }
+/* ===== RESPONSIVE: SavedCropsPage ===== */
+@media (max-width: 768px) {
+  .scp-page { padding: 0 0 80px; }
+  .scp-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
+  .scp-header h1 { font-size: 1.1rem; }
+  .scp-filter-bar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .scp-cards-grid { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+  .scp-card { width: 100%; }
+  .scp-card-img { height: 160px; }
+  .scp-card-actions { flex-direction: row; gap: 8px; }
+  .scp-btn-view, .scp-btn-remove { flex: 1; font-size: 0.75rem; }
+}
+@media (max-width: 480px) {
+  .scp-cards-grid { grid-template-columns: 1fr; }
+}

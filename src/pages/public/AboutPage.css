@@ -401,3 +401,20 @@
     grid-template-columns: 1fr;
   }
 }
+/* ===== RESPONSIVE: AboutPage ===== */
+@media (max-width: 768px) {
+  .ap-page { padding: 0 0 60px; }
+  .ap-hero { flex-direction: column; gap: 12px; padding: 20px 14px; text-align: center; }
+  .ap-hero h1 { font-size: 1.4rem; }
+  .ap-hero p { font-size: 0.9rem; }
+  .ap-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px; }
+  .ap-mission-row { flex-direction: column; gap: 12px; }
+  .ap-team-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .ap-helpline-grid, .ap-benefits-grid { grid-template-columns: 1fr; gap: 10px; }
+  .ap-section { padding: 14px; }
+  .ap-section h2 { font-size: 1.1rem; }
+}
+@media (max-width: 480px) {
+  .ap-stats-grid { grid-template-columns: 1fr 1fr; }
+  .ap-team-grid { grid-template-columns: 1fr 1fr; }
+}

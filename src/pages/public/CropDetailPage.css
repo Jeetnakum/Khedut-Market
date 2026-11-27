@@ -1146,3 +1146,24 @@ input[type="date"].cd-date-input {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: CropDetailPage ===== */
+@media (max-width: 768px) {
+  .cd-page { padding: 0 0 60px; }
+  .cd-container { grid-template-columns: 1fr; gap: 14px; padding: 10px; }
+  .cd-left { width: 100%; }
+  .cd-right { width: 100%; }
+  .cd-main-img { height: 240px; border-radius: 10px; }
+  .cd-thumbs-row { gap: 6px; overflow-x: auto; }
+  .cd-thumb { width: 60px; height: 60px; flex-shrink: 0; }
+  .cd-price-row { flex-direction: row; flex-wrap: wrap; gap: 10px; }
+  .cd-action-btns { flex-direction: column; gap: 8px; }
+  .cd-btn-offer, .cd-btn-contact, .cd-btn-save { width: 100%; font-size: 0.85rem; }
+  .cd-spec-grid { grid-template-columns: 1fr; gap: 8px; }
+  .cd-farmer-card { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .cd-tabs { overflow-x: auto; white-space: nowrap; gap: 4px; }
+}
+@media (max-width: 480px) {
+  .cd-main-img { height: 200px; }
+  .cd-price-row { flex-direction: column; gap: 6px; }
+}

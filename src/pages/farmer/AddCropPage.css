@@ -1170,3 +1170,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: AddCropPage ===== */
+@media (max-width: 768px) {
+  .ac-page-wrapper { padding: 0 0 80px; }
+  .ac-stepper-header { overflow-x: auto; white-space: nowrap; padding: 10px; gap: 6px; }
+  .ac-step-label { font-size: 0.7rem; }
+  .ac-two-col-grid { grid-template-columns: 1fr; gap: 12px; }
+  .ac-three-col-grid { grid-template-columns: 1fr; gap: 12px; }
+  .ac-form-section { padding: 14px; }
+  .ac-form-section h3 { font-size: 1rem; }
+  .ac-nav-btns { flex-direction: row; gap: 10px; padding: 12px 14px; }
+  .ac-btn-prev, .ac-btn-next { flex: 1; }
+  .ac-photo-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ac-photo-slot { height: 90px; }
+  .ac-step-summary-row { grid-template-columns: 1fr; gap: 8px; }
+}
+@media (max-width: 480px) {
+  .ac-photo-grid { grid-template-columns: repeat(2, 1fr); }
+  .ac-price-row { flex-direction: column; gap: 8px; }
+}

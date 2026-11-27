@@ -1828,3 +1828,27 @@
   color: #334155 !important;
 }
 
+
+/* ===== RESPONSIVE: TraderMessagesPage ===== */
+@media (max-width: 768px) {
+  .trader-messages-page { padding-bottom: 80px; }
+  .deal-room-container { flex-direction: column; height: auto; min-height: 100vh; }
+  .deal-sidebar-panel { width: 100%; max-height: 240px; overflow-y: auto; border-right: none; border-bottom: 1px solid #334155; flex-shrink: 0; }
+  .deal-chat-panel { width: 100%; min-height: 60vh; flex-direction: column; }
+  .deal-chat-header { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; }
+  .deal-chat-header-actions { flex-wrap: wrap; gap: 6px; }
+  .deal-chat-header-btn { font-size: 0.72rem; padding: 5px 8px; }
+  .deal-quick-replies-bar { overflow-x: auto; white-space: nowrap; padding: 8px 10px; gap: 6px; }
+  .quick-chip { font-size: 0.72rem; padding: 5px 10px; white-space: nowrap; }
+  .deal-input-row { gap: 6px; padding: 8px 10px; }
+  .deal-input-row input { font-size: 0.84rem; }
+  .deal-send-btn { padding: 8px 14px; font-size: 0.82rem; }
+  .deal-conv-item { padding: 8px 10px; }
+  .bubble-message-text { font-size: 0.84rem; }
+}
+@media (max-width: 480px) {
+  .deal-sidebar-panel { max-height: 180px; }
+  .deal-chat-header-actions { display: none; }
+  .deal-chat-header-actions-mobile { display: flex; }
+  .message-bubble { max-width: 92%; }
+}

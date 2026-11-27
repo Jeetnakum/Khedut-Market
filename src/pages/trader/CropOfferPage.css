@@ -992,3 +992,26 @@
     align-items: flex-start;
   }
 }
+
+/* ===== RESPONSIVE: CropOfferPage ===== */
+@media (max-width: 768px) {
+  .cop-page { padding: 0 0 80px; }
+  .cop-layout { flex-direction: column; gap: 12px; padding: 10px; }
+  .cop-left { width: 100%; }
+  .cop-right { width: 100%; }
+  .cop-gallery { width: 100%; }
+  .cop-main-img { height: 220px; border-radius: 10px; }
+  .cop-thumbs { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .cop-thumb { height: 60px; }
+  .cop-calculator { padding: 14px; }
+  .cop-vol-btns { flex-wrap: wrap; gap: 6px; }
+  .cop-vol-btn { flex: 1; min-width: 80px; font-size: 0.75rem; }
+  .cop-cost-table td, .cop-cost-table th { font-size: 0.8rem; padding: 6px 8px; }
+  .cop-protection-banner { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .cop-action-btns { flex-direction: column; gap: 8px; }
+  .cop-btn-offer, .cop-btn-save, .cop-btn-contact { width: 100%; }
+}
+@media (max-width: 480px) {
+  .cop-main-img { height: 180px; }
+  .cop-thumbs { grid-template-columns: repeat(4, 1fr); }
+}

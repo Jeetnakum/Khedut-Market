@@ -1007,3 +1007,25 @@
     text-align: center;
   }
 }
+
+/* ===== RESPONSIVE: FarmerDashboard ===== */
+@media (max-width: 768px) {
+  .fd-page-wrapper { padding: 0 0 80px; }
+  .fd-header-strip { flex-direction: column; gap: 10px; padding: 12px 14px; }
+  .fd-header-strip h1 { font-size: 1.1rem; }
+  .fd-stats-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; }
+  .fd-stats-card { padding: 10px 12px; }
+  .fd-two-col { flex-direction: column; gap: 12px; }
+  .fd-crops-panel, .fd-quick-panel { width: 100%; }
+  .fd-crop-item { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
+  .fd-ci-actions { width: 100%; display: flex; gap: 8px; }
+  .fd-ci-btn-offer, .fd-ci-btn-manage { flex: 1; font-size: 0.75rem; padding: 6px 10px; }
+  .fd-quick-actions-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .fd-quick-action-card { padding: 12px; }
+  .fd-milestone-row { flex-direction: column; gap: 8px; }
+}
+@media (max-width: 480px) {
+  .fd-stats-strip { grid-template-columns: 1fr 1fr; }
+  .fd-quick-actions-grid { grid-template-columns: 1fr 1fr; }
+  .fd-ci-actions { flex-direction: row; }
+}

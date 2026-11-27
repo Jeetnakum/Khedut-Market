@@ -924,3 +924,24 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: PublicBuyerDashboard ===== */
+@media (max-width: 768px) {
+  .pbd1-page { padding: 0 0 80px; }
+  .pbd1-hero { flex-direction: column; gap: 10px; padding: 14px; }
+  .pbd1-hero-left { width: 100%; }
+  .pbd1-hero h1 { font-size: 1.1rem; }
+  .pbd1-stats-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; }
+  .pbd1-stat-card { padding: 12px; }
+  .pbd1-two-col { flex-direction: column; gap: 12px; }
+  .pbd1-panel { width: 100%; }
+  .pbd1-order-item { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
+  .pbd1-order-actions { flex-direction: row; gap: 8px; width: 100%; }
+  .pbd1-btn-track, .pbd1-btn-help { flex: 1; font-size: 0.75rem; }
+  .pbd1-quick-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .pbd1-promo-banner { flex-direction: column; gap: 8px; align-items: flex-start; }
+}
+@media (max-width: 480px) {
+  .pbd1-stats-strip { grid-template-columns: 1fr 1fr; }
+  .pbd1-quick-grid { grid-template-columns: 1fr 1fr; }
+}

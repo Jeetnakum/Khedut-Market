@@ -104,3 +104,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: Testimonials ===== */
+@media (max-width: 768px) {
+  .testimonials-pdf1 { padding: 20px 14px; }
+  .testimonials-pdf1__grid { grid-template-columns: 1fr; gap: 12px; }
+  .testimonials-pdf1__card { padding: 14px; }
+  .testimonials-pdf1__top { flex-direction: row; gap: 10px; align-items: flex-start; }
+}

@@ -1244,3 +1244,25 @@
 .bmp-empty-box p {
   color: #64748b !important;
 }
+
+/* ===== RESPONSIVE: BrowseMarketPage ===== */
+@media (max-width: 768px) {
+  .bmp-page { padding: 0 0 80px; }
+  .bmp-layout { flex-direction: column; gap: 0; }
+  .bmp-sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
+  .bmp-sidebar-toggle { display: flex; }
+  .bmp-filters-panel { padding: 10px 12px; }
+  .bmp-filter-section { margin-bottom: 12px; }
+  .bmp-main { padding: 10px; }
+  .bmp-top-bar { flex-direction: column; gap: 8px; align-items: flex-start; }
+  .bmp-sort-bar { flex-wrap: wrap; gap: 6px; }
+  .bmp-cards-grid { grid-template-columns: 1fr; gap: 10px; }
+  .bmp-crop-card { width: 100%; }
+  .bmp-card-img { height: 160px; }
+  .bmp-card-actions { flex-direction: row; gap: 8px; }
+  .bmp-btn-view, .bmp-btn-save { flex: 1; font-size: 0.75rem; }
+}
+@media (max-width: 480px) {
+  .bmp-cards-grid { grid-template-columns: 1fr; }
+  .bmp-card-price-row { flex-direction: column; gap: 4px; }
+}

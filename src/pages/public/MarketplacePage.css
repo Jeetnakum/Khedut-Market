@@ -1139,3 +1139,24 @@
     margin-bottom: 10px;
   }
 }
+
+/* ===== RESPONSIVE: MarketplacePage ===== */
+@media (max-width: 768px) {
+  .mkt-page { padding: 0 0 60px; }
+  .mkt-layout { flex-direction: column; }
+  .mkt-sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
+  .mkt-sidebar-inner { padding: 10px; }
+  .mkt-filter-toggle { display: flex; }
+  .mkt-filter-section { margin-bottom: 10px; }
+  .mkt-main { padding: 10px; }
+  .mkt-top-bar { flex-direction: column; gap: 8px; align-items: flex-start; }
+  .mkt-cards-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .mkt-crop-card { width: 100%; }
+  .mkt-card-img { height: 140px; }
+  .mkt-card-actions { flex-direction: row; gap: 6px; }
+  .mkt-btn-detail, .mkt-btn-save { flex: 1; font-size: 0.75rem; }
+  .mkt-sidebar { margin-bottom: 10px; }
+}
+@media (max-width: 480px) {
+  .mkt-cards-grid { grid-template-columns: 1fr; }
+}

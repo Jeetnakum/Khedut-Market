@@ -1379,3 +1379,24 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ===== RESPONSIVE: PublicBuyerOrdersPage ===== */
+@media (max-width: 768px) {
+  .pbop-page { padding: 0 0 80px; }
+  .pbop-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
+  .pbop-tabs { overflow-x: auto; white-space: nowrap; gap: 4px; padding: 0 10px; }
+  .pbop-tab-btn { white-space: nowrap; font-size: 0.8rem; padding: 8px 12px; }
+  .pbop-order-card { padding: 12px; }
+  .pbop-order-top { flex-direction: column; gap: 8px; }
+  .pbop-order-img { width: 60px; height: 60px; border-radius: 8px; }
+  .pbop-track-row { flex-direction: column; gap: 8px; }
+  .pbop-track-steps { flex-direction: column; gap: 8px; }
+  .pbop-step { flex-direction: row; align-items: center; gap: 8px; }
+  .pbop-actions { flex-direction: row; gap: 8px; }
+  .pbop-btn-track, .pbop-btn-help, .pbop-btn-review { flex: 1; font-size: 0.75rem; }
+}
+@media (max-width: 480px) {
+  .pbop-track-row { overflow-x: auto; }
+  .pbop-actions { flex-direction: column; }
+  .pbop-btn-track, .pbop-btn-help, .pbop-btn-review { width: 100%; }
+}

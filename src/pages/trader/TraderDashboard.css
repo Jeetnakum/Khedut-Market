@@ -1347,3 +1347,23 @@
 .text-gold {
   color: #b45309 !important;
 }
+
+/* ===== RESPONSIVE: TraderDashboard ===== */
+@media (max-width: 768px) {
+  .trd-page { padding: 0 0 80px; }
+  .trd-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
+  .trd-header h1 { font-size: 1.1rem; }
+  .trd-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; }
+  .trd-stat-card { padding: 12px; }
+  .trd-two-col { flex-direction: column; gap: 12px; }
+  .trd-panel { width: 100%; }
+  .trd-lot-card { flex-direction: column; gap: 8px; padding: 12px; }
+  .trd-lot-actions { flex-direction: row; gap: 8px; width: 100%; }
+  .trd-lot-btn { flex: 1; font-size: 0.75rem; }
+  .trd-chart-wrap { overflow-x: auto; }
+  .trd-mandi-row { flex-wrap: wrap; gap: 6px; }
+}
+@media (max-width: 480px) {
+  .trd-stats-grid { grid-template-columns: 1fr 1fr; }
+  .trd-lot-card { padding: 10px; }
+}

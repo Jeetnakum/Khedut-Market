@@ -382,3 +382,57 @@ ul, ol {
   .grid-4 { grid-template-columns: 1fr; }
   .btn-lg { padding: 11px 22px; font-size: 14px; }
 }
+
+/* ===== GLOBAL RESPONSIVE OVERRIDES ===== */
+@media (max-width: 768px) {
+  /* Prevent horizontal overflow globally */
+  body, #root { overflow-x: hidden; width: 100%; }
+
+  /* Page content padding for mobile nav */
+  main, .page-content { padding-left: 0 !important; padding-right: 0 !important; }
+
+  /* Tables: scroll horizontally on small screens */
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+
+  /* All buttons: comfortable touch targets */
+  button { min-height: 40px; }
+
+  /* Inputs: comfortable touch size */
+  input, select, textarea { font-size: 16px !important; } /* prevents iOS zoom on focus */
+
+  /* Modal overlays: full screen on mobile */
+  .modal-overlay, [class*="-overlay"], [class*="-modal-bg"] {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+  .modal-box, [class*="-modal"], [class*="-popup"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  /* Cards: full width */
+  [class*="-card"]:not([class*="nav"]):not([class*="stat"]):not([class*="badge"]) {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Smaller font base */
+  body { font-size: 14px; }
+
+  /* Section paddings */
+  section, [class*="-section"], [class*="-panel"] { padding: 12px !important; }
+
+  /* Hide desktop-only decorative elements */
+  [class*="-illustration"], [class*="-hero-img"] { display: none !important; }
+}
+
+/* Smooth scrolling & box-sizing globally */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+img { max-width: 100%; height: auto; }

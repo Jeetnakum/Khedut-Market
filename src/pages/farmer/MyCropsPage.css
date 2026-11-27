@@ -692,3 +692,23 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ===== RESPONSIVE: MyCropsPage ===== */
+@media (max-width: 768px) {
+  .mc-page-wrapper { padding: 0 0 80px; }
+  .mc-header-bar { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+  .mc-header-bar h1 { font-size: 1.1rem; }
+  .mc-controls-row { flex-wrap: wrap; gap: 8px; }
+  .mc-search-box { width: 100%; }
+  .mc-cards-grid { grid-template-columns: 1fr; gap: 12px; padding: 10px; }
+  .mc-card { width: 100%; }
+  .mc-card-top-row { flex-direction: row; gap: 10px; }
+  .mc-card-img { width: 72px; height: 72px; border-radius: 8px; }
+  .mc-card-actions { flex-direction: row; gap: 8px; }
+  .mc-btn-edit, .mc-btn-delete, .mc-btn-boost { flex: 1; font-size: 0.75rem; padding: 7px; }
+  .mc-stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .mc-filter-tabs { overflow-x: auto; white-space: nowrap; gap: 6px; }
+  .mc-cards-grid { padding: 8px; }
+}

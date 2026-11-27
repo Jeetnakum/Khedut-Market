@@ -221,3 +221,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== RESPONSIVE: FeaturedCrops ===== */
+@media (max-width: 768px) {
+  .featured-pdf1 { padding: 20px 14px; }
+  .featured-pdf1__header { flex-direction: column; gap: 8px; align-items: flex-start; }
+  .featured-pdf1__grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .featured-pdf1__card { width: 100%; }
+  .featured-pdf1__card-img { height: 140px; }
+}
+@media (max-width: 480px) {
+  .featured-pdf1__grid { grid-template-columns: 1fr; }
+}

@@ -706,3 +706,20 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ===== RESPONSIVE: FarmerMessagesPage ===== */
+@media (max-width: 768px) {
+  .fmp-page { padding: 0 0 80px; }
+  .fmp-layout { flex-direction: column; height: auto; }
+  .fmp-sidebar { width: 100%; max-height: 220px; overflow-y: auto; border-right: none; border-bottom: 1px solid #e2e8f0; }
+  .fmp-chat-panel { width: 100%; min-height: 400px; }
+  .fmp-chat-header { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; }
+  .fmp-input-row { gap: 6px; padding: 8px 10px; }
+  .fmp-input-row input { font-size: 0.85rem; }
+  .fmp-conv-item { padding: 8px 10px; }
+}
+@media (max-width: 480px) {
+  .fmp-sidebar { max-height: 180px; }
+  .fmp-bubble { max-width: 90%; }
+  .fmp-bubble-text { font-size: 0.82rem; }
+}

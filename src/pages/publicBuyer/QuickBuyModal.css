@@ -489,3 +489,17 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+/* ===== RESPONSIVE: QuickBuyModal ===== */
+@media (max-width: 768px) {
+  .qbm-overlay { align-items: flex-end; padding: 0; }
+  .qbm-modal { width: 100%; max-width: 100%; border-radius: 20px 20px 0 0; max-height: 92vh; overflow-y: auto; }
+  .qbm-header { padding: 14px 16px; }
+  .qbm-body { padding: 14px 16px; }
+  .qbm-qty-row { flex-direction: row; gap: 8px; }
+  .qbm-qty-btn { width: 36px; height: 36px; font-size: 1.2rem; }
+  .qbm-footer { flex-direction: column; gap: 8px; padding: 14px 16px; }
+  .qbm-btn-cancel, .qbm-btn-primary { width: 100%; }
+  .qbm-address-fields { grid-template-columns: 1fr; gap: 8px; }
+  .qbm-payment-methods { grid-template-columns: 1fr; gap: 8px; }
+}

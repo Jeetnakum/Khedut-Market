@@ -7,6 +7,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/layout/ProtectedRoute';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 // Public Pages
 import HomePage from './pages/public/HomePage';
@@ -15,6 +16,7 @@ import CropDetailPage from './pages/public/CropDetailPage';
 import PricesPage from './pages/public/PricesPage';
 import LoginPage from './pages/public/LoginPage';
 import AboutPage from './pages/public/AboutPage';
+import NotFoundPage from './pages/public/NotFoundPage';
 
 // Farmer Pages
 import FarmerDashboard from './pages/farmer/FarmerDashboard';
@@ -100,6 +102,8 @@ function AppContent() {
         <Route path="/admin/dashboard" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
         <Route path="/admin/users" element={<ProtectedRoute role="admin"><UserVerificationPage /></ProtectedRoute>} />
         <Route path="/admin/apmc-rates" element={<ProtectedRoute role="admin"><ApmcModerationPage /></ProtectedRoute>} />
+        {/* Catch-all 404 Route */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Footer />
     </>
@@ -111,7 +115,9 @@ function App() {
     <Router>
       <LanguageProvider>
         <AuthProvider>
-          <AppContent />
+          <ErrorBoundary>
+            <AppContent />
+          </ErrorBoundary>
         </AuthProvider>
       </LanguageProvider>
     </Router>

@@ -179,6 +179,10 @@ const CropDetailPage = () => {
                 src={photos[activePhotoIdx].src}
                 alt="Crop"
                 className="cd-gallery__img"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/crops/cotton.jpg';
+                }}
               />
               <div className="cd-gallery__label">
                 {lang === 'gu' ? photos[activePhotoIdx].labelGu : photos[activePhotoIdx].labelEn}
@@ -196,7 +200,14 @@ const CropDetailPage = () => {
                   className={`cd-thumb-btn ${activePhotoIdx === idx ? 'active' : ''}`}
                   onClick={() => setActivePhotoIdx(idx)}
                 >
-                  <img src={p.src} alt="" />
+                  <img
+                    src={p.src}
+                    alt=""
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/crops/cotton.jpg';
+                    }}
+                  />
                   <span className="thumb-idx">{idx + 1}</span>
                 </button>
               ))}

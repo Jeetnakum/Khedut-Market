@@ -275,7 +275,14 @@ const FarmerDashboard = () => {
                 {RECENT_CROPS.map((crop) => (
                   <div key={crop.id} className="fd-crop-item">
                     <div className="fd-ci-img-wrap">
-                      <img src={crop.img} alt={crop.nameGu} />
+                      <img
+                        src={crop.img}
+                        alt={crop.nameGu}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/crops/cotton.jpg';
+                        }}
+                      />
                       <span className="fd-ci-grade">{crop.grade}</span>
                     </div>
 

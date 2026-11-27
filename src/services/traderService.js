@@ -898,6 +898,18 @@ export const INITIAL_TRADER_PROFILE = {
 // LocalStorage Persistence Helpers
 // ============================================================
 
+// Data version: bump to flush all stale localStorage on deploy
+const DATA_VERSION = 'kbv3';
+const VERSION_KEY = 'kb_data_version';
+(function flushStaleData() {
+  try {
+    if (localStorage.getItem(VERSION_KEY) !== DATA_VERSION) {
+      Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+      localStorage.setItem(VERSION_KEY, DATA_VERSION);
+    }
+  } catch (e) { /* silent */ }
+})();
+
 function loadData(key, fallback) {
   try {
     const raw = localStorage.getItem(key);

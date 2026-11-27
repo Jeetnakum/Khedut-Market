@@ -232,7 +232,15 @@ const PublicBuyerBrowsePage = () => {
                 
                 {/* Media Image Header */}
                 <div className="pbb-crop-img-wrap">
-                  <img src={cropImage} alt={crop.titleGu} className="pbb-crop-real-img" />
+                  <img
+                    src={cropImage}
+                    alt={crop.titleGu}
+                    className="pbb-crop-real-img"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/crops/wheat.jpg';
+                    }}
+                  />
                   <span className="pbb-crop-badge">{isGu ? crop.badgeGu : crop.badgeEn}</span>
                   {crop.organic && (
                     <span className="pbb-crop-organic">🌱 {isGu ? 'ઓર્ગેનિક' : 'Organic'}</span>

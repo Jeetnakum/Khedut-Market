@@ -64,9 +64,22 @@ const CROPS_LIST = [
 
 const LoginPage = () => {
   const [searchParams] = useSearchParams();
-  const { login } = useAuth();
+  const { login, switchRole } = useAuth();
   const { lang } = useLanguage();
   const navigate = useNavigate();
+
+  const handleQuickDemo = (demoRole) => {
+    switchRole(demoRole);
+    toast.success(
+      lang === 'gu'
+        ? `ડેમો ${demoRole === 'farmer' ? 'ખેડૂત' : demoRole === 'trader' ? 'વેપારી' : demoRole === 'publicBuyer' ? 'નાગરિક ખરીદદાર' : 'એડમિન'} પ્રોફાઇલ સક્રિય થઈ! 🎉`
+        : `Switched to Demo ${demoRole.toUpperCase()} profile! 🎉`
+    );
+    if (demoRole === 'farmer') navigate('/farmer/dashboard');
+    else if (demoRole === 'trader') navigate('/buyer/dashboard');
+    else if (demoRole === 'publicBuyer') navigate('/public-buyer/dashboard');
+    else navigate('/admin/dashboard');
+  };
 
   // Tabs: 'register' or 'login'
   const [tab, setTab] = useState(searchParams.get('tab') === 'login' ? 'login' : 'register');
@@ -329,6 +342,48 @@ const LoginPage = () => {
                 ? 'માત્ર ૩ સરળ પગલાંમાં તમારી પ્રોફાઇલ પૂર્ણ કરો અને ગુજરાતના સૌથી મોટા એગ્રી નેટવર્કમાં પ્રવેશ કરો.'
                 : 'Complete your profile in 3 simple steps to join Gujarat’s largest agricultural network.'}
             </p>
+          </div>
+
+          {/* Quick Demo Access Bar for Evaluation / Submission */}
+          <div className="lp-eval-demo-box">
+            <div className="lp-edb-header">
+              <span className="lp-edb-tag">🎓 {lang === 'gu' ? 'પ્રોજેક્ટ ઇવેલ્યુએશન ડેમો' : 'Project Demo Portals'}</span>
+              <span className="lp-edb-sub">{lang === 'gu' ? 'સીધા ૧-ક્લિકથી પોર્ટલ ચકાસો:' : '1-Click Direct Portal Access:'}</span>
+            </div>
+            <div className="lp-edb-grid">
+              <button
+                type="button"
+                className="lp-edb-btn farmer"
+                onClick={() => handleQuickDemo('farmer')}
+                title="Login as Verified Farmer"
+              >
+                🌾 {lang === 'gu' ? 'ખેડૂત પોર્ટલ' : 'Farmer Portal'}
+              </button>
+              <button
+                type="button"
+                className="lp-edb-btn trader"
+                onClick={() => handleQuickDemo('trader')}
+                title="Login as Licensed Trader"
+              >
+                🏢 {lang === 'gu' ? 'વેપારી પોર્ટલ' : 'Trader Portal'}
+              </button>
+              <button
+                type="button"
+                className="lp-edb-btn buyer"
+                onClick={() => handleQuickDemo('publicBuyer')}
+                title="Login as Public Buyer"
+              >
+                🛒 {lang === 'gu' ? 'ગ્રાહક પોર્ટલ' : 'Buyer Portal'}
+              </button>
+              <button
+                type="button"
+                className="lp-edb-btn admin"
+                onClick={() => handleQuickDemo('admin')}
+                title="Login as APMC Admin"
+              >
+                🛡️ {lang === 'gu' ? 'એડમિન' : 'Admin'}
+              </button>
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="lp-form">

@@ -569,3 +569,36 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 680px) {
+  .pp-header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pp-header-actions {
+    width: 100%;
+  }
+  .pp-btn-wa, .pp-btn-export {
+    flex: 1;
+    text-align: center;
+  }
+  .pp-filter-col {
+    min-width: 100%;
+  }
+  .pp-chart-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .pp-chart-stat-item {
+    flex: 1;
+    text-align: center;
+  }
+  .callout-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .callout-btn-orange, .callout-btn-outline {
+    width: 100%;
+    text-align: center;
+  }
+}

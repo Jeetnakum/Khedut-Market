@@ -525,6 +525,10 @@ const BrowseMarketPage = () => {
                         src={crop.images?.[0] || '/crops/cotton.jpg'}
                         alt={title}
                         className="bmp-cc-img"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/crops/cotton.jpg';
+                        }}
                       />
                       <span className="bmp-cc-badge">
                         {isGu

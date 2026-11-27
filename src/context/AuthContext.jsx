@@ -96,8 +96,11 @@ export const AuthProvider = ({ children }) => {
         role: 'admin',
       };
     }
+    const tokenVal = localStorage.getItem('km_token') || ('demo_' + newRole + '_token');
     setUser(updated);
+    setToken(tokenVal);
     localStorage.setItem('km_user', JSON.stringify(updated));
+    localStorage.setItem('km_token', tokenVal);
   };
 
   return (

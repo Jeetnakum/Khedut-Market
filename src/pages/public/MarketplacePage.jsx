@@ -739,10 +739,8 @@ const MarketplacePage = () => {
                       className="mkt-card__image"
                       loading="lazy"
                       onError={(e) => {
-                        // Fallback to online image or clean container
-                        if (e.target.src !== crop.onlineImage) {
-                          e.target.src = crop.onlineImage;
-                        }
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/crops/wheat.jpg';
                       }}
                     />
 
@@ -910,7 +908,14 @@ const MarketplacePage = () => {
 
             <div className="mkt-modal-header">
               <div className="mkt-modal-img-wrap">
-                <img src={activeModalCrop.image} alt={activeModalCrop.titleGu} />
+                <img
+                  src={activeModalCrop.image}
+                  alt={activeModalCrop.titleGu}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/crops/wheat.jpg';
+                  }}
+                />
               </div>
               <div className="mkt-modal-header-info">
                 <span className={`mkt-card__grade-badge ${activeModalCrop.badgeClass}`}>

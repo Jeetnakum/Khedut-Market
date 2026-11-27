@@ -572,15 +572,18 @@ Digital Seal: Sealed by APMC Digital System.
                       </p>
 
                       {/* Sub-badge if present */}
-                      {(msg.badge || msg.offerBadge || msg.digitalSign) && (
-                        <div className="bubble-status-tag">
-                          <span>
-                            {isGu
-                              ? (msg.badgeGu || msg.badge || msg.offerBadgeGu || msg.offerBadge || msg.digitalSignGu || msg.digitalSign)
-                              : (msg.badgeEn || msg.offerBadgeEn || msg.digitalSignEn || msg.badge || msg.offerBadge || msg.digitalSign)}
-                          </span>
-                        </div>
-                      )}
+                      {(msg.badge || msg.offerBadge || msg.digitalSign) && (() => {
+                        const badgeVal = isGu
+                          ? (msg.badgeGu || msg.badge || msg.offerBadgeGu || msg.offerBadge || msg.digitalSignGu || msg.digitalSign)
+                          : (msg.badgeEn || msg.offerBadgeEn || msg.digitalSignEn || msg.badge || msg.offerBadge || msg.digitalSign);
+                        const badgeStr = typeof badgeVal === 'string' ? badgeVal : (badgeVal ? String(badgeVal) : '');
+                        if (!badgeStr) return null;
+                        return (
+                          <div className="bubble-status-tag">
+                            <span>{badgeStr}</span>
+                          </div>
+                        );
+                      })()}
 
                       {/* Attachments preview */}
                       {msg.attachment && (

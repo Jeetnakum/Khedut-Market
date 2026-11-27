@@ -153,6 +153,10 @@ const CropOfferPage = () => {
                 src={crop.images?.[activeImageIdx] || '/crops/cotton.jpg'}
                 alt={cropTitle}
                 className="cop-main-img"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/crops/cotton.jpg';
+                }}
               />
               <span className="cop-img-label">
                 📷 {activeImageIdx === 0

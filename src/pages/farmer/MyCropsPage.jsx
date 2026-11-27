@@ -273,7 +273,14 @@ const MyCropsPage = () => {
               <div className="mc-card-top-row">
                 {/* Left Thumbnail with Grade */}
                 <div className="mc-thumb-wrap">
-                  <img src={crop.img} alt={crop.nameGu} />
+                  <img
+                    src={crop.img}
+                    alt={crop.nameGu}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/crops/cotton.jpg';
+                    }}
+                  />
                   <span className={`mc-card-status-badge ${crop.status}`}>
                     {crop.status === 'active' && (lang === 'gu' ? '● સક્રિય (Active)' : '● Active')}
                     {crop.status === 'negotiating' && (lang === 'gu' ? '💬 વાતચીત ચાલુ' : '💬 In Negotiation')}

@@ -111,7 +111,15 @@ const FeaturedCrops = () => {
             <div key={crop._id} className="fc-card">
               
               <div className="fc-card__image-wrap">
-                <img src={crop.image} alt={lang === 'gu' ? crop.titleGu : crop.titleEn} className="fc-card__image" />
+                <img
+                  src={crop.image}
+                  alt={lang === 'gu' ? crop.titleGu : crop.titleEn}
+                  className="fc-card__image"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/crops/wheat.jpg';
+                  }}
+                />
                 <span className="fc-card__badge">
                   ● {lang === 'gu' ? crop.tagGu : crop.tagEn}
                 </span>

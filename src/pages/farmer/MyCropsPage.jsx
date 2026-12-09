@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatDigits } from '../../utils/numberUtils';
+import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
 import toast from 'react-hot-toast';
 import './MyCropsPage.css';
 
@@ -242,9 +243,12 @@ const MyCropsPage = () => {
 
           <div className="mc-select-group">
             <select value={mandiFilter} onChange={(e) => setMandiFilter(e.target.value)} className="mc-filter-select">
-              <option value="all">{lang === 'gu' ? 'ગોંડલ APMC (Gondal)' : 'Gondal APMC'}</option>
-              <option value="rajkot">{lang === 'gu' ? 'રાજકોટ APMC (Rajkot)' : 'Rajkot APMC'}</option>
-              <option value="unjha">{lang === 'gu' ? 'ઊંઝા APMC (Unjha)' : 'Unjha APMC'}</option>
+              <option value="all">{lang === 'gu' ? 'બધા APMC યાર્ડ (૩૩ જિલ્લા)' : 'All APMC Yards (33 Districts)'}</option>
+              {GUJARAT_DISTRICTS.map((d) => (
+                <option key={d.district} value={d.district.toLowerCase()}>
+                  {lang === 'gu' ? (d.apmcGu || `${d.gu} APMC`) : (d.apmcEn || `${d.district} APMC`)}
+                </option>
+              ))}
             </select>
 
             <select value={gradeFilter} onChange={(e) => setGradeFilter(e.target.value)} className="mc-filter-select">

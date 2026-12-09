@@ -1,33 +1,42 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { publicBuyerService } from '../../services/publicBuyerService';
+import {
+  getUserProfile,
+  updateProfile,
+  getAddresses,
+  addAddress as addAddressApi,
+  deleteAddress as deleteAddressApi,
+  setDefaultAddress as setDefaultAddressApi,
+} from '../../services/api';
 import QuickBuyModal from './QuickBuyModal';
 import toast from 'react-hot-toast';
 import './PublicBuyerProfilePage.css';
 
 const PublicBuyerProfilePage = () => {
-  const { user } = useAuth();
-  const { lang, formatPrice, formatNumber } = useLanguage();
+  const { user, updateUser } = useAuth();
+  const { lang, formatPrice } = useLanguage();
   const isGu = lang === 'gu';
 
-  const [addresses, setAddresses] = useState(publicBuyerService.getAddresses());
+  const [addresses, setAddresses] = useState(() => user?.addresses || publicBuyerService.getAddresses());
   const [crops] = useState(publicBuyerService.getCrops());
   const [savedIds, setSavedIds] = useState(publicBuyerService.getSavedIds());
 
   // Form states for profile
   const [fullName, setFullName] = useState(user?.name || 'રમેશભાઈ કાંતિલાલ શાહ');
-  const [buyerType, setBuyerType] = useState('family'); // 'family', 'retailer', 'hotel'
-  const [phone] = useState(user?.mobile || '9876543210');
+  const [buyerType, setBuyerType] = useState(user?.buyerType || 'family');
+  const [phone, setPhone] = useState(user?.mobile || '9876543210');
   const [city, setCity] = useState(user?.city || 'અમદાવાદ (Ahmedabad)');
-  const [pincode, setPincode] = useState('382350');
+  const [pincode, setPincode] = useState(user?.pincode || '382350');
+  const [saving, setSaving] = useState(false);
 
   // Add Address Modal
   const [isAddAddrOpen, setIsAddAddrOpen] = useState(false);
-  const [newTag, setNewTag] = useState('ઘર / Family');
-  const [newName, setNewName] = useState('રમેશભાઈ શાહ');
-  const [newPhone, setNewPhone] = useState('9876543210');
+  const [newTag, setNewTag] = useState('ઘર (Home)');
+  const [newName, setNewName] = useState(user?.name || 'રમેશભાઈ શાહ');
+  const [newPhone, setNewPhone] = useState(user?.mobile || '9876543210');
   const [newAddressLine, setNewAddressLine] = useState('');
   const [newCity, setNewCity] = useState('અમદાવાદ');
   const [newPincode, setNewPincode] = useState('382350');
@@ -36,14 +45,56 @@ const PublicBuyerProfilePage = () => {
   const [selectedCrop, setSelectedCrop] = useState(null);
   const [isBuyModalOpen, setIsBuyModalOpen] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    const loadData = async () => {
+      try {
+        const [profRes, addrRes] = await Promise.all([getUserProfile(), getAddresses()]);
+        const u = profRes.data?.user;
+        if (active && u) {
+          setFullName(u.name || '');
+          setBuyerType(u.buyerType || 'family');
+          setPhone(u.mobile || '');
+          setCity(u.city || u.district || '');
+          setPincode(u.pincode || '');
+          updateUser(u);
+        }
+        if (active && Array.isArray(addrRes.data?.addresses)) {
+          setAddresses(addrRes.data.addresses);
+        }
+      } catch {
+        /* fallback safely */
+      }
+    };
+    loadData();
+    return () => { active = false; };
+  }, [updateUser]);
+
   const savedCropsList = crops.filter(c => savedIds.includes(c.id));
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    toast.success(isGu ? 'પ્રોફાઇલ વિગતો સફળતાપૂર્વક અપડેટ થઈ! ✅' : 'Profile updated successfully! ✅');
+    try {
+      setSaving(true);
+      const res = await updateProfile({
+        name: fullName.trim(),
+        nameEn: fullName.trim(),
+        buyerType,
+        city,
+        pincode,
+      });
+      if (res.data?.user) {
+        updateUser(res.data.user);
+      }
+      toast.success(isGu ? 'પ્રોફાઇલ વિગતો MongoDB માં સફળતાપૂર્વક સેવ થઈ! ✅' : 'Profile saved to MongoDB! ✅');
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'પ્રોફાઇલ સેવ કરવામાં ભૂલ' : 'Failed to update profile'));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleAddNewAddress = (e) => {
+  const handleAddNewAddress = async (e) => {
     e.preventDefault();
     if (!newAddressLine.trim()) {
       toast.error(isGu ? 'કૃપા કરીને સંપૂર્ણ સરનામું દાખલ કરો' : 'Please enter full address');
@@ -60,27 +111,45 @@ const PublicBuyerProfilePage = () => {
       city: newCity,
       cityEn: newCity,
       pincode: newPincode,
-      state: 'ગુજરાત (Gujarat)',
+      state: 'Gujarat',
     };
-    const updated = publicBuyerService.addAddress(newAddrObj);
-    setAddresses(updated);
-    setIsAddAddrOpen(false);
-    setNewAddressLine('');
-    toast.success(isGu ? 'નવું ડિલિવરી સરનામું ઉમેરાયું! 📍' : 'New delivery address added! 📍');
-  };
-
-  const handleDeleteAddress = (id) => {
-    if (window.confirm(isGu ? 'શું તમે આ સરનામું હટાવવા માંગો છો?' : 'Delete this address?')) {
-      const updated = publicBuyerService.deleteAddress(id);
-      setAddresses(updated);
-      toast.success(isGu ? 'સરનામું હટાવી દેવામાં આવ્યું' : 'Address removed');
+    try {
+      const res = await addAddressApi(newAddrObj);
+      if (Array.isArray(res.data?.addresses)) {
+        setAddresses(res.data.addresses);
+      }
+      setIsAddAddrOpen(false);
+      setNewAddressLine('');
+      toast.success(isGu ? 'નવું ડિલિવરી સરનામું MongoDB માં ઉમેરાયું! 📍' : 'New delivery address saved to MongoDB! 📍');
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'સરનામું ઉમેરવામાં ભૂલ' : 'Failed to add address'));
     }
   };
 
-  const handleSetDefault = (id) => {
-    const updated = publicBuyerService.setDefaultAddress(id);
-    setAddresses(updated);
-    toast.success(isGu ? 'પ્રાથમિક સરનામું સેટ થઈ ગયું' : 'Set as default address');
+  const handleDeleteAddress = async (id) => {
+    if (window.confirm(isGu ? 'શું તમે આ સરનામું હટાવવા માંગો છો?' : 'Delete this address?')) {
+      try {
+        const res = await deleteAddressApi(id);
+        if (Array.isArray(res.data?.addresses)) {
+          setAddresses(res.data.addresses);
+        }
+        toast.success(isGu ? 'સરનામું હટાવી દેવામાં આવ્યું' : 'Address removed');
+      } catch (err) {
+        toast.error(err.response?.data?.message || (isGu ? 'હટાવવામાં ભૂલ' : 'Failed to delete address'));
+      }
+    }
+  };
+
+  const handleSetDefault = async (id) => {
+    try {
+      const res = await setDefaultAddressApi(id);
+      if (Array.isArray(res.data?.addresses)) {
+        setAddresses(res.data.addresses);
+      }
+      toast.success(isGu ? 'પ્રાથમિક સરનામું સેટ થઈ ગયું' : 'Set as default address');
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'અપડેટ કરવામાં ભૂલ' : 'Failed to set default'));
+    }
   };
 
   const handleRemoveSavedCrop = (cropId) => {
@@ -202,8 +271,8 @@ const PublicBuyerProfilePage = () => {
               <strong>{isGu ? 'ફેબ્રુઆરી ૨૦૨૫ (૧ વર્ષથી વધુ)' : 'February 2025 (Active)'}</strong>
             </div>
 
-            <button type="submit" className="pbpr-btn-save">
-              💾 {isGu ? 'પ્રોફાઇલ સાચવો (Save Changes)' : 'Save Changes'}
+            <button type="submit" className="pbpr-btn-save" disabled={saving}>
+              💾 {saving ? (isGu ? 'સેવ થાય છે...' : 'Saving...') : (isGu ? 'પ્રોફાઇલ સાચવો (Save Changes)' : 'Save Changes')}
             </button>
 
           </form>
@@ -226,8 +295,10 @@ const PublicBuyerProfilePage = () => {
           </div>
 
           <div className="pbpr-addr-list">
-            {addresses.map((addr) => (
-              <div key={addr.id} className={`pbpr-addr-item ${addr.isDefault ? 'default' : ''}`}>
+            {addresses.map((addr) => {
+              const addrKey = addr._id || addr.id;
+              return (
+              <div key={addrKey} className={`pbpr-addr-item ${addr.isDefault ? 'default' : ''}`}>
                 <div className="pbpr-addr-item-top">
                   <div className="flex items-center gap-2">
                     <strong className="pbpr-addr-tag">{isGu ? addr.tagGu : addr.tagEn}</strong>
@@ -240,7 +311,7 @@ const PublicBuyerProfilePage = () => {
                       <button 
                         type="button" 
                         className="pbpr-addr-btn set-def"
-                        onClick={() => handleSetDefault(addr.id)}
+                        onClick={() => handleSetDefault(addrKey)}
                       >
                         {isGu ? 'પ્રાથમિક બનાવો' : 'Set Default'}
                       </button>
@@ -248,7 +319,7 @@ const PublicBuyerProfilePage = () => {
                     <button 
                       type="button" 
                       className="pbpr-addr-btn delete"
-                      onClick={() => handleDeleteAddress(addr.id)}
+                      onClick={() => handleDeleteAddress(addrKey)}
                     >
                       🗑️
                     </button>
@@ -263,7 +334,8 @@ const PublicBuyerProfilePage = () => {
                   {isGu ? addr.addressLine : (addr.addressLineEn || addr.addressLine)}, {isGu ? addr.city : (addr.cityEn || addr.city)} - {addr.pincode}
                 </p>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Quick Help box */}

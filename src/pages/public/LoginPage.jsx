@@ -2,65 +2,10 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { sendOtp, verifyOtp, registerUser } from '../../services/api';
+import { useGujaratLocation } from '../../hooks/useGujaratLocation';
 import toast from 'react-hot-toast';
 import './LoginPage.css';
-
-const DISTRICT_TALUKA_MAP = {
-  'Rajkot': {
-    gu: 'રાજકોટ (Rajkot)',
-    talukas: [
-      { val: 'Jetpur', gu: 'જેતપુર (Jetpur)', en: 'Jetpur' },
-      { val: 'Gondal', gu: 'ગોંડલ (Gondal)', en: 'Gondal' },
-      { val: 'Rajkot', gu: 'રાજકોટ (Rajkot)', en: 'Rajkot' },
-      { val: 'Dhoraji', gu: 'ધોરાજી (Dhoraji)', en: 'Dhoraji' },
-      { val: 'Kotda', gu: 'કોટડા સાંગાણી (Kotda Sangani)', en: 'Kotda Sangani' },
-    ],
-  },
-  'Mehsana': {
-    gu: 'મહેસાણા (Mehsana)',
-    talukas: [
-      { val: 'Unjha', gu: 'ઊંઝા (Unjha)', en: 'Unjha' },
-      { val: 'Visnagar', gu: 'વિસનગર (Visnagar)', en: 'Visnagar' },
-      { val: 'Kadi', gu: 'કડી (Kadi)', en: 'Kadi' },
-      { val: 'Mehsana', gu: 'મહેસાણા (Mehsana)', en: 'Mehsana' },
-    ],
-  },
-  'Junagadh': {
-    gu: 'જૂનાગઢ (Junagadh)',
-    talukas: [
-      { val: 'Junagadh', gu: 'જૂનાગઢ (Junagadh)', en: 'Junagadh' },
-      { val: 'Keshod', gu: 'કેશોદ (Keshod)', en: 'Keshod' },
-      { val: 'Mangrol', gu: 'માંગરોળ (Mangrol)', en: 'Mangrol' },
-      { val: 'Visavadar', gu: 'વિસાવદર (Visavadar)', en: 'Visavadar' },
-    ],
-  },
-  'Banaskantha': {
-    gu: 'બનાસકાંઠા (Banaskantha)',
-    talukas: [
-      { val: 'Deesa', gu: 'ડીસા (Deesa)', en: 'Deesa' },
-      { val: 'Palanpur', gu: 'પાલનપુર (Palanpur)', en: 'Palanpur' },
-      { val: 'Vav', gu: 'વાવ (Vav)', en: 'Vav' },
-      { val: 'Tharad', gu: 'થરાદ (Tharad)', en: 'Tharad' },
-    ],
-  },
-  'Ahmedabad': {
-    gu: 'અમદાવાદ (Ahmedabad)',
-    talukas: [
-      { val: 'Dhandhuka', gu: 'ધંધૂકા (Dhandhuka)', en: 'Dhandhuka' },
-      { val: 'Dholka', gu: 'ધોળકા (Dholka)', en: 'Dholka' },
-      { val: 'Sanand', gu: 'સાણંદ (Sanand)', en: 'Sanand' },
-    ],
-  },
-};
-
-const CROPS_LIST = [
-  { val: 'Cotton', gu: 'કપાસ (Cotton)', en: 'Cotton' },
-  { val: 'Cumin', gu: 'જીરૂ (Cumin)', en: 'Cumin' },
-  { val: 'Groundnut', gu: 'મગફળી (Groundnut)', en: 'Groundnut' },
-  { val: 'Wheat', gu: 'ઘઉં (Wheat)', en: 'Wheat' },
-  { val: 'Mustard', gu: 'રાયડો (Mustard)', en: 'Mustard' },
-  { val: 'Sesame', gu: 'તલ (Sesame)', en: 'Sesame' },
-];
 
 const LoginPage = () => {
   const [searchParams] = useSearchParams();
@@ -77,15 +22,30 @@ const LoginPage = () => {
       ? 'trader'
       : 'farmer'
   );
-  const [mobile, setMobile] = useState('9825478210');
-  const [otpSent, setOtpSent] = useState(true);
-  const [otp, setOtp] = useState(['5', '8', '2', '9', '1', '0']);
-  const [timer, setTimer] = useState(45);
-  const [fullName, setFullName] = useState('પરેશભાઈ કાનજીભાઈ પટેલ');
-  const [selectedDistrict, setSelectedDistrict] = useState('Rajkot');
-  const [selectedTaluka, setSelectedTaluka] = useState('Jetpur');
-  const [village, setVillage] = useState('નવાગઢ');
-  const [selectedCrops, setSelectedCrops] = useState(['Cotton', 'Cumin', 'Groundnut']);
+  const [mobile, setMobile] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [devOtpHint, setDevOtpHint] = useState('');
+  const [smsDeliveryMode, setSmsDeliveryMode] = useState(null); // 'real' | 'dev_console'
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [timer, setTimer] = useState(0);
+  const [fullName, setFullName] = useState('');
+  const {
+    district: selectedDistrict,
+    setDistrict: setSelectedDistrict,
+    taluka: selectedTaluka,
+    setTaluka: setSelectedTaluka,
+    village,
+    setVillage,
+    handleVillageSelect,
+    villages,
+    villageOptions,
+    loadingVillages,
+    isManualVillage,
+    setIsManualVillage,
+    districtOptions,
+    talukaOptions: currentTalukas,
+  } = useGujaratLocation({ initialDistrict: 'Rajkot', initialTaluka: 'Jetpur', initialVillage: '' });
   const [termsAgreed, setTermsAgreed] = useState(true);
   const [loading, setLoading] = useState(false);
 
@@ -108,73 +68,72 @@ const LoginPage = () => {
     if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
   }
 
-  const handleQuickDemo = (demoRole) => {
-    const demoUsers = {
-      farmer: {
-        _id: 'farmer_1',
-        name: 'રમેશભાઈ કાનજીભાઈ પટેલ',
-        nameEn: 'Rameshbhai K. Patel',
-        role: 'farmer',
-        mobile: '9825478210',
-        district: 'Rajkot',
-        taluka: 'Jetpur',
-        village: 'નવાગઢ (Navagadh)',
-        farmerId: '#KB-GUJ-8841',
-        verified712: true,
-        rating: 4.9,
-      },
-      trader: {
-        _id: 'trader_1',
-        name: 'શ્રી જીનિંગ એન્ડ પ્રોસેસિંગ ઇન્ડસ્ટ્રીઝ',
-        nameEn: 'Shree Ginning & Processing Industries',
-        proprietor: 'હસમુખભાઈ પૂનીતભાઈ પટેલ',
-        role: 'trader',
-        mobile: '9825499999',
-        district: 'Rajkot',
-        taluka: 'Gondal',
-        licenseNo: '#RJT-421',
-        gstin: '24AAACS1234F1Z8',
-        verified: true,
-      },
-      publicBuyer: {
-        _id: 'buyer_public_1',
-        name: 'રમેશભાઈ કાંતિલાલ શાહ',
-        nameEn: 'Rameshbhai K. Shah',
-        role: 'publicBuyer',
-        buyerType: 'family',
-        mobile: '9876543210',
-        district: 'Ahmedabad',
-        city: 'અમદાવાદ (Ahmedabad)',
-        verified: true,
-      },
-      admin: {
-        _id: 'admin_1',
-        name: 'APMC એડમિનિસ્ટ્રેટર',
-        role: 'admin',
-      },
-    };
-    const demoUser = demoUsers[demoRole];
-    const demoToken = 'demo_' + demoRole + '_token_' + Date.now();
-    login(demoToken, demoUser);
-    toast.success(
-      lang === 'gu'
-        ? `ડેમો ${demoRole === 'farmer' ? 'ખેડૂત' : demoRole === 'trader' ? 'વેપારી' : demoRole === 'publicBuyer' ? 'નાગરિક ખરીદદાર' : 'એડમિન'} પ્રોફાઇલ સક્રિય થઈ! 🎉`
-        : `Switched to Demo ${demoRole.toUpperCase()} profile! 🎉`
-    );
-    if (demoRole === 'farmer') navigate('/farmer/dashboard');
-    else if (demoRole === 'trader') navigate('/buyer/dashboard');
-    else if (demoRole === 'publicBuyer') navigate('/public-buyer/dashboard');
-    else navigate('/admin/dashboard');
+  const navigateByRole = (userRole) => {
+    if (userRole === 'farmer') navigate('/farmer/dashboard');
+    else if (userRole === 'trader') navigate('/buyer/dashboard');
+    else if (userRole === 'publicBuyer') navigate('/public-buyer/dashboard');
+    else if (userRole === 'admin') navigate('/admin/dashboard');
+    else navigate('/');
   };
 
-  const handleSendOtp = () => {
-    if (mobile.length !== 10) {
+  const handleSendOtp = async () => {
+    if (!/^\d{10}$/.test(mobile)) {
       toast.error(lang === 'gu' ? 'કૃપા કરીને ૧૦ અંકનો સાચો મોબાઇલ નંબર દાખલ કરો' : 'Please enter valid 10-digit mobile number');
       return;
     }
-    setOtpSent(true);
-    setTimer(60);
-    toast.success(lang === 'gu' ? `OTP +91 ${mobile} પર મોકલાઈ ગયો છે` : `OTP sent to +91 ${mobile}`);
+    try {
+      setSendingOtp(true);
+      const res = await sendOtp(mobile);
+      setOtpSent(true);
+      setTimer(30);
+      setOtp(['', '', '', '', '', '']);
+      if (res.data?.smsSent) {
+        const isVoice = String(res.data?.provider || '').includes('voice');
+        setSmsDeliveryMode(isVoice ? 'voice' : 'real');
+        setDevOtpHint('');
+        toast.success(
+          isVoice
+            ? (lang === 'gu'
+                ? `📞 +91 ${mobile} પર OTP કૉલ આવી રહ્યો છે! કૉલ ઉપાડીને ૬-અંક સાંભળો.`
+                : `📞 OTP Voice Call is ringing on +91 ${mobile}! Answer the call to hear your 6-digit OTP.`)
+            : (lang === 'gu'
+                ? `📲 +91 ${mobile} પર રિયલ SMS OTP મોકલવામાં આવ્યો છે! તમારો ફોન ચેક કરો.`
+                : `📲 Real SMS OTP sent to +91 ${mobile}! Please check your phone.`),
+          { duration: 7000 }
+        );
+      } else {
+        const receivedOtp = res.data?.otp || '';
+        setSmsDeliveryMode('dev_console');
+        setDevOtpHint(receivedOtp);
+        toast.success(
+          receivedOtp
+            ? (lang === 'gu'
+                ? `OTP +91 ${mobile} માટે જનરેટ થયો (Dev OTP: ${receivedOtp})`
+                : `OTP generated for +91 ${mobile} (Dev OTP: ${receivedOtp})`)
+            : (lang === 'gu' ? `OTP +91 ${mobile} પર મોકલાઈ ગયો છે` : `OTP sent to +91 ${mobile}`),
+          { duration: 7000 }
+        );
+      }
+      setTimeout(() => otpRefs.current[0]?.focus(), 100);
+    } catch (err) {
+      const errMsg =
+        err.response?.data?.message ||
+        (err.request
+          ? (lang === 'gu' ? 'સર્વર સાથે સંપર્ક થઈ શક્યો નથી (Port 5000 બંધ છે)' : 'Cannot reach server (Backend offline)')
+          : (lang === 'gu' ? 'OTP મોકલવામાં ભૂલ થઈ' : 'Failed to send OTP'));
+      toast.error(errMsg);
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleOtpPaste = (e) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (pasted.length === 6) {
+      e.preventDefault();
+      setOtp(pasted.split(''));
+      otpRefs.current[5]?.focus();
+    }
   };
 
   const handleOtpChange = (val, idx) => {
@@ -193,16 +152,19 @@ const LoginPage = () => {
     }
   };
 
-  const toggleCrop = (c) => {
-    setSelectedCrops(prev =>
-      prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]
-    );
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (mobile.length !== 10) {
+    if (!/^\d{10}$/.test(mobile)) {
       toast.error(lang === 'gu' ? '૧૦ અંકનો મોબાઇલ નંબર દાખલ કરો' : 'Enter 10-digit mobile number');
+      return;
+    }
+    if (!otpSent) {
+      toast.error(lang === 'gu' ? 'પહેલા "ઓટીપી મોકલો" બટન પર ક્લિક કરો' : 'Please click Send OTP first');
+      return;
+    }
+    const otpCode = otp.join('');
+    if (!/^\d{6}$/.test(otpCode)) {
+      toast.error(lang === 'gu' ? 'કૃપા કરીને ૬-અંકનો OTP દાખલ કરો' : 'Please enter 6-digit OTP');
       return;
     }
     if (tab === 'register' && !fullName.trim()) {
@@ -214,37 +176,45 @@ const LoginPage = () => {
       return;
     }
 
-    setLoading(true);
-    setTimeout(() => {
-      const mockToken = 'jwt_token_' + Date.now();
-      const mockUser = {
-        _id: 'user_1',
-        name: tab === 'register' ? fullName : (role === 'farmer' ? 'પરેશભાઈ પટેલ' : role === 'publicBuyer' ? 'રમેશભાઈ શાહ' : 'રાજકોટ ટ્રેડિંગ કંપની'),
-        mobile,
-        role,
-        district: selectedDistrict,
-        taluka: selectedTaluka,
-        village,
-      };
-      login(mockToken, mockUser);
-      setLoading(false);
-      toast.success(
-        tab === 'register'
-          ? (lang === 'gu' ? 'નોંધણી અને લૉગિન સફળ થયું! 🎉' : 'Registration & Login Successful! 🎉')
-          : (lang === 'gu' ? 'સફળતાપૂર્વક લૉગિન થયું! 🎉' : 'Logged in successfully! 🎉')
-      );
-
-      if (role === 'farmer') {
-        navigate('/farmer/dashboard');
-      } else if (role === 'trader') {
-        navigate('/buyer/dashboard');
+    try {
+      setLoading(true);
+      if (tab === 'login') {
+        const res = await verifyOtp(mobile, otpCode);
+        if (res.data?.isNewUser) {
+          setTab('register');
+          toast(lang === 'gu'
+            ? 'આ નંબર રજીસ્ટર નથી — કૃપા કરીને નામ અને વિગતો ભરી રજીસ્ટ્રેશન પૂર્ણ કરો.'
+            : 'Number not registered yet — please complete your name & details to register.');
+          return;
+        }
+        if (res.data?.token && res.data?.user) {
+          login(res.data.token, res.data.user);
+          toast.success(lang === 'gu' ? 'સફળતાપૂર્વક લૉગિન થયું! 🎉' : 'Logged in successfully! 🎉');
+          navigateByRole(res.data.user.role);
+        }
       } else {
-        navigate('/public-buyer/dashboard');
+        const res = await registerUser({
+          name: fullName.trim(),
+          mobile,
+          otp: otpCode,
+          role,
+          district: selectedDistrict,
+          taluka: selectedTaluka,
+          village: village.trim() || selectedTaluka,
+        });
+        if (res.data?.token && res.data?.user) {
+          login(res.data.token, res.data.user);
+          toast.success(lang === 'gu' ? 'નોંધણી અને લૉગિન સફળ થયું! 🎉' : 'Registration & Login Successful! 🎉');
+          navigateByRole(res.data.user.role);
+        }
       }
-    }, 600);
+    } catch (err) {
+      const msg = err.response?.data?.message || (lang === 'gu' ? 'પ્રવેશ નિષ્ફળ ગયો, વિગતો તપાસો' : 'Authentication failed');
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
   };
-
-  const currentTalukas = DISTRICT_TALUKA_MAP[selectedDistrict]?.talukas || [];
 
   return (
     <div className="login-pdf1-wrapper">
@@ -396,51 +366,10 @@ const LoginPage = () => {
             </p>
           </div>
 
-          {/* Quick Demo Access Bar for Evaluation / Submission */}
-          <div className="lp-eval-demo-box">
-            <div className="lp-edb-header">
-              <span className="lp-edb-tag">🎓 {lang === 'gu' ? 'પ્રોજેક્ટ ઇવેલ્યુએશન ડેમો' : 'Project Demo Portals'}</span>
-              <span className="lp-edb-sub">{lang === 'gu' ? 'સીધા ૧-ક્લિકથી પોર્ટલ ચકાસો:' : '1-Click Direct Portal Access:'}</span>
-            </div>
-            <div className="lp-edb-grid">
-              <button
-                type="button"
-                className="lp-edb-btn farmer"
-                onClick={() => handleQuickDemo('farmer')}
-                title="Login as Verified Farmer"
-              >
-                🌾 {lang === 'gu' ? 'ખેડૂત પોર્ટલ' : 'Farmer Portal'}
-              </button>
-              <button
-                type="button"
-                className="lp-edb-btn trader"
-                onClick={() => handleQuickDemo('trader')}
-                title="Login as Licensed Trader"
-              >
-                🏢 {lang === 'gu' ? 'વેપારી પોર્ટલ' : 'Trader Portal'}
-              </button>
-              <button
-                type="button"
-                className="lp-edb-btn buyer"
-                onClick={() => handleQuickDemo('publicBuyer')}
-                title="Login as Public Buyer"
-              >
-                🛒 {lang === 'gu' ? 'ગ્રાહક પોર્ટલ' : 'Buyer Portal'}
-              </button>
-              <button
-                type="button"
-                className="lp-edb-btn admin"
-                onClick={() => handleQuickDemo('admin')}
-                title="Login as APMC Admin"
-              >
-                🛡️ {lang === 'gu' ? 'એડમિન' : 'Admin'}
-              </button>
-            </div>
-          </div>
-
           <form onSubmit={handleSubmit} className="lp-form">
             
-            {/* Role Selection */}
+            {/* Role Selection (Only needed for New Registration; Login detects role from MongoDB) */}
+            {tab === 'register' && (
             <div className="lp-form-group">
               <label className="lp-label">
                 {lang === 'gu' ? 'તમારી ભૂમિકા પસંદ કરો (Select Your Role):' : 'Select Your Role:'}
@@ -508,6 +437,7 @@ const LoginPage = () => {
                 </div>
               </div>
             </div>
+            )}
 
             {/* Mobile Number & OTP */}
             <div className="lp-form-group">
@@ -522,14 +452,27 @@ const LoginPage = () => {
                   className="lp-mobile-field"
                   placeholder={lang === 'gu' ? '૯૮૨૫૪ ૭૮૨૧૦' : '98254 78210'}
                   value={mobile}
-                  onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
+                  onChange={(e) => {
+                    const cleaned = e.target.value.replace(/\D/g, '');
+                    setMobile(cleaned);
+                    if (otpSent) {
+                      setOtpSent(false);
+                      setOtp(['', '', '', '', '', '']);
+                      setDevOtpHint('');
+                      setSmsDeliveryMode(null);
+                      setTimer(0);
+                    }
+                  }}
                 />
                 <button
                   type="button"
                   className="lp-send-otp-btn"
                   onClick={handleSendOtp}
+                  disabled={sendingOtp}
                 >
-                  {lang === 'gu' ? 'ઓટીપી મોકલો' : 'Send OTP'}
+                  {sendingOtp
+                    ? (lang === 'gu' ? 'મોકલાય છે...' : 'Sending...')
+                    : (lang === 'gu' ? 'ઓટીપી મોકલો' : 'Send OTP')}
                 </button>
               </div>
               <span className="lp-field-note">
@@ -549,12 +492,13 @@ const LoginPage = () => {
                   </span>
                 </div>
 
-                <div className="otp-boxes-container">
+                <div className="otp-boxes-container" onPaste={handleOtpPaste}>
                   {otp.map((digit, idx) => (
                     <input
                       key={idx}
                       ref={(el) => (otpRefs.current[idx] = el)}
                       type="text"
+                      inputMode="numeric"
                       maxLength={1}
                       className="otp-box-input"
                       value={digit}
@@ -565,14 +509,28 @@ const LoginPage = () => {
                 </div>
 
                 <div className="otp-feedback-row">
-                  <span className="otp-verified-check">
-                    ✓ {lang === 'gu' ? 'ઓટીપી ચકાસાયેલ છે' : 'OTP Verified'}
-                  </span>
+                  {smsDeliveryMode === 'voice' ? (
+                    <span className="otp-verified-check" style={{ color: '#15803d', fontWeight: 700 }}>
+                      📞 {lang === 'gu' ? `+91 ${mobile} પર OTP ફોન કૉલ આવી રહ્યો છે (સાંભળીને અહીં લખો)` : `Voice OTP call sent to +91 ${mobile} (listen & enter code)`}
+                    </span>
+                  ) : smsDeliveryMode === 'real' ? (
+                    <span className="otp-verified-check" style={{ color: '#15803d', fontWeight: 700 }}>
+                      📲 {lang === 'gu' ? `+91 ${mobile} પર SMS OTP મોકલાયો છે` : `Real SMS OTP sent to +91 ${mobile}`}
+                    </span>
+                  ) : devOtpHint ? (
+                    <span className="otp-verified-check" style={{ color: '#b45309', fontSize: '0.82rem' }}>
+                      ⚙️ {lang === 'gu' ? `Dev Mode OTP (SMS Key વગર): ${devOtpHint}` : `Dev Mode OTP (No SMS key yet): ${devOtpHint}`}
+                    </span>
+                  ) : (
+                    <span className="otp-verified-check" style={{ color: '#64748b' }}>
+                      {lang === 'gu' ? '૬ અંક દાખલ કરો' : 'Enter 6 digits'}
+                    </span>
+                  )}
                   <button
                     type="button"
                     className="otp-resend-btn"
                     onClick={handleSendOtp}
-                    disabled={timer > 0}
+                    disabled={timer > 0 || sendingOtp}
                   >
                     {lang === 'gu' ? 'ફરીથી OTP મોકલો (Resend OTP)' : 'Resend OTP'}
                   </button>
@@ -610,19 +568,15 @@ const LoginPage = () => {
 
                   <div className="location-3grid">
                     <div>
-                      <span className="sub-label">{lang === 'gu' ? 'જિલ્લો (District)' : 'District'}</span>
+                      <span className="sub-label">{lang === 'gu' ? 'જિલ્લો (District - 33)' : 'District (33)'}</span>
                       <select
                         className="lp-select-field"
                         value={selectedDistrict}
-                        onChange={(e) => {
-                          setSelectedDistrict(e.target.value);
-                          const firstTaluka = DISTRICT_TALUKA_MAP[e.target.value]?.talukas[0]?.val || '';
-                          setSelectedTaluka(firstTaluka);
-                        }}
+                        onChange={(e) => setSelectedDistrict(e.target.value)}
                       >
-                        {Object.keys(DISTRICT_TALUKA_MAP).map((k) => (
-                          <option key={k} value={k}>
-                            {lang === 'gu' ? DISTRICT_TALUKA_MAP[k].gu : k}
+                        {districtOptions.map((d) => (
+                          <option key={d.district} value={d.district}>
+                            {lang === 'gu' ? `${d.gu} (${d.district})` : d.district}
                           </option>
                         ))}
                       </select>
@@ -644,43 +598,49 @@ const LoginPage = () => {
                     </div>
 
                     <div>
-                      <span className="sub-label">{lang === 'gu' ? 'ગામ (Village)' : 'Village'}</span>
-                      <input
-                        type="text"
-                        className="lp-village-field"
-                        placeholder={lang === 'gu' ? 'નવાગઢ' : 'Navagadh'}
-                        value={village}
-                        onChange={(e) => setVillage(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Primary Crops Checkboxes */}
-                <div className="lp-form-group">
-                  <div className="crops-label-row">
-                    <label className="lp-label">
-                      {lang === 'gu' ? 'મુખ્ય પાક (Primary Crops Grown)' : 'Primary Crops'}
-                    </label>
-                    <span className="multi-note">
-                      {lang === 'gu' ? 'બહુવિધ પસંદ કરો' : 'Select all that apply'}
-                    </span>
-                  </div>
-
-                  <div className="crops-checks-grid">
-                    {CROPS_LIST.map((c) => (
-                      <label
-                        key={c.val}
-                        className={`crop-check-tile ${selectedCrops.includes(c.val) ? 'checked' : ''}`}
-                      >
+                      <span className="sub-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>{lang === 'gu' ? 'ગામ (Village)' : 'Village'}</span>
+                        {isManualVillage && villages.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setIsManualVillage(false)}
+                            style={{ background: 'none', border: 'none', color: '#15803d', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                          >
+                            {lang === 'gu' ? '↩ સૂચિ' : '↩ List'}
+                          </button>
+                        )}
+                      </span>
+                      {!isManualVillage && (villages.length > 0 || loadingVillages) ? (
+                        <select
+                          className="lp-select-field"
+                          value={village}
+                          onChange={(e) => handleVillageSelect(e.target.value)}
+                          disabled={loadingVillages}
+                        >
+                          <option value="">
+                            {loadingVillages
+                              ? (lang === 'gu' ? 'લોડ થઈ રહ્યું છે...' : 'Loading villages...')
+                              : (lang === 'gu' ? `-- ગામ પસંદ કરો (${villages.length}) --` : `-- Select Village (${villages.length}) --`)}
+                          </option>
+                          {villageOptions.map((v) => (
+                            <option key={v.en} value={v.en}>
+                              {lang === 'gu' && v.gu && v.gu !== v.en ? `${v.gu} (${v.en})` : v.en}
+                            </option>
+                          ))}
+                          <option value="__OTHER__">
+                            {lang === 'gu' ? '✍️ અન્ય ગામ લખો (Other)' : '✍️ Other / Type Village'}
+                          </option>
+                        </select>
+                      ) : (
                         <input
-                          type="checkbox"
-                          checked={selectedCrops.includes(c.val)}
-                          onChange={() => toggleCrop(c.val)}
+                          type="text"
+                          className="lp-village-field"
+                          placeholder={lang === 'gu' ? 'ગામનું નામ લખો' : 'Enter Village Name'}
+                          value={village}
+                          onChange={(e) => setVillage(e.target.value)}
                         />
-                        <span>{lang === 'gu' ? c.gu : c.en}</span>
-                      </label>
-                    ))}
+                      )}
+                    </div>
                   </div>
                 </div>
 

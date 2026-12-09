@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
 import './HeroSection.css';
 
 const POPULAR_CROPS = [
@@ -12,15 +13,12 @@ const POPULAR_CROPS = [
 ];
 
 const DISTRICT_OPTIONS = [
-  { gu: 'બધા જિલ્લા / માર્કેટ યાર્ડ', en: 'All Districts / APMC' },
-  { gu: 'રાજકોટ (ગોંડલ / રાજકોટ યાર્ડ)', en: 'Rajkot (Gondal / Rajkot Yard)' },
-  { gu: 'મહેસાણા (ઊંઝા APMC)', en: 'Mehsana (Unjha APMC)' },
-  { gu: 'જૂનાગઢ (જૂનાગઢ માર્કેટ યાર્ડ)', en: 'Junagadh (Junagadh APMC)' },
-  { gu: 'અમદાવાદ (ધંધૂકા / અમદાવાદ)', en: 'Ahmedabad (Dhandhuka / Ahmedabad)' },
-  { gu: 'બનાસકાંઠા (ડીસા બટાટા યાર્ડ)', en: 'Banaskantha (Deesa APMC)' },
-  { gu: 'જામનગર (કાલાવડ / જામનગર)', en: 'Jamnagar (Kalavad / Jamnagar)' },
-  { gu: 'ભાવનગર (મહુવા ડુંગળી-તલ માર્કેટ)', en: 'Bhavnagar (Mahuva APMC)' },
-  { gu: 'અમરેલી (અમરેલી યાર્ડ)', en: 'Amreli (Amreli Yard)' },
+  { val: '', gu: 'બધા જિલ્લા / માર્કેટ યાર્ડ (૩૩ જિલ્લા)', en: 'All Districts / APMC (33 Districts)' },
+  ...GUJARAT_DISTRICTS.map((d) => ({
+    val: d.district,
+    gu: d.apmcGu || `${d.gu} APMC`,
+    en: d.apmcEn || `${d.district} APMC`,
+  })),
 ];
 
 const HeroSection = () => {
@@ -32,7 +30,7 @@ const HeroSection = () => {
   const handleSearch = (e) => {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (selectedDistrict && !selectedDistrict.includes('બધા')) {
+    if (selectedDistrict) {
       params.set('district', selectedDistrict);
     }
     if (searchText.trim()) {
@@ -107,8 +105,8 @@ const HeroSection = () => {
                 value={selectedDistrict}
                 onChange={(e) => setSelectedDistrict(e.target.value)}
               >
-                {DISTRICT_OPTIONS.map((d, i) => (
-                  <option key={i} value={d.gu}>
+                {DISTRICT_OPTIONS.map((d) => (
+                  <option key={d.val || 'all'} value={d.val}>
                     {lang === 'gu' ? d.gu : d.en}
                   </option>
                 ))}

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { traderService } from '../../services/traderService';
+import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
 import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './PostDemandPage.css';
@@ -46,14 +47,20 @@ export default function PostDemandPage() {
     setDemands(list);
   };
 
-  // Location presets with farmer counts
-  const locationOptions = [
-    { id: 'junagadh', nameGu: 'જૂનાગઢ', nameEn: 'Junagadh', count: 920 },
-    { id: 'rajkot', nameGu: 'રાજકોટ', nameEn: 'Rajkot', count: 1140 },
-    { id: 'jamnagar', nameGu: 'જામનગર', nameEn: 'Jamnagar', count: 740 },
-    { id: 'amreli', nameGu: 'અમરેલી', nameEn: 'Amreli', count: 650 },
-    { id: 'morbi', nameGu: 'મોરબી', nameEn: 'Morbi', count: 520 },
-  ];
+  // Location presets across all 33 Gujarat districts with estimated farmer reach
+  const FARMER_REACH_ESTIMATES = {
+    junagadh: 920, rajkot: 1140, jamnagar: 740, amreli: 650, morbi: 520,
+    mehsana: 890, banaskantha: 960, bhavnagar: 780, ahmedabad: 610, surendranagar: 640,
+  };
+  const locationOptions = GUJARAT_DISTRICTS.map((d) => {
+    const id = d.district.toLowerCase();
+    return {
+      id,
+      nameGu: d.gu,
+      nameEn: d.district,
+      count: FARMER_REACH_ESTIMATES[id] || (d.talukas?.length || 5) * 85,
+    };
+  });
 
   const handleLocationToggle = (id) => {
     if (selectedLocations.includes(id)) {

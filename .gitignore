@@ -12,6 +12,17 @@ dist
 dist-ssr
 *.local
 
+# Env & secrets
+.env
+.env.*
+server/.env
+server/.env.*
+!.env.example
+!server/.env.example
+
+# PDFs / presentation docs
+*.pdf
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

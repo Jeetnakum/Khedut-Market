@@ -2,20 +2,18 @@ import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { publicBuyerService } from '../../services/publicBuyerService';
+import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
 import QuickBuyModal from './QuickBuyModal';
 import toast from 'react-hot-toast';
 import './PublicBuyerBrowsePage.css';
 
 const DISTRICTS_LIST = [
-  { val: 'all', gu: 'બધા જિલ્લા (All Gujarat)', en: 'All Gujarat' },
-  { val: 'Rajkot', gu: 'રાજકોટ (Rajkot)', en: 'Rajkot' },
-  { val: 'Junagadh', gu: 'જૂનાગઢ (Junagadh)', en: 'Junagadh' },
-  { val: 'Anand', gu: 'આણંદ (Anand)', en: 'Anand' },
-  { val: 'Mehsana', gu: 'મહેસાણા / ઊંઝા (Mehsana)', en: 'Mehsana' },
-  { val: 'Amreli', gu: 'અમરેલી (Amreli)', en: 'Amreli' },
-  { val: 'Kheda', gu: 'ખેડા / નડિયાદ (Kheda)', en: 'Kheda' },
-  { val: 'Banaskantha', gu: 'બનાસકાંઠા / ડીસા (Banaskantha)', en: 'Banaskantha' },
-  { val: 'Bhavnagar', gu: 'ભાવનગર / મહુવા (Bhavnagar)', en: 'Bhavnagar' },
+  { val: 'all', gu: 'બધા જિલ્લા — ગુજરાત (૩૩ જિલ્લા)', en: 'All Gujarat (33 Districts)' },
+  ...GUJARAT_DISTRICTS.map((d) => ({
+    val: d.district,
+    gu: `${d.gu} (${d.district})`,
+    en: d.district,
+  })),
 ];
 
 const PublicBuyerBrowsePage = () => {

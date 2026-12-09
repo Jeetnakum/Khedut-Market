@@ -1,26 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { getUserProfile, updateProfile } from '../../services/api';
 import { formatDigits, toEnDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './FarmerProfilePage.css';
 
 const FarmerProfilePage = () => {
   const { lang, setLang } = useLanguage();
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const navigate = useNavigate();
 
   // Active Tab
   const [activeTab, setActiveTab] = useState('profile'); // profile, land, payment, language
 
-  // Form State
-  const [nameGu, setNameGu] = useState(user?.name || 'પરેશભાઈ કાનજીભાઈ પટેલ');
-  const [nameEn, setNameEn] = useState(user?.nameEn || 'Pareshbhai Kanjibhai Patel');
+  // Form State synced with MongoDB user
+  const [nameGu, setNameGu] = useState(user?.name || 'રમેશભાઈ કાનજીભાઈ પટેલ');
+  const [nameEn, setNameEn] = useState(user?.nameEn || user?.name || 'Rameshbhai K. Patel');
   const [mobile, setMobile] = useState(user?.mobile || '9825478210');
-  const [payoutMode, setPayoutMode] = useState('bank'); // bank, upi, cash
-  const [smsAlerts, setSmsAlerts] = useState(true);
-  const [voiceCallAlerts, setVoiceCallAlerts] = useState(true);
+  const [payoutMode, setPayoutMode] = useState(user?.payoutMode || 'bank');
+  const [smsAlerts, setSmsAlerts] = useState(user?.alertChannels?.sms ?? true);
+  const [voiceCallAlerts, setVoiceCallAlerts] = useState(user?.alertChannels?.voiceCall ?? true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadProfile = async () => {
+      try {
+        const res = await getUserProfile();
+        const u = res.data?.user;
+        if (active && u) {
+          setNameGu(u.name || '');
+          setNameEn(u.nameEn || u.name || '');
+          setMobile(u.mobile || '');
+          setPayoutMode(u.payoutMode || 'bank');
+          setSmsAlerts(u.alertChannels?.sms ?? true);
+          setVoiceCallAlerts(u.alertChannels?.voiceCall ?? true);
+          updateUser(u);
+        }
+      } catch {
+        /* fallback to context user */
+      }
+    };
+    loadProfile();
+    return () => { active = false; };
+  }, [updateUser]);
 
   const currentName = lang === 'gu' ? nameGu : nameEn;
 
@@ -47,9 +72,31 @@ const FarmerProfilePage = () => {
     setMobile(cleanDigits);
   };
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    toast.success(lang === 'gu' ? 'પ્રોફાઇલ અને સેટિંગ્સ સફળતાપૂર્વક સાચવવામાં આવ્યા! 🎉' : 'Profile & settings saved successfully! 🎉');
+    try {
+      setSaving(true);
+      const res = await updateProfile({
+        name: nameGu,
+        nameEn,
+        mobile,
+        payoutMode,
+        language: lang,
+        alertChannels: {
+          sms: smsAlerts,
+          whatsapp: smsAlerts,
+          voiceCall: voiceCallAlerts,
+        },
+      });
+      if (res.data?.user) {
+        updateUser(res.data.user);
+      }
+      toast.success(lang === 'gu' ? 'પ્રોફાઇલ અને સેટિંગ્સ MongoDB માં સાચવવામાં આવ્યા! 🎉' : 'Profile & settings saved to MongoDB! 🎉');
+    } catch (err) {
+      toast.error(err.response?.data?.message || (lang === 'gu' ? 'સેવ કરવામાં ભૂલ થઈ' : 'Failed to save profile'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDownloadCard = () => {
@@ -555,8 +602,9 @@ const FarmerProfilePage = () => {
               <button
                 type="submit"
                 className="bab-btn-save"
+                disabled={saving}
               >
-                💾 {lang === 'gu' ? 'પ્રોફાઇલ સાચવો' : 'Save Profile Changes'}
+                💾 {saving ? (lang === 'gu' ? 'સેવ થાય છે...' : 'Saving...') : (lang === 'gu' ? 'પ્રોફાઇલ સાચવો' : 'Save Profile Changes')}
               </button>
             </div>
           </div>

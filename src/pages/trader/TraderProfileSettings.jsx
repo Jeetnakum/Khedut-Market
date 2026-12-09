@@ -3,85 +3,146 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { traderService } from '../../services/traderService';
+import { getUserProfile, updateProfile, depositEscrow } from '../../services/api';
 import { formatNumber, formatPrice } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './TraderProfileSettings.css';
 
 export default function TraderProfileSettings() {
   const { lang } = useLanguage();
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const navigate = useNavigate();
   const isGu = lang === 'gu';
 
-  const [profile, setProfile] = useState(traderService.getProfile());
+  const fallbackProfile = traderService.getProfile();
+  const [profile, setProfile] = useState(() => ({
+    ...fallbackProfile,
+    ...(user || {}),
+    companyNameGu: user?.companyName || user?.name || fallbackProfile.companyNameGu,
+    companyNameEn: user?.companyNameEn || user?.nameEn || fallbackProfile.companyNameEn,
+    gstin: user?.gstNumber || fallbackProfile.gstin,
+    escrowBalance: user?.escrowBalance ?? fallbackProfile.escrowBalance,
+  }));
 
   // Form editable states
   const [infraWeighbridge, setInfraWeighbridge] = useState(
-    profile.infrastructure?.weighbridge50T ?? true
+    user?.infrastructure?.weighbridge50T ?? fallbackProfile.infrastructure?.weighbridge50T ?? true
   );
   const [infraMoistureLab, setInfraMoistureLab] = useState(
-    profile.infrastructure?.moistureLab ?? true
+    user?.infrastructure?.moistureLab ?? fallbackProfile.infrastructure?.moistureLab ?? true
   );
   const [infraRestLounge, setInfraRestLounge] = useState(
-    profile.infrastructure?.restLounge ?? true
+    user?.infrastructure?.restLounge ?? fallbackProfile.infrastructure?.restLounge ?? true
   );
 
   const [whatsappAlert, setWhatsappAlert] = useState(
-    profile.alerts?.whatsappInstant ?? true
+    user?.alertChannels?.whatsapp ?? fallbackProfile.alerts?.whatsappInstant ?? true
   );
   const [smsAlert, setSmsAlert] = useState(
-    profile.alerts?.smsOnAccept ?? true
+    user?.alertChannels?.sms ?? fallbackProfile.alerts?.smsOnAccept ?? true
   );
 
   // Escrow deposit modal
   const [showEscrowModal, setShowEscrowModal] = useState(false);
   const [escrowDepositAmt, setEscrowDepositAmt] = useState('500000');
   const [showHelpModal, setShowHelpModal] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const p = traderService.getProfile();
-    setProfile(p);
-  }, [lang]);
+    let active = true;
+    const fetchProfile = async () => {
+      try {
+        const res = await getUserProfile();
+        const u = res.data?.user;
+        if (active && u) {
+          setProfile((prev) => ({
+            ...prev,
+            ...u,
+            companyNameGu: u.companyName || u.name || prev.companyNameGu,
+            companyNameEn: u.companyNameEn || u.nameEn || prev.companyNameEn,
+            gstin: u.gstNumber || prev.gstin,
+            escrowBalance: u.escrowBalance ?? prev.escrowBalance,
+          }));
+          setInfraWeighbridge(u.infrastructure?.weighbridge50T ?? true);
+          setInfraMoistureLab(u.infrastructure?.moistureLab ?? true);
+          setInfraRestLounge(u.infrastructure?.restLounge ?? true);
+          setWhatsappAlert(u.alertChannels?.whatsapp ?? true);
+          setSmsAlert(u.alertChannels?.sms ?? true);
+          updateUser(u);
+        }
+      } catch {
+        /* fallback cleanly */
+      }
+    };
+    fetchProfile();
+    return () => { active = false; };
+  }, [lang, updateUser]);
 
-  const handleSaveProfile = () => {
-    const updated = traderService.updateProfile({
-      infrastructure: {
-        weighbridge50T: infraWeighbridge,
-        moistureLab: infraMoistureLab,
-        restLounge: infraRestLounge,
-      },
-      alerts: {
-        ...profile.alerts,
-        whatsappInstant: whatsappAlert,
-        smsOnAccept: smsAlert,
-      },
-    });
-
-    setProfile(updated);
-    toast.success(
-      isGu
-        ? 'તમારી વેપારી પ્રોફાઇલ અને APMC સેટિંગ્સ સફળતાપૂર્વક સાચવવામાં આવ્યા!'
-        : 'Trader profile and APMC settings saved successfully!',
-      { icon: '💾', duration: 3500 }
-    );
+  const handleSaveProfile = async () => {
+    try {
+      setSaving(true);
+      const res = await updateProfile({
+        infrastructure: {
+          weighbridge50T: infraWeighbridge,
+          moistureLab: infraMoistureLab,
+          restLounge: infraRestLounge,
+        },
+        alertChannels: {
+          whatsapp: whatsappAlert,
+          sms: smsAlert,
+        },
+      });
+      if (res.data?.user) {
+        updateUser(res.data.user);
+      }
+      traderService.updateProfile({
+        infrastructure: {
+          weighbridge50T: infraWeighbridge,
+          moistureLab: infraMoistureLab,
+          restLounge: infraRestLounge,
+        },
+        alerts: {
+          ...profile.alerts,
+          whatsappInstant: whatsappAlert,
+          smsOnAccept: smsAlert,
+        },
+      });
+      toast.success(
+        isGu
+          ? 'તમારી વેપારી પ્રોફાઇલ અને APMC સેટિંગ્સ MongoDB માં સાચવવામાં આવ્યા!'
+          : 'Trader profile and APMC settings saved to MongoDB!',
+        { icon: '💾', duration: 3500 }
+      );
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'સેવ કરવામાં ભૂલ થઈ' : 'Failed to save profile'));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleDepositEscrow = (e) => {
+  const handleDepositEscrow = async (e) => {
     e.preventDefault();
     const amt = Number(escrowDepositAmt) || 0;
-    const newBal = (profile.escrowBalance || 2500000) + amt;
-    const updated = traderService.updateProfile({
-      escrowBalance: newBal,
-      escrowBalanceText: `₹${(newBal / 100000).toFixed(2)} Lakh`,
-    });
-    setProfile(updated);
-    setShowEscrowModal(false);
-    toast.success(
-      isGu
-        ? `${formatPrice(amt, true)} એસ્કો ગેરંટી બેલેન્સમાં સફળતાપૂર્વક જમા થયા!`
-        : `${formatPrice(amt, false)} successfully deposited to Escrow Guarantee balance!`,
-      { icon: '🏛️' }
-    );
+    if (amt <= 0) return;
+    try {
+      const res = await depositEscrow(amt);
+      const newBal = res.data?.escrowBalance ?? ((profile.escrowBalance || 0) + amt);
+      setProfile((prev) => ({
+        ...prev,
+        escrowBalance: newBal,
+        escrowBalanceText: `₹${(newBal / 100000).toFixed(2)} Lakh`,
+      }));
+      if (res.data?.user) updateUser(res.data.user);
+      setShowEscrowModal(false);
+      toast.success(
+        isGu
+          ? `${formatPrice(amt, true)} એસ્કો ગેરંટી બેલેન્સમાં સફળતાપૂર્વક જમા થયા!`
+          : `${formatPrice(amt, false)} successfully deposited to Escrow Guarantee balance!`,
+        { icon: '🏛️' }
+      );
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'ડિપોઝિટ નિષ્ફળ ગઈ' : 'Escrow deposit failed'));
+    }
   };
 
   return (
@@ -496,8 +557,8 @@ export default function TraderProfileSettings() {
             >
               🎧 {isGu ? 'સહાયતા ડેસ્ક' : 'Help Desk'}
             </button>
-            <button className="save-changes-btn" onClick={handleSaveProfile}>
-              💾 {isGu ? 'ફેરફારો સેવ કરો' : 'Save Profile Changes'}
+            <button className="save-changes-btn" onClick={handleSaveProfile} disabled={saving}>
+              💾 {saving ? (isGu ? 'સેવ થાય છે...' : 'Saving...') : (isGu ? 'ફેરફારો સેવ કરો' : 'Save Profile Changes')}
             </button>
           </div>
         </div>

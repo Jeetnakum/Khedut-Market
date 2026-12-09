@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
+import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
 import toast from 'react-hot-toast';
 import './PricesPage.css';
 
@@ -191,14 +192,15 @@ const DAILY_RATES_DATA = [
 ];
 
 const APMC_OPTIONS = [
-  { gu: 'બધા APMC માર્કેટ યાર્ડ', en: 'All APMC Market Yards' },
+  { gu: 'બધા APMC માર્કેટ યાર્ડ (૩૩ જિલ્લા)', en: 'All APMC Market Yards (33 Districts)' },
   { gu: 'રાજકોટ માર્કેટ યાર્ડ', en: 'Rajkot APMC' },
   { gu: 'ઊંઝા ગંજબજાર', en: 'Unjha APMC' },
   { gu: 'ગોંડલ માર્કેટ યાર્ડ', en: 'Gondal APMC' },
-  { gu: 'ડીસા માર્કેટ યાર્ડ', en: 'Deesa APMC' },
-  { gu: 'અમરેલી માર્કેટ યાર્ડ', en: 'Amreli APMC' },
-  { gu: 'પાટણ માર્કેટ યાર્ડ', en: 'Patan APMC' },
-  { gu: 'જામજોધપુર યાર્ડ', en: 'Jamjodhpur APMC' },
+  ...GUJARAT_DISTRICTS.filter((d) => !['Rajkot', 'Mehsana'].includes(d.district)).map((d) => ({
+    gu: d.apmcGu || `${d.gu} માર્કેટ યાર્ડ`,
+    en: d.apmcEn || `${d.district} APMC`,
+  })),
+  { gu: 'મહેસાણા APMC', en: 'Mehsana APMC' },
 ];
 
 const COMMODITY_OPTIONS = [

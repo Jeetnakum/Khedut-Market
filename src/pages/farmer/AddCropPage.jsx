@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatDigits, formatPrice, formatNumber } from '../../utils/numberUtils';
+import { useGujaratLocation } from '../../hooks/useGujaratLocation';
+import { getDistrictLabel } from '../../data/gujaratLocations';
 import toast from 'react-hot-toast';
 import './AddCropPage.css';
 
@@ -40,11 +42,28 @@ const AddCropPage = () => {
     { id: 4, labelGu: 'ગ્રેડિંગ / લેબ ટેસ્ટ સ્લિપ', labelEn: 'Grading / Lab Slip', sizeGu: '૧.૨ MB', sizeEn: '1.2 MB', tagGu: 'વેરિફિકેશન સ્લિપ (Lab)', tagEn: 'Lab Slip', img: '/crops/cotton.jpg' },
   ]);
 
-  // Step 4 Location
-  const [district, setDistrict] = useState('રાજકોટ (Rajkot)');
-  const [taluka, setTaluka] = useState('જેતપુર (Jetpur)');
-  const [village, setVillage] = useState('નવાગઢ (Navagadh)');
-  const [surveyNo, setSurveyNo] = useState('સર્વે નં. ૧૨૪/૨, નવાગઢ - ભાદર પુલ પાસે, તા. જેતપુર');
+  // Step 4 Location (All 33 Gujarat Districts -> Talukas -> Villages)
+  const {
+    district,
+    setDistrict,
+    taluka,
+    setTaluka,
+    village,
+    setVillage,
+    handleVillageSelect,
+    villages,
+    villageOptions,
+    loadingVillages,
+    isManualVillage,
+    setIsManualVillage,
+    districtOptions,
+    talukaOptions,
+  } = useGujaratLocation({
+    initialDistrict: (user?.district || 'Rajkot').split('(')[0].trim(),
+    initialTaluka: (user?.taluka || 'Jetpur').split('(')[0].trim(),
+    initialVillage: user?.village || '',
+  });
+  const [surveyNo, setSurveyNo] = useState('સર્વે નં. ૧૨૪/૨, ભાદર પુલ પાસે');
   const [gpsLocked, setGpsLocked] = useState(true);
   const [declarationChecked, setDeclarationChecked] = useState(true);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -474,16 +493,71 @@ const AddCropPage = () => {
               <div className="ac-step-body open">
                 <div className="ac-grid-3">
                   <div className="ac-input-group">
-                    <label>{lang === 'gu' ? 'જિલ્લો / District' : 'District'}</label>
-                    <input type="text" value={district} onChange={(e) => setDistrict(e.target.value)} className="ac-input readonly-style" />
+                    <label>{lang === 'gu' ? 'જિલ્લો / District (33)' : 'District (33)'}</label>
+                    <select value={district} onChange={(e) => setDistrict(e.target.value)} className="ac-input">
+                      {districtOptions.map((d) => (
+                        <option key={d.district} value={d.district}>
+                          {lang === 'gu' ? `${d.gu} (${d.district})` : d.district}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="ac-input-group">
                     <label>{lang === 'gu' ? 'તાલુકો / Taluka' : 'Taluka'}</label>
-                    <input type="text" value={taluka} onChange={(e) => setTaluka(e.target.value)} className="ac-input readonly-style" />
+                    <select value={taluka} onChange={(e) => setTaluka(e.target.value)} className="ac-input">
+                      {talukaOptions.map((t) => (
+                        <option key={t.val} value={t.val}>
+                          {lang === 'gu' ? t.gu : t.en}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="ac-input-group">
-                    <label>{lang === 'gu' ? 'ગામ / Village' : 'Village'}</label>
-                    <input type="text" value={village} onChange={(e) => setVillage(e.target.value)} className="ac-input readonly-style" />
+                    <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>{lang === 'gu' ? 'ગામ / Village' : 'Village'}</span>
+                      {isManualVillage && villages.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setIsManualVillage(false)}
+                          style={{ background: 'none', border: 'none', color: '#15803d', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                        >
+                          {lang === 'gu' ? '↩ સૂચિ' : '↩ List'}
+                        </button>
+                      )}
+                    </label>
+                    {!isManualVillage && (villages.length > 0 || loadingVillages) ? (
+                      <select
+                        value={village}
+                        onChange={(e) => handleVillageSelect(e.target.value)}
+                        className="ac-input"
+                        disabled={loadingVillages}
+                      >
+                        <option value="">
+                          {loadingVillages
+                            ? (lang === 'gu' ? 'લોડ થઈ રહ્યું છે...' : 'Loading villages...')
+                            : (lang === 'gu' ? `-- ગામ પસંદ કરો (${villages.length}) --` : `-- Select Village (${villages.length}) --`)}
+                        </option>
+                        {village && !villages.includes(village) && (
+                          <option value={village}>{village}</option>
+                        )}
+                        {villageOptions.map((v) => (
+                          <option key={v.en} value={v.en}>
+                            {lang === 'gu' && v.gu && v.gu !== v.en ? `${v.gu} (${v.en})` : v.en}
+                          </option>
+                        ))}
+                        <option value="__OTHER__">
+                          {lang === 'gu' ? '✍️ અન્ય ગામ લખો (Other)' : '✍️ Other / Type Village'}
+                        </option>
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={village}
+                        onChange={(e) => setVillage(e.target.value)}
+                        placeholder={lang === 'gu' ? 'ગામનું નામ લખો' : 'Enter Village Name'}
+                        className="ac-input"
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -579,7 +653,17 @@ const AddCropPage = () => {
                 <div className="pv-details-list">
                   <div className="pv-detail-item">
                     <span>📍 {lang === 'gu' ? 'સ્થળ:' : 'Location:'}</span>
-                    <strong>{lang === 'gu' ? 'નવાગઢ, જેતપુર (રાજકોટ)' : 'Navagadh, Jetpur (Rajkot)'}</strong>
+                    <strong>
+                      {[
+                        lang === 'gu'
+                          ? (villageOptions.find((v) => v.en === village)?.gu || village || talukaOptions.find((t) => t.val === taluka)?.shortGu || taluka)
+                          : (village || taluka),
+                        lang === 'gu' ? (talukaOptions.find((t) => t.val === taluka)?.shortGu || taluka) : taluka,
+                        getDistrictLabel(district, lang),
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </strong>
                   </div>
                   <div className="pv-detail-item">
                     <span>🌱 {lang === 'gu' ? 'ખેતી પદ્ધતિ:' : 'Farming:'}</span>

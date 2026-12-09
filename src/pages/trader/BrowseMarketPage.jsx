@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import traderService from '../../services/traderService';
+import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
 import './BrowseMarketPage.css';
 
 const BrowseMarketPage = () => {
@@ -32,14 +33,8 @@ const BrowseMarketPage = () => {
     singleFarm: false,
   });
   const [harvestDate, setHarvestDate] = useState('all'); // all, 15days, month, godown
-  const [districts, setDistricts] = useState({
-    Rajkot: false,
-    Gondal: false,
-    Jamnagar: false,
-    Mehsana: false,
-    Amreli: false,
-    Banaskantha: false,
-  });
+  const [selectedDistricts, setSelectedDistricts] = useState([]);
+  const [districtQuery, setDistrictQuery] = useState('');
   const [weighment, setWeighment] = useState({
     farm: false,
     apmc: false,
@@ -70,7 +65,8 @@ const BrowseMarketPage = () => {
     setSelectedMinVolume('');
     setCertifications({ land712: false, moistureLab: false, npopOrganic: false, singleFarm: false });
     setHarvestDate('all');
-    setDistricts({ Rajkot: false, Gondal: false, Jamnagar: false, Mehsana: false, Amreli: false, Banaskantha: false });
+    setSelectedDistricts([]);
+    setDistrictQuery('');
     setWeighment({ farm: false, apmc: false });
     setSearchQuery('');
     setSortBy('qty_desc');
@@ -105,19 +101,17 @@ const BrowseMarketPage = () => {
     }
 
     // District filters if any selected
-    const activeDistricts = Object.keys(districts).filter((d) => districts[d]);
-    if (activeDistricts.length > 0) {
-      const dGuMap = {
-        Rajkot: 'રાજકોટ', Gondal: 'ગોંડલ', Jamnagar: 'જામનગર',
-        Mehsana: 'મહેસાણા', Amreli: 'અમરેલી', Banaskantha: 'બનાસકાંઠા'
-      };
+    if (selectedDistricts.length > 0) {
       result = result.filter((c) =>
-        activeDistricts.some((ad) => {
-          const gu = dGuMap[ad] || ad;
+        selectedDistricts.some((ad) => {
+          const dObj = GUJARAT_DISTRICTS.find((item) => item.district === ad);
+          const gu = dObj?.gu || ad;
           return (
-            c.farmer?.district?.includes(ad) || c.farmer?.district?.includes(gu) ||
-            c.farmer?.taluka?.includes(ad) || c.farmer?.taluka?.includes(gu) ||
-            c.nameGu?.includes(ad) || c.nameGu?.includes(gu) ||
+            c.farmer?.district?.toLowerCase().includes(ad.toLowerCase()) ||
+            c.farmer?.district?.includes(gu) ||
+            c.farmer?.taluka?.toLowerCase().includes(ad.toLowerCase()) ||
+            c.farmer?.taluka?.includes(gu) ||
+            c.nameGu?.includes(gu) ||
             c.nameEn?.toLowerCase().includes(ad.toLowerCase())
           );
         })
@@ -136,7 +130,7 @@ const BrowseMarketPage = () => {
     }
 
     return result;
-  }, [crops, searchQuery, selectedMinVolume, certifications, districts, sortBy]);
+  }, [crops, searchQuery, selectedMinVolume, certifications, selectedDistricts, sortBy]);
 
   const handleOpenQuickOffer = (crop) => {
     setSelectedCrop(crop);
@@ -405,58 +399,37 @@ const BrowseMarketPage = () => {
             </div>
           </div>
 
-          {/* Section 4: District Filter */}
+          {/* Section 4: District Filter (All 33 Gujarat Districts) */}
           <div className="bmp-filter-sec">
-            <h4 className="bmp-fs-title">{isGu ? 'જિલ્લા ફિલ્ટર' : 'Select District'}</h4>
+            <h4 className="bmp-fs-title">{isGu ? 'જિલ્લા ફિલ્ટર (૩૩ જિલ્લા)' : 'Select District (33)'}</h4>
+            <input
+              type="text"
+              value={districtQuery}
+              onChange={(e) => setDistrictQuery(e.target.value)}
+              placeholder={isGu ? 'જિલ્લો શોધો...' : 'Search district...'}
+              style={{ width: '100%', padding: '0.45rem 0.65rem', marginBottom: '0.55rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
+            />
             <div className="bmp-dist-grid">
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={districts.Rajkot}
-                  onChange={(e) => setDistricts({ ...districts, Rajkot: e.target.checked })}
-                />
-                <span>{isGu ? 'રાજકોટ' : 'Rajkot'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={districts.Gondal}
-                  onChange={(e) => setDistricts({ ...districts, Gondal: e.target.checked })}
-                />
-                <span>{isGu ? 'ગોંડલ' : 'Gondal'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={districts.Jamnagar}
-                  onChange={(e) => setDistricts({ ...districts, Jamnagar: e.target.checked })}
-                />
-                <span>{isGu ? 'જામનગર' : 'Jamnagar'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={districts.Mehsana}
-                  onChange={(e) => setDistricts({ ...districts, Mehsana: e.target.checked })}
-                />
-                <span>{isGu ? 'મહેસાણા' : 'Mehsana'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={districts.Amreli}
-                  onChange={(e) => setDistricts({ ...districts, Amreli: e.target.checked })}
-                />
-                <span>{isGu ? 'અમરેલી' : 'Amreli'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={districts.Banaskantha}
-                  onChange={(e) => setDistricts({ ...districts, Banaskantha: e.target.checked })}
-                />
-                <span>{isGu ? 'બનાસકાંઠા' : 'Banaskantha'}</span>
-              </label>
+              {GUJARAT_DISTRICTS.filter((d) => {
+                if (!districtQuery.trim()) return true;
+                const q = districtQuery.toLowerCase();
+                return d.district.toLowerCase().includes(q) || d.gu.includes(q);
+              }).map((d) => (
+                <label key={d.district} className="bmp-chk-item">
+                  <input
+                    type="checkbox"
+                    checked={selectedDistricts.includes(d.district)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedDistricts((prev) => [...prev, d.district]);
+                      } else {
+                        setSelectedDistricts((prev) => prev.filter((item) => item !== d.district));
+                      }
+                    }}
+                  />
+                  <span>{isGu ? d.gu : d.district}</span>
+                </label>
+              ))}
             </div>
           </div>
 

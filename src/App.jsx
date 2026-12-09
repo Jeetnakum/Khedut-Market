@@ -111,8 +111,13 @@ function AppContent() {
 }
 
 function App() {
+  const basename =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/Khedut-Market')
+      ? '/Khedut-Market'
+      : '/';
+
   return (
-    <Router>
+    <Router basename={basename}>
       <LanguageProvider>
         <AuthProvider>
           <ErrorBoundary>

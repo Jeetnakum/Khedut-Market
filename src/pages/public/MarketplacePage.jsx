@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
+import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
 import toast from 'react-hot-toast';
 import './MarketplacePage.css';
 
@@ -208,17 +209,20 @@ const INITIAL_CROPS = [
   },
 ];
 
-/* Districts list matching sidebar */
-const DISTRICT_LIST = [
-  { gu: 'રાજકોટ', en: 'Rajkot', val: 'Rajkot', count: 142 },
-  { gu: 'જૂનાગઢ', en: 'Junagadh', val: 'Junagadh', count: 78 },
-  { gu: 'અમરેલી', en: 'Amreli', val: 'Amreli', count: 84 },
-  { gu: 'જામનગર', en: 'Jamnagar', val: 'Jamnagar', count: 65 },
-  { gu: 'મહેસાણા', en: 'Mehsana', val: 'Mehsana', count: 110 },
-  { gu: 'ભાવનગર', en: 'Bhavnagar', val: 'Bhavnagar', count: 92 },
-  { gu: 'અમદાવાદ', en: 'Ahmedabad', val: 'Ahmedabad', count: 48 },
-  { gu: 'બનાસકાંઠા', en: 'Banaskantha', val: 'Banaskantha', count: 88 },
-];
+/* Complete 33 Gujarat Districts list matching sidebar */
+const FEATURED_LISTING_COUNTS = {
+  Rajkot: 142, Mehsana: 110, Bhavnagar: 92, Banaskantha: 88, Amreli: 84,
+  Junagadh: 78, Jamnagar: 65, Ahmedabad: 48, Kutch: 54, Surat: 52, Anand: 46,
+  Sabarkantha: 44, Morbi: 61, 'Gir Somnath': 49, Botad: 38, Vadodara: 41,
+  Surendranagar: 57, Patan: 45, Kheda: 39,
+};
+
+const DISTRICT_LIST = GUJARAT_DISTRICTS.map((d) => ({
+  gu: d.gu,
+  en: d.district,
+  val: d.district,
+  count: FEATURED_LISTING_COUNTS[d.district] ?? (d.talukas?.length || 5) * 4,
+}));
 
 /* Category options */
 const CATEGORY_LIST = [
@@ -255,7 +259,10 @@ const MarketplacePage = () => {
   // Filters State — Clean default state showing all crops without pre-applied filters
   const [keyword, setKeyword] = useState(searchParams.get('search') || '');
   const [districtSearch, setDistrictSearch] = useState('');
-  const [selectedDistricts, setSelectedDistricts] = useState([]);
+  const initialDistrictParam = searchParams.get('district');
+  const [selectedDistricts, setSelectedDistricts] = useState(() =>
+    initialDistrictParam ? [initialDistrictParam] : []
+  );
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedGrade, setSelectedGrade] = useState(null);
   const [priceMin, setPriceMin] = useState(300);

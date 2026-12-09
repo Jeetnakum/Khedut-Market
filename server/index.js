@@ -19,10 +19,15 @@ const io = new Server(server, {
 });
 
 // Middleware
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(morgan('dev'));
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production'
+    ? (process.env.CLIENT_URL || 'http://localhost:5173')
+    : true,
+  credentials: true,
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(morgan('dev'));
 app.use(helmet());
 
 // Routes
@@ -32,10 +37,25 @@ app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/prices', require('./routes/priceRoutes'));
 app.use('/api/messages', require('./routes/messageRoutes'));
 app.use('/api/demands', require('./routes/demandRoutes'));
+app.use('/api/locations', require('./routes/locationRoutes'));
 
-// Health check
+// Health check (includes MongoDB status)
 app.get('/', (req, res) => {
-  res.json({ message: '🌾 Khedut Market API is running!' });
+  res.json({
+    message: '🌾 Khedut Market API is running!',
+    database: mongoose.connection.name,
+    dbConnected: mongoose.connection.readyState === 1,
+  });
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    status: 'ok',
+    database: mongoose.connection.name,
+    host: mongoose.connection.host,
+    dbConnected: mongoose.connection.readyState === 1,
+  });
 });
 
 // Socket.io connection

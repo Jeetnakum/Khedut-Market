@@ -1,166 +1,246 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
-import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
+import { getCrops, getSavedCrops, toggleSavedCrop, createOffer } from '../../services/api';
+import { GUJARAT_DISTRICTS, getDistrictLabel, getTalukaLabel, getApmcYardLabel } from '../../data/gujaratLocations';
+import {
+  translateCropName,
+  translateGrade,
+  WEIGHT_UNITS,
+  getWeightUnitLabel,
+  convertToQuintals,
+  convertToMaunds,
+  formatEquivalentWeights,
+  resolveMediaUrl,
+  getCropCategoryFallbackImg,
+  getCropDisplayTitle,
+  getPersonDisplayName,
+} from '../../utils/cropConstants';
+import { formatNumber, formatPrice, formatDigits, cleanNumericInput } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
-import traderService from '../../services/traderService';
-import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
 import './BrowseMarketPage.css';
+
+const PAGE_SIZE = 10;
 
 const BrowseMarketPage = () => {
   const navigate = useNavigate();
   const { lang } = useLanguage();
-  const { user } = useAuth();
   const isGu = lang === 'gu';
 
-  // Load crops from traderService
-  const [crops, setCrops] = useState(() => traderService.getCrops());
-  const [watchlist, setWatchlist] = useState(() => traderService.getWatchlist());
+  const [crops, setCrops] = useState([]);
+  const [savedIds, setSavedIds] = useState(new Set());
+  const [loading, setLoading] = useState(true);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
-  useEffect(() => {
-    setCrops(traderService.getCrops());
-    setWatchlist(traderService.getWatchlist());
-  }, [lang]);
-
-  // Filter States - Default completely clear so all crops are visible
+  // Filter States
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMinVolume, setSelectedMinVolume] = useState(''); // Empty by default to show all crops
+  const [selectedMinVolume, setSelectedMinVolume] = useState('');
+  const [minVolumeUnit, setMinVolumeUnit] = useState('quintal');
   const [certifications, setCertifications] = useState({
     land712: false,
     moistureLab: false,
     npopOrganic: false,
-    singleFarm: false,
   });
-  const [harvestDate, setHarvestDate] = useState('all'); // all, 15days, month, godown
   const [selectedDistricts, setSelectedDistricts] = useState([]);
   const [districtQuery, setDistrictQuery] = useState('');
-  const [weighment, setWeighment] = useState({
-    farm: false,
-    apmc: false,
-  });
-  const [sortBy, setSortBy] = useState('qty_desc'); // qty_desc, price_asc, price_desc, latest
+  const [sortBy, setSortBy] = useState('latest');
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Quick Offer Modal
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState(null);
   const [quickOfferPrice, setQuickOfferPrice] = useState(1700);
-  const [quickVolume, setQuickVolume] = useState(350);
+  const [quickVolume, setQuickVolume] = useState(50);
+  const [quickUnit, setQuickUnit] = useState('quintal');
+  const [submittingOffer, setSubmittingOffer] = useState(false);
 
-  // Toggle watchlist helper
-  const handleToggleBookmark = (crop) => {
-    const isSaved = traderService.isInWatchlist(crop.id);
-    if (isSaved) {
-      traderService.removeFromWatchlist(crop.id);
-      setWatchlist(traderService.getWatchlist());
-      toast.success(isGu ? 'વોચલિસ્ટમાંથી દૂર કર્યો' : 'Removed from Watchlist');
-    } else {
-      traderService.addToWatchlist(crop);
-      setWatchlist(traderService.getWatchlist());
-      toast.success(isGu ? '⭐ પાક વોચલિસ્ટમાં સેવ થયો!' : '⭐ Crop saved to Watchlist!');
+  const loadMarketData = useCallback(async (showSpinner = false) => {
+    try {
+      if (showSpinner) setLoading(true);
+      const [cropsRes, savedRes] = await Promise.all([
+        getCrops({ limit: 100 }),
+        getSavedCrops().catch(() => ({ data: { savedCrops: [] } })),
+      ]);
+      const list = Array.isArray(cropsRes.data?.crops) ? cropsRes.data.crops : [];
+      setCrops(list);
+      const sList = Array.isArray(savedRes.data?.savedCrops) ? savedRes.data.savedCrops : [];
+      setSavedIds(new Set(sList.map((s) => String(s.crop?._id || s.crop))));
+    } catch {
+      toast.error(isGu ? 'માર્કેટ પાક લોડ કરવામાં ભૂલ થઈ' : 'Failed to load marketplace crops');
+    } finally {
+      setLoading(false);
+    }
+  }, [isGu]);
+
+  useEffect(() => {
+    Promise.resolve().then(() => loadMarketData(false));
+  }, [loadMarketData]);
+
+  const handleToggleBookmark = async (crop) => {
+    try {
+      const res = await toggleSavedCrop(crop._id);
+      const isNowSaved = Boolean(res.data?.saved);
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (isNowSaved) next.add(String(crop._id));
+        else next.delete(String(crop._id));
+        return next;
+      });
+      toast.success(
+        isNowSaved
+          ? isGu
+            ? '⭐ પાક વોચલિસ્ટમાં સેવ થયો!'
+            : '⭐ Crop saved to Watchlist!'
+          : isGu
+          ? 'વોચલિસ્ટમાંથી દૂર કર્યો'
+          : 'Removed from Watchlist'
+      );
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'સેવ કરવામાં ભૂલ થઈ' : 'Failed to update bookmark'));
     }
   };
 
   const handleResetFilters = () => {
     setSelectedMinVolume('');
-    setCertifications({ land712: false, moistureLab: false, npopOrganic: false, singleFarm: false });
-    setHarvestDate('all');
+    setMinVolumeUnit('quintal');
+    setCertifications({ land712: false, moistureLab: false, npopOrganic: false });
     setSelectedDistricts([]);
     setDistrictQuery('');
-    setWeighment({ farm: false, apmc: false });
     setSearchQuery('');
-    setSortBy('qty_desc');
+    setSortBy('latest');
+    setCurrentPage(1);
     toast.success(isGu ? 'ફિલ્ટર્સ રીસેટ કર્યા, બધા પાક ઉપલબ્ધ' : 'Filters reset, all crops displayed');
   };
 
-  // Filter & Sort Logic
+  // Real Filtering & Sorting
   const filteredCrops = useMemo(() => {
     let result = [...crops];
 
-    // Search query
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       result = result.filter(
         (c) =>
-          c.nameGu?.toLowerCase().includes(q) ||
-          c.nameEn?.toLowerCase().includes(q) ||
+          c.title?.toLowerCase().includes(q) ||
+          c.titleGu?.toLowerCase().includes(q) ||
+          c.category?.toLowerCase().includes(q) ||
+          c.variety?.toLowerCase().includes(q) ||
+          c.lotId?.toLowerCase().includes(q) ||
           c.farmer?.name?.toLowerCase().includes(q) ||
-          c.farmer?.district?.toLowerCase().includes(q)
+          c.farmer?.nameEn?.toLowerCase().includes(q) ||
+          c.district?.toLowerCase().includes(q) ||
+          c.taluka?.toLowerCase().includes(q) ||
+          c.village?.toLowerCase().includes(q) ||
+          c.villageGu?.includes(q)
       );
     }
 
-    // Minimum Volume
     if (selectedMinVolume) {
-      const minV = Number(selectedMinVolume);
-      result = result.filter((c) => (c.volumeQtl || 0) >= minV);
+      const minQtl = convertToQuintals(Number(selectedMinVolume), minVolumeUnit);
+      result = result.filter(
+        (c) => convertToQuintals(c.remainingQuantity ?? c.quantity ?? 0, c.quantityUnit || 'quintal') >= minQtl
+      );
     }
 
-    // Certifications
+    if (certifications.land712) {
+      result = result.filter((c) => c.farmer?.verified712 || c.farmer?.isVerified);
+    }
     if (certifications.npopOrganic) {
-      result = result.filter((c) => c.gradeTag?.includes('Organic') || c.grade?.includes('Organic'));
+      result = result.filter((c) => Boolean(c.isOrganic));
+    }
+    if (certifications.moistureLab) {
+      result = result.filter((c) => {
+        const m = Number(String(c.moisturePercent || c.moisture || '').replace(/[^\d.]/g, ''));
+        return Number.isFinite(m) && m > 0 && m <= 10;
+      });
     }
 
-    // District filters if any selected
     if (selectedDistricts.length > 0) {
       result = result.filter((c) =>
         selectedDistricts.some((ad) => {
           const dObj = GUJARAT_DISTRICTS.find((item) => item.district === ad);
           const gu = dObj?.gu || ad;
-          return (
-            c.farmer?.district?.toLowerCase().includes(ad.toLowerCase()) ||
-            c.farmer?.district?.includes(gu) ||
-            c.farmer?.taluka?.toLowerCase().includes(ad.toLowerCase()) ||
-            c.farmer?.taluka?.includes(gu) ||
-            c.nameGu?.includes(gu) ||
-            c.nameEn?.toLowerCase().includes(ad.toLowerCase())
-          );
+          const distStr = `${c.district || ''} ${c.farmer?.district || ''}`;
+          return distStr.toLowerCase().includes(ad.toLowerCase()) || distStr.includes(gu);
         })
       );
     }
 
-    // Sorting
     if (sortBy === 'qty_desc') {
-      result.sort((a, b) => (b.volumeQtl || 0) - (a.volumeQtl || 0));
+      result.sort(
+        (a, b) =>
+          convertToQuintals(b.remainingQuantity ?? b.quantity ?? 0, b.quantityUnit || 'quintal') -
+          convertToQuintals(a.remainingQuantity ?? a.quantity ?? 0, a.quantityUnit || 'quintal')
+      );
     } else if (sortBy === 'price_asc') {
-      result.sort((a, b) => (a.farmerAskMan || 0) - (b.farmerAskMan || 0));
+      result.sort((a, b) => (a.pricePer20kg || 0) - (b.pricePer20kg || 0));
     } else if (sortBy === 'price_desc') {
-      result.sort((a, b) => (b.farmerAskMan || 0) - (a.farmerAskMan || 0));
-    } else if (sortBy === 'latest') {
-      result.sort((a, b) => (a.daysListed || 0) - (b.daysListed || 0));
+      result.sort((a, b) => (b.pricePer20kg || 0) - (a.pricePer20kg || 0));
+    } else {
+      result.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     }
 
     return result;
-  }, [crops, searchQuery, selectedMinVolume, certifications, selectedDistricts, sortBy]);
+  }, [crops, searchQuery, selectedMinVolume, minVolumeUnit, certifications, selectedDistricts, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredCrops.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedCrops = filteredCrops.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const totalAvailableQtl = useMemo(
+    () =>
+      filteredCrops.reduce(
+        (sum, c) =>
+          sum + convertToQuintals(c.remainingQuantity ?? c.quantity ?? 0, c.quantityUnit || 'quintal'),
+        0
+      ),
+    [filteredCrops]
+  );
 
   const handleOpenQuickOffer = (crop) => {
+    const rawQty = Number(crop.remainingQuantity ?? crop.quantity ?? 10);
+    const cropUnit = crop.quantityUnit || 'quintal';
+    const ask20 = crop.pricePer20kg || Math.round((crop.pricePerQuintal || 0) / 5) || 1000;
     setSelectedCrop(crop);
-    setQuickOfferPrice(crop.farmerAskMan ? crop.farmerAskMan - 20 : 1700);
-    setQuickVolume(crop.volumeQtl || 350);
+    setQuickOfferPrice(ask20);
+    setQuickVolume(rawQty);
+    setQuickUnit(cropUnit);
     setShowOfferModal(true);
   };
 
-  const handleSubmitQuickOffer = (e) => {
+  const handleSubmitQuickOffer = async (e) => {
     e.preventDefault();
-    if (selectedCrop) {
-      traderService.createDealOffer({
-        cropId: selectedCrop.id,
-        lotId: `#${selectedCrop.id}`,
-        cropGu: selectedCrop.nameGu,
-        cropEn: selectedCrop.nameEn,
-        commodity: selectedCrop.commodity,
-        grade: selectedCrop.grade,
-        volumeQtl: quickVolume,
-        offerPriceMan: quickOfferPrice,
-        farmerAskMan: selectedCrop.farmerAskMan,
-        farmer: selectedCrop.farmer,
+    if (!selectedCrop) return;
+    if (Number(quickOfferPrice) <= 0 || Number(quickVolume) <= 0) {
+      toast.error(isGu ? 'કૃપા કરીને માન્ય ભાવ અને જથ્થો દાખલ કરો' : 'Please enter valid price and quantity');
+      return;
+    }
+    try {
+      setSubmittingOffer(true);
+      const unitLblGu = getWeightUnitLabel(quickUnit, 'gu');
+      const unitLblEn = getWeightUnitLabel(quickUnit, 'en');
+      const res = await createOffer({
+        cropId: selectedCrop._id,
+        cropName: selectedCrop.title || translateCropName(selectedCrop.category, 'en'),
+        cropNameGu: selectedCrop.titleGu || translateCropName(selectedCrop.category, 'gu'),
+        quantity: Number(quickVolume),
+        quantityUnit: quickUnit,
+        bidPer20kg: Number(quickOfferPrice),
+        message: isGu
+          ? `${selectedCrop.titleGu || selectedCrop.title} માટે ${formatNumber(quickVolume, true)} ${unitLblGu} નો ભાવ પ્રસ્તાવ ₹${formatNumber(quickOfferPrice, true)}/મણ મોકલેલ છે.`
+          : `Placed offer of ₹${quickOfferPrice}/20kg for ${quickVolume} ${unitLblEn}.`,
       });
       setShowOfferModal(false);
       toast.success(
         isGu
-          ? `✅ ઑફર ₹${quickOfferPrice}/મણ સફળતાપૂર્વક મોકલાઈ!`
-          : `✅ Offer of ₹${quickOfferPrice}/20kg submitted successfully!`
+          ? `✅ ઑફર ${formatPrice(quickOfferPrice, true)}/મણ સફળતાપૂર્વક મોકલાઈ!`
+          : `✅ Offer of ${formatPrice(quickOfferPrice, false)}/20kg submitted!`
       );
-      navigate('/buyer/messages');
+      const convId = res.data?.conversation?._id || res.data?.offer?.conversation;
+      navigate(convId ? `/buyer/messages?conv=${convId}` : '/buyer/messages');
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'ઓફર મોકલવામાં ભૂલ થઈ' : 'Failed to submit offer'));
+    } finally {
+      setSubmittingOffer(false);
     }
   };
 
@@ -170,20 +250,24 @@ const BrowseMarketPage = () => {
       <div className="bmp-header">
         <div className="bmp-sub-bread">
           {isGu
-            ? 'B2B બલ્ક ટ્રેડિંગ પોર્ટલ / મિલર્સ અને પ્રોસેસર્સ માટે વિશેષ'
-            : 'B2B Bulk Crop Procurement Engine / For Millers & Processors'}
+            ? 'B2B બલ્ક ટ્રેડિંગ પોર્ટલ / મિલર્સ અને પ્રોસેસર્સ માટે સીધી ખરીદી'
+            : 'B2B Bulk Crop Procurement Engine / Direct Farmer-to-Trader Marketplace'}
         </div>
         <div className="bmp-title-bar">
           <div className="bmp-title-left">
             <h1 className="bmp-title">{isGu ? 'મોટા જથ્થામાં પાક બજાર' : 'Bulk Crop Marketplace'}</h1>
-            <span className="bmp-tag-verified">{isGu ? 'લાઇવ વેરિફાઇડ લોટ્સ' : 'Live Verified Lots'}</span>
+            <span className="bmp-tag-verified">{isGu ? 'લાઇવ ખેડૂત લોટ્સ' : 'Live Farmer Lots'}</span>
           </div>
           <div className="bmp-top-stats">
             <span className="bmp-stat-pill">
-              {isGu ? '📦 કુલ ઉપલબ્ધ જથ્થો:' : '📦 Total Available:'} <strong>{isGu ? '૪૮,૫૦૦+ ક્વિન્ટલ' : '48,500+ Quintals'}</strong>
+              {isGu ? '📦 કુલ ઉપલબ્ધ જથ્થો:' : '📦 Total Available:'}{' '}
+              <strong>
+                {formatNumber(Math.round(totalAvailableQtl), isGu)} {isGu ? 'ક્વિન્ટલ' : 'Quintals'}
+              </strong>
             </span>
             <span className="bmp-stat-pill text-green">
-              {isGu ? '✓ પ્રમાણિત ખેડૂતો:' : '✓ Verified Farmers:'} <strong>{isGu ? '૭/૧૨ અને ૮-અ માન્ય' : '7/12 & 8-A Approved'}</strong>
+              {isGu ? '✓ સક્રિય લોટ્સ:' : '✓ Active Lots:'}{' '}
+              <strong>{formatNumber(filteredCrops.length, isGu)}</strong>
             </span>
           </div>
         </div>
@@ -193,7 +277,7 @@ const BrowseMarketPage = () => {
       <div className="bmp-action-strip">
         <div className="bmp-count-wrap">
           <span className="bmp-count-dot"></span>
-          <strong className="bmp-count-num">{isGu ? '૩૪૮' : '348'}</strong>
+          <strong className="bmp-count-num">{formatNumber(filteredCrops.length, isGu)}</strong>
           <span className="bmp-count-text">
             {isGu ? 'બલ્ક લિસ્ટિંગ્સ ઉપલબ્ધ' : 'Bulk Listings Active'}
           </span>
@@ -204,9 +288,12 @@ const BrowseMarketPage = () => {
           <span className="bmp-sb-icon">🔍</span>
           <input
             type="text"
-            placeholder={isGu ? 'પાક, ખેડૂત અથવા યાર્ડ શોધો...' : 'Search crop, farmer or mandi...'}
+            placeholder={isGu ? 'પાક, ખેડૂત અથવા જિલ્લો શોધો...' : 'Search crop, farmer or district...'}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
             className="bmp-sb-input"
           />
           {searchQuery && (
@@ -220,6 +307,14 @@ const BrowseMarketPage = () => {
           )}
         </div>
 
+        <button
+          type="button"
+          className="bmp-mobile-filter-toggle"
+          onClick={() => setShowMobileFilters((prev) => !prev)}
+        >
+          🎛️ {isGu ? (showMobileFilters ? 'ફિલ્ટર છુપાવો' : 'ફિલ્ટર્સ') : showMobileFilters ? 'Hide Filters' : 'Filters'}
+        </button>
+
         {/* Sort Dropdown */}
         <div className="bmp-sort-wrap">
           <label htmlFor="bmpSort">{isGu ? 'ક્રમ ગોઠવો:' : 'Sort By:'}</label>
@@ -229,10 +324,10 @@ const BrowseMarketPage = () => {
             onChange={(e) => setSortBy(e.target.value)}
             className="bmp-sort-select"
           >
+            <option value="latest">{isGu ? 'તાજા લિસ્ટિંગ્સ' : 'Latest Added'}</option>
             <option value="qty_desc">{isGu ? 'જથ્થો: વધુથી ઓછો' : 'Highest Quantity First'}</option>
             <option value="price_asc">{isGu ? 'ભાવ: ઓછાથી વધુ' : 'Price: Low to High'}</option>
             <option value="price_desc">{isGu ? 'ભાવ: વધુથી ઓછો' : 'Price: High to Low'}</option>
-            <option value="latest">{isGu ? 'તાજા લિસ્ટિંગ્સ' : 'Latest Added'}</option>
           </select>
         </div>
       </div>
@@ -240,14 +335,10 @@ const BrowseMarketPage = () => {
       {/* 3. Main Split Layout */}
       <div className="bmp-layout">
         {/* ================= LEFT SIDEBAR: FILTERS ================= */}
-        <aside className="bmp-sidebar">
+        <aside className={`bmp-sidebar ${showMobileFilters ? 'open' : ''}`}>
           <div className="bmp-sb-header">
             <h3>{isGu ? 'બલ્ક ફિલ્ટર્સ' : 'Bulk Filters'}</h3>
-            <button
-              type="button"
-              className="bmp-btn-reset"
-              onClick={handleResetFilters}
-            >
+            <button type="button" className="bmp-btn-reset" onClick={handleResetFilters}>
               {isGu ? 'રીસેટ કરો' : 'Reset'}
             </button>
           </div>
@@ -255,86 +346,84 @@ const BrowseMarketPage = () => {
           {/* Section 1: Bulk Quantity */}
           <div className="bmp-filter-sec">
             <h4 className="bmp-fs-title">
-              {isGu ? 'જથ્થો' : 'Bulk Quantity'} <small className="text-muted">{isGu ? 'ક્વિન્ટલ' : 'Quintals'}</small>
+              {isGu ? 'ન્યૂનતમ જથ્થો' : 'Min Quantity (All Units)'}
             </h4>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+              <input
+                type="text"
+                inputMode="decimal"
+                placeholder={isGu ? 'દા.ત. ૫૦' : 'e.g. 50'}
+                value={formatDigits(selectedMinVolume, isGu)}
+                onChange={(e) => {
+                  setSelectedMinVolume(cleanNumericInput(e.target.value, true));
+                  setCurrentPage(1);
+                }}
+                className="bmp-dist-search"
+                style={{ marginBottom: 0, flex: 1 }}
+              />
+              <select
+                value={minVolumeUnit}
+                onChange={(e) => {
+                  setMinVolumeUnit(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="bmp-dist-search"
+                style={{ marginBottom: 0, flex: 1 }}
+              >
+                {WEIGHT_UNITS.map((u) => (
+                  <option key={u.value} value={u.value}>
+                    {isGu ? u.shortGu : u.shortEn}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="bmp-radio-group">
-              <label className={`bmp-radio-item ${selectedMinVolume === '' ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="volume"
-                  value=""
-                  checked={selectedMinVolume === ''}
-                  onChange={() => setSelectedMinVolume('')}
-                />
-                <span className="bmp-opt-dot"></span>
-                <span className="bmp-opt-text">{isGu ? 'બધા જથ્થા (બધા પાક)' : 'All Volumes (All Crops)'}</span>
-              </label>
-
-              <label className={`bmp-radio-item ${selectedMinVolume === '100' ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="volume"
-                  value="100"
-                  checked={selectedMinVolume === '100'}
-                  onChange={() => setSelectedMinVolume(selectedMinVolume === '100' ? '' : '100')}
-                />
-                <span className="bmp-opt-dot"></span>
-                <span className="bmp-opt-text">{isGu ? '૧૦૦+ ક્વિન્ટલથી વધુ' : '100+ Quintals'}</span>
-                {selectedMinVolume === '100' && (
-                  <span className="bmp-opt-tag">{isGu ? 'પસંદ કરેલ' : 'Selected'}</span>
-                )}
-              </label>
-
-              <label className={`bmp-radio-item ${selectedMinVolume === '250' ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="volume"
-                  value="250"
-                  checked={selectedMinVolume === '250'}
-                  onChange={() => setSelectedMinVolume(selectedMinVolume === '250' ? '' : '250')}
-                />
-                <span className="bmp-opt-dot"></span>
-                <span className="bmp-opt-text">{isGu ? '૨૫૦+ ક્વિન્ટલ' : '250+ Quintals'}</span>
-                <span className="bmp-opt-badge">{isGu ? '૧૪૪ લોટ' : '144 lots'}</span>
-              </label>
-
-              <label className={`bmp-radio-item ${selectedMinVolume === '500' ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="volume"
-                  value="500"
-                  checked={selectedMinVolume === '500'}
-                  onChange={() => setSelectedMinVolume(selectedMinVolume === '500' ? '' : '500')}
-                />
-                <span className="bmp-opt-dot"></span>
-                <span className="bmp-opt-text">{isGu ? '૫૦૦+ ક્વિન્ટલ' : '500+ Quintals'}</span>
-                <span className="bmp-opt-badge">{isGu ? '૬૮ લોટ' : '68 lots'}</span>
-              </label>
-
-              <label className={`bmp-radio-item ${selectedMinVolume === '1000' ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="volume"
-                  value="1000"
-                  checked={selectedMinVolume === '1000'}
-                  onChange={() => setSelectedMinVolume(selectedMinVolume === '1000' ? '' : '1000')}
-                />
-                <span className="bmp-opt-dot"></span>
-                <span className="bmp-opt-text">{isGu ? '૧૦૦૦+ ક્વિન્ટલ' : '1,000+ Quintals'}</span>
-                <span className="bmp-opt-badge">{isGu ? '૧૯ લોટ' : '19 lots'}</span>
-              </label>
+              {[
+                { val: '', gu: 'બધા જથ્થા (તમામ પાક)', en: 'All Volumes (All Crops)' },
+                { val: '20', gu: '૨૦+', en: '20+' },
+                { val: '100', gu: '૧૦૦+', en: '100+' },
+                { val: '250', gu: '૨૫૦+', en: '250+' },
+                { val: '500', gu: '૫૦૦+', en: '500+' },
+              ].map((opt) => (
+                <label
+                  key={opt.val || 'all'}
+                  className={`bmp-radio-item ${selectedMinVolume === opt.val ? 'selected' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="volume"
+                    value={opt.val}
+                    checked={selectedMinVolume === opt.val}
+                    onChange={() => {
+                      setSelectedMinVolume(opt.val);
+                      setCurrentPage(1);
+                    }}
+                  />
+                  <span className="bmp-opt-dot"></span>
+                  <span className="bmp-opt-text">
+                    {opt.val
+                      ? `${isGu ? opt.gu : opt.en} ${getWeightUnitLabel(minVolumeUnit, lang)}`
+                      : isGu
+                      ? opt.gu
+                      : opt.en}
+                  </span>
+                </label>
+              ))}
             </div>
           </div>
 
-          {/* Section 2: Certification & Lab Testing */}
+          {/* Section 2: Certification & Quality */}
           <div className="bmp-filter-sec">
-            <h4 className="bmp-fs-title">{isGu ? 'સર્ટિફિકેશન / લેબ ટેસ્ટિંગ' : 'Certification & Lab Testing'}</h4>
+            <h4 className="bmp-fs-title">{isGu ? 'ચકાસણી અને ગુણવત્તા' : 'Verification & Quality'}</h4>
             <div className="bmp-checkbox-group">
               <label className="bmp-chk-item">
                 <input
                   type="checkbox"
                   checked={certifications.land712}
-                  onChange={(e) => setCertifications({ ...certifications, land712: e.target.checked })}
+                  onChange={(e) => {
+                    setCertifications({ ...certifications, land712: e.target.checked });
+                    setCurrentPage(1);
+                  }}
                 />
                 <span>{isGu ? '✓ ૭/૧૨ વેરિફાઇડ ખેડૂત' : '✓ 7/12 Land Record Verified'}</span>
               </label>
@@ -342,64 +431,28 @@ const BrowseMarketPage = () => {
                 <input
                   type="checkbox"
                   checked={certifications.moistureLab}
-                  onChange={(e) => setCertifications({ ...certifications, moistureLab: e.target.checked })}
+                  onChange={(e) => {
+                    setCertifications({ ...certifications, moistureLab: e.target.checked });
+                    setCurrentPage(1);
+                  }}
                 />
-                <span>{isGu ? '✓ લેબ ભેજ ટેસ્ટેડ (< ૮%)' : '✓ Lab Moisture Tested (< 8%)'}</span>
+                <span>{isGu ? '✓ ઓછો ભેજ (< ૧૦%)' : '✓ Low Moisture (< 10%)'}</span>
               </label>
               <label className="bmp-chk-item">
                 <input
                   type="checkbox"
                   checked={certifications.npopOrganic}
-                  onChange={(e) => setCertifications({ ...certifications, npopOrganic: e.target.checked })}
+                  onChange={(e) => {
+                    setCertifications({ ...certifications, npopOrganic: e.target.checked });
+                    setCurrentPage(1);
+                  }}
                 />
-                <span>{isGu ? 'NPOP ઓર્ગેનિક સર્ટિફાઇડ' : 'NPOP Organic Certified'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={certifications.singleFarm}
-                  onChange={(e) => setCertifications({ ...certifications, singleFarm: e.target.checked })}
-                />
-                <span>{isGu ? 'સિંગલ ફાર્મ લોટ' : 'Single Farm Lot'}</span>
+                <span>{isGu ? '🌿 ઓર્ગેનિક પાક' : '🌿 Organic Certified'}</span>
               </label>
             </div>
           </div>
 
-          {/* Section 3: Harvest Date */}
-          <div className="bmp-filter-sec">
-            <h4 className="bmp-fs-title">{isGu ? 'હાર્વેસ્ટ તારીખ' : 'Harvest Date'}</h4>
-            <div className="bmp-radio-group">
-              <label className="bmp-chk-item">
-                <input
-                  type="radio"
-                  name="harvest"
-                  checked={harvestDate === '15days'}
-                  onChange={() => setHarvestDate('15days')}
-                />
-                <span>{isGu ? 'છેલ્લા ૧૫ દિવસનો તાજો પાક' : 'Fresh Harvest (Last 15 Days)'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="radio"
-                  name="harvest"
-                  checked={harvestDate === 'month'}
-                  onChange={() => setHarvestDate('month')}
-                />
-                <span>{isGu ? 'આ મહિનાનો પાક' : 'Harvested This Month'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="radio"
-                  name="harvest"
-                  checked={harvestDate === 'godown'}
-                  onChange={() => setHarvestDate('godown')}
-                />
-                <span>{isGu ? 'ગોડાઉન સ્ટોક (ડ્રાય સ્ટોરેજ)' : 'Godown Stock (Dry Stored)'}</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Section 4: District Filter (All 33 Gujarat Districts) */}
+          {/* Section 3: District Filter (All 33 Gujarat Districts) */}
           <div className="bmp-filter-sec">
             <h4 className="bmp-fs-title">{isGu ? 'જિલ્લા ફિલ્ટર (૩૩ જિલ્લા)' : 'Select District (33)'}</h4>
             <input
@@ -407,7 +460,7 @@ const BrowseMarketPage = () => {
               value={districtQuery}
               onChange={(e) => setDistrictQuery(e.target.value)}
               placeholder={isGu ? 'જિલ્લો શોધો...' : 'Search district...'}
-              style={{ width: '100%', padding: '0.45rem 0.65rem', marginBottom: '0.55rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
+              className="bmp-dist-search"
             />
             <div className="bmp-dist-grid">
               {GUJARAT_DISTRICTS.filter((d) => {
@@ -425,6 +478,7 @@ const BrowseMarketPage = () => {
                       } else {
                         setSelectedDistricts((prev) => prev.filter((item) => item !== d.district));
                       }
+                      setCurrentPage(1);
                     }}
                   />
                   <span>{isGu ? d.gu : d.district}</span>
@@ -432,156 +486,153 @@ const BrowseMarketPage = () => {
               ))}
             </div>
           </div>
-
-          {/* Section 5: Weighment Facilities */}
-          <div className="bmp-filter-sec">
-            <h4 className="bmp-fs-title">{isGu ? 'વજન અને તોલમાપ સુવિધા' : 'Weighment & Facilities'}</h4>
-            <div className="bmp-checkbox-group">
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={weighment.farm}
-                  onChange={(e) => setWeighment({ ...weighment, farm: e.target.checked })}
-                />
-                <span>{isGu ? 'ખેતરે તોલમાપ ઉપલબ્ધ' : 'Farm Gate Weighment Available'}</span>
-              </label>
-              <label className="bmp-chk-item">
-                <input
-                  type="checkbox"
-                  checked={weighment.apmc}
-                  onChange={(e) => setWeighment({ ...weighment, apmc: e.target.checked })}
-                />
-                <span>{isGu ? 'નજીકના APMC કાંટે' : 'Nearest APMC Weighbridge'}</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Apply Button */}
-          <button
-            type="button"
-            className="bmp-btn-apply-filters"
-            onClick={() => toast.success(isGu ? 'ફિલ્ટર્સ સફળતાપૂર્વક લાગુ કર્યા!' : 'Filters applied successfully!')}
-          >
-            {isGu ? '✓ ફિલ્ટર્સ લાગુ કરો' : '✓ Apply Filters'}
-          </button>
         </aside>
 
         {/* ================= RIGHT MAIN: LISTING CARDS ================= */}
         <main className="bmp-listings-main">
-          {filteredCrops.length === 0 ? (
+          {loading ? (
+            <div className="bmp-empty-box">
+              <span className="bmp-empty-icon">🌾</span>
+              <h3>{isGu ? 'બજાર લોટ્સ લોડ થઈ રહ્યા છે...' : 'Loading live farmer crop lots...'}</h3>
+            </div>
+          ) : paginatedCrops.length === 0 ? (
             <div className="bmp-empty-box">
               <span className="bmp-empty-icon">🌾</span>
               <h3>{isGu ? 'કોઈ પાક લિસ્ટિંગ મળ્યો નથી' : 'No crop listings found'}</h3>
-              <p>{isGu ? 'તમારા ફિલ્ટર્સ બદલીને અથવા રીસેટ કરીને ફરીથી પ્રયત્ન કરો.' : 'Try adjusting or resetting your filter criteria.'}</p>
-              <button
-                type="button"
-                className="bmp-btn-reset-empty"
-                onClick={handleResetFilters}
-              >
+              <p>
+                {isGu
+                  ? 'તમારા ફિલ્ટર્સ બદલીને અથવા રીસેટ કરીને ફરીથી પ્રયત્ન કરો.'
+                  : 'Try adjusting or resetting your filter criteria.'}
+              </p>
+              <button type="button" className="bmp-btn-reset-empty" onClick={handleResetFilters}>
                 {isGu ? 'ફિલ્ટર્સ રીસેટ કરો' : 'Reset Filters'}
               </button>
             </div>
           ) : (
             <div className="bmp-cards-list">
-              {filteredCrops.map((crop) => {
-                const isSaved = traderService.isInWatchlist(crop.id);
-                const title = isGu ? crop.nameGu : (crop.nameEn || crop.nameGu);
-                const farmerTitle = isGu ? (crop.farmer?.name || 'ખેડૂત') : (crop.farmer?.nameEn || crop.farmer?.name || 'Farmer');
-                const taluka = isGu ? (crop.farmer?.taluka || '') : (crop.farmer?.talukaEn || crop.farmer?.taluka || '');
-                const district = isGu ? (crop.farmer?.district || '') : (crop.farmer?.districtEn || crop.farmer?.district || '');
+              {paginatedCrops.map((crop) => {
+                const isSaved = savedIds.has(String(crop._id));
+                const title = getCropDisplayTitle(crop, lang);
+                const farmerName = getPersonDisplayName(crop.farmer, lang, 'Farmer', 'ખેડૂત');
+                const villageText = isGu ? crop.villageGu || crop.village : crop.village;
+                const talukaText = getTalukaLabel(crop.taluka, crop.district, lang);
+                const districtText = getDistrictLabel(crop.district, lang);
+                const locLabel = [villageText, talukaText, districtText].filter(Boolean).join(', ');
+                const rawQty = crop.remainingQuantity ?? crop.quantity ?? 0;
+                const qtlVal = Math.round(convertToQuintals(rawQty, crop.quantityUnit || 'quintal'));
+                const manVal = Math.round(convertToMaunds(rawQty, crop.quantityUnit || 'quintal'));
+                const ask20 = crop.pricePer20kg || Math.round((crop.pricePerQuintal || 0) / 5);
+                const askQtl = crop.pricePerQuintal || ask20 * 5;
+                const imgSrc = resolveMediaUrl(
+                  crop.photos?.[0],
+                  getCropCategoryFallbackImg(crop.category)
+                );
 
                 return (
-                  <div key={crop.id} className="bmp-crop-card">
-                    {/* Left Thumbnail with Badge */}
+                  <div key={crop._id} className="bmp-crop-card">
                     <div className="bmp-cc-img-wrap">
                       <img
-                        src={crop.images?.[0] || '/crops/cotton.jpg'}
+                        src={imgSrc}
                         alt={title}
                         className="bmp-cc-img"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
-                          e.currentTarget.src = '/crops/cotton.jpg';
+                          e.currentTarget.src = getCropCategoryFallbackImg(crop.category);
                         }}
                       />
                       <span className="bmp-cc-badge">
-                        {isGu
-                          ? (crop.gradeTagGu || crop.gradeTag || crop.grade)
-                          : (crop.gradeTagEn || (crop.gradeTag || crop.grade).replace('(ઉત્તમ)', '(Premium)').replace('(સુપર પ્રીમિયમ)', '(Super Premium)'))}
+                        {crop.isOrganic
+                          ? isGu
+                            ? '🌿 ઓર્ગેનિક'
+                            : '🌿 Organic'
+                          : translateGrade(crop.grade || 'Grade A', lang)}
                       </span>
-                      <div className="bmp-cc-loc-tag">
-                        📍 {taluka}, {district}
-                      </div>
+                      <div className="bmp-cc-loc-tag">📍 {locLabel}</div>
                     </div>
 
-                    {/* Right Info Section */}
                     <div className="bmp-cc-content">
-                      {/* Top Header of Card */}
                       <div className="bmp-cc-head">
                         <div>
                           <h2 className="bmp-cc-title">
-                            <Link to={`/buyer/crop/${crop.id}`} className="bmp-cc-title-link">
+                            <Link to={`/buyer/crop/${crop._id}`} className="bmp-cc-title-link">
                               {title}
                             </Link>
                           </h2>
                           <p className="bmp-cc-farmer-line">
-                            {farmerTitle} • <span className="text-green">
-                              {isGu ? `✓ ${crop.farmer?.landVerified || '૭/૧૨ પ્રમાણિત'}` : `✓ ${crop.farmer?.landVerifiedEn || '7/12 Land Record Verified'}`}
+                            {farmerName} •{' '}
+                            <span className="text-green">
+                              {crop.farmer?.verified712 || crop.farmer?.isVerified
+                                ? isGu
+                                  ? '✓ ૭/૧૨ પ્રમાણિત ખેડૂત'
+                                  : '✓ 7/12 Verified Farmer'
+                                : isGu
+                                ? 'રજિસ્ટર્ડ ખેડૂત'
+                                : 'Registered Farmer'}
                             </span>
+                            {crop.surveyNo && (
+                              <span>
+                                {' '}
+                                • {isGu ? 'સર્વે નં:' : 'Survey:'} {formatDigits(crop.surveyNo, isGu)}
+                              </span>
+                            )}
                           </p>
                         </div>
 
-                        {/* Price box */}
                         <div className="bmp-cc-price-box">
                           <span className="bmp-cc-price-lbl">{isGu ? 'અપેક્ષિત ભાવ' : 'Expected Rate'}</span>
                           <strong className="bmp-cc-price-val">
-                            {formatPrice(crop.farmerAskMan || 1720, isGu)}{' '}
-                            <small>{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</small>
+                            {formatPrice(ask20, isGu)}{' '}
+                            <small>{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20kg'}</small>
                           </strong>
                           <span className="bmp-cc-price-qtl">
-                            {formatPrice(crop.farmerAskQtl || 8600, isGu)} {isGu ? '/ ક્વિન્ટલ' : '/ Quintal'}
+                            {formatPrice(askQtl, isGu)} {isGu ? '/ ક્વિન્ટલ' : '/ Quintal'}
                           </span>
                         </div>
                       </div>
 
-                      {/* 4-Cell Details Grid */}
                       <div className="bmp-cc-grid">
                         <div className="bmp-grid-cell">
-                          <span className="bmp-cell-lbl">{isGu ? 'કુલ જથ્થો' : 'Bulk Volume'}</span>
+                          <span className="bmp-cell-lbl">{isGu ? 'કુલ જથ્થો' : 'Available Volume'}</span>
                           <strong className="bmp-cell-val text-green">
-                            {formatNumber(crop.volumeQtl, isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} ({formatNumber(crop.volumeMan, isGu)} {isGu ? 'મણ' : 'Man'})
+                            {formatNumber(rawQty, isGu)} {getWeightUnitLabel(crop.quantityUnit || 'quintal', lang)}{' '}
+                            {crop.quantityUnit !== 'quintal' && `(${formatNumber(qtlVal, isGu)} ${isGu ? 'ક્વિન્ટલ' : 'Qtl'})`}
                           </strong>
                         </div>
                         <div className="bmp-grid-cell">
-                          <span className="bmp-cell-lbl">{isGu ? 'હાર્વેસ્ટ તારીખ' : 'Harvest Date'}</span>
-                          <strong className="bmp-cell-val">{isGu ? crop.harvestDate : (crop.harvestDateEn || formatDigits(crop.harvestDate, false))}</strong>
-                        </div>
-                        <div className="bmp-grid-cell">
-                          <span className="bmp-cell-lbl">{isGu ? 'લેબ ભેજ' : 'Lab Moisture'}</span>
-                          <strong className="bmp-cell-val text-green">
-                            {formatDigits(crop.quality?.moisture || (isGu ? '૭.૪%' : '7.4%'), isGu)} <small>{isGu ? '(માનક સ્તર < ૮%)' : '(< 8% Standard)'}</small>
-                          </strong>
-                        </div>
-                        <div className="bmp-grid-cell">
-                          <span className="bmp-cell-lbl">{isGu ? 'સ્ટેપલ / વિશેષતા' : 'Staple / Specs'}</span>
+                          <span className="bmp-cell-lbl">{isGu ? 'મણ મુજબ' : 'In Maunds'}</span>
                           <strong className="bmp-cell-val">
-                            {isGu
-                              ? formatDigits(crop.quality?.stapleLength || crop.quality?.oilContent || crop.quality?.purity || 'પ્રીમિયમ ગ્રેડ', true)
-                              : (crop.quality?.stapleLengthEn || crop.quality?.oilContentEn || (crop.quality?.oilContent ? formatDigits(crop.quality.oilContent.replace('હાઇ ઓઇલ કન્ટેન્ટ', 'High Oil Content').replace('ઓઇલ કન્ટેન્ટ', 'Oil Content'), false) : null) || crop.quality?.purityEn || crop.quality?.stapleLength || 'Premium Grade')}
+                            {formatNumber(manVal, isGu)} {isGu ? 'મણ' : 'Man (20kg)'}
+                          </strong>
+                        </div>
+                        <div className="bmp-grid-cell">
+                          <span className="bmp-cell-lbl">{isGu ? 'ગ્રેડ / જાત' : 'Grade / Variety'}</span>
+                          <strong className="bmp-cell-val">
+                            {crop.variety
+                              ? formatDigits(crop.variety, isGu)
+                              : translateGrade(crop.grade || 'Grade A', lang)}
+                          </strong>
+                        </div>
+                        <div className="bmp-grid-cell">
+                          <span className="bmp-cell-lbl">{isGu ? 'ભેજ / લોટ ID' : 'Moisture / Lot ID'}</span>
+                          <strong className="bmp-cell-val text-green">
+                            {crop.moisturePercent
+                              ? `${formatDigits(crop.moisturePercent, isGu)}%`
+                              : formatDigits(crop.lotId || crop._id.slice(-6), isGu)}
                           </strong>
                         </div>
                       </div>
 
-                      {/* Facilities / Logistics Highlights */}
                       <div className="bmp-cc-facilities">
                         <span className="bmp-fac-item">
-                          🚛 {isGu ? crop.transportAccess : (crop.transportAccessEn || 'Heavy Truck Accessible')}
+                          📍 {getApmcYardLabel(crop.apmcNearest, crop.district, lang)}
                         </span>
-                        <span className="bmp-fac-item">
-                          ⚖️ {isGu ? crop.weighmentLocation : (crop.weighmentLocationEn || 'Weighment Scale Available')}
-                        </span>
+                        {crop.farmLocation?.lat && crop.farmLocation?.lng && (
+                          <span className="bmp-fac-item">
+                            🛰️ {isGu ? 'ફાર્મ GPS લોકેશન ઉપલબ્ધ' : 'Farm GPS Location Verified'}
+                          </span>
+                        )}
                       </div>
 
-                      {/* Action Buttons Row */}
                       <div className="bmp-cc-actions">
                         <button
                           type="button"
@@ -590,11 +641,8 @@ const BrowseMarketPage = () => {
                         >
                           ✉️ {isGu ? 'ઓફર મોકલો' : 'Make Offer'}
                         </button>
-                        <Link
-                          to={`/buyer/crop/${crop.id}`}
-                          className="bmp-btn-view-details"
-                        >
-                          👁️ {isGu ? 'વિગત જુઓ' : 'View Details'}
+                        <Link to={`/buyer/crop/${crop._id}`} className="bmp-btn-view-details">
+                          👁️ {isGu ? 'વિગત & લોકેશન જુઓ' : 'View Details & Map'}
                         </Link>
                         <button
                           type="button"
@@ -602,8 +650,12 @@ const BrowseMarketPage = () => {
                           onClick={() => handleToggleBookmark(crop)}
                         >
                           {isSaved
-                            ? (isGu ? '✓ સેવ કરેલ' : '✓ Saved')
-                            : (isGu ? '🔖 સેવ કરો' : '🔖 Bookmark')}
+                            ? isGu
+                              ? '✓ સેવ કરેલ'
+                              : '✓ Saved'
+                            : isGu
+                            ? '🔖 સેવ કરો'
+                            : '🔖 Bookmark'}
                         </button>
                       </div>
                     </div>
@@ -613,27 +665,44 @@ const BrowseMarketPage = () => {
             </div>
           )}
 
-          {/* Pagination Strip */}
-          <div className="bmp-pagination">
-            <span className="bmp-pg-info">
-              {isGu
-                ? 'દર્શાવી રહ્યા છીએ: ૧ થી ૪ / કુલ ૩૪૮ બલ્ક લોટ્સ'
-                : 'Showing: 1 to 4 of 348 bulk lots'}
-            </span>
-            <div className="bmp-pg-btns">
-              <button type="button" className="bmp-pg-btn" disabled>
-                {isGu ? '< પાછળ' : '< Prev'}
-              </button>
-              <button type="button" className="bmp-pg-btn active">{isGu ? '૧' : '1'}</button>
-              <button type="button" className="bmp-pg-btn">{isGu ? '૨' : '2'}</button>
-              <button type="button" className="bmp-pg-btn">{isGu ? '૩' : '3'}</button>
-              <span className="bmp-pg-dots">...</span>
-              <button type="button" className="bmp-pg-btn">{isGu ? '૮૭' : '87'}</button>
-              <button type="button" className="bmp-pg-btn">
-                {isGu ? 'આગળ >' : 'Next >'}
-              </button>
+          {/* Real Pagination Strip */}
+          {filteredCrops.length > 0 && (
+            <div className="bmp-pagination">
+              <span className="bmp-pg-info">
+                {isGu
+                  ? `દર્શાવી રહ્યા છીએ: ${formatNumber((safePage - 1) * PAGE_SIZE + 1, true)} થી ${formatNumber(Math.min(safePage * PAGE_SIZE, filteredCrops.length), true)} / કુલ ${formatNumber(filteredCrops.length, true)} લોટ્સ`
+                  : `Showing ${(safePage - 1) * PAGE_SIZE + 1} to ${Math.min(safePage * PAGE_SIZE, filteredCrops.length)} of ${filteredCrops.length} lots`}
+              </span>
+              <div className="bmp-pg-btns">
+                <button
+                  type="button"
+                  className="bmp-pg-btn"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                >
+                  {isGu ? '< પાછળ' : '< Prev'}
+                </button>
+                {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pg) => (
+                  <button
+                    key={pg}
+                    type="button"
+                    className={`bmp-pg-btn ${safePage === pg ? 'active' : ''}`}
+                    onClick={() => setCurrentPage(pg)}
+                  >
+                    {formatNumber(pg, isGu)}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="bmp-pg-btn"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  {isGu ? 'આગળ >' : 'Next >'}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Bottom Custom Procurement Banner */}
           <div className="bmp-mill-banner">
@@ -641,18 +710,18 @@ const BrowseMarketPage = () => {
             <div className="bmp-mb-text">
               <h4>
                 {isGu
-                  ? 'મોટી મિલ અથવા પ્રોસેસિંગ પ્લાન્ટ માટે કસ્ટમ ખરીદી કરવી છે?'
-                  : 'Looking for custom procurement for large mills or processing plants?'}
+                  ? 'તમારી જરૂરિયાત મુજબ પાક નથી મળતો? ખરીદ માંગ મૂકો!'
+                  : 'Need specific crop volume across districts? Post a Buying Demand!'}
               </h4>
               <p>
                 {isGu
-                  ? 'અમારા બલ્ક ટ્રેડિંગ એક્સપર્ટ સાથે સીધી વાત કરો: વેરહાઉસ ઇન્સ્પેક્શન, એસ્ક્રો પેમેન્ટ્સ અને રિવર્સ ઓક્શન સુવિધા.'
-                  : 'Speak directly with our bulk procurement desk: Warehouse inspection, escrow security, and reverse auction.'}
+                  ? 'તમારો ટાર્ગેટ ભાવ અને જથ્થો જાહેર કરો — ખેડૂતો સીધા તમને ઓફર મોકલશે.'
+                  : 'Broadcast your required crop, quantity & target rate directly to verified farmers.'}
               </p>
             </div>
-            <a href="tel:1800543388" className="bmp-mb-phone">
-              📞 {isGu ? 'ટોલ-ફ્રી: ૧૮૦૦-૫૪૩-૩૮૮' : 'Toll-Free: 1800-543-388'}
-            </a>
+            <Link to="/buyer/post-demand" className="bmp-mb-phone" style={{ textDecoration: 'none' }}>
+              📋 {isGu ? '+ ખરીદ માંગ મૂકો' : '+ Post Buying Demand'}
+            </Link>
           </div>
         </main>
       </div>
@@ -663,9 +732,10 @@ const BrowseMarketPage = () => {
           <div className="bmp-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="bmp-modal-header">
               <h3>
-                ✉️ {isGu
-                  ? `${selectedCrop.nameGu} માટે ઝડપી ભાવ પ્રસ્તાવ`
-                  : `Quick Offer for ${selectedCrop.nameEn || selectedCrop.nameGu}`}
+                ✉️{' '}
+                {isGu
+                  ? `${getCropDisplayTitle(selectedCrop, 'gu')} માટે ઝડપી ભાવ પ્રસ્તાવ`
+                  : `Quick Offer for ${getCropDisplayTitle(selectedCrop, 'en')}`}
               </h3>
               <button
                 type="button"
@@ -677,36 +747,62 @@ const BrowseMarketPage = () => {
             </div>
             <form onSubmit={handleSubmitQuickOffer} className="bmp-modal-form">
               <p className="bmp-mf-sub">
-                {isGu ? 'ખેડૂત:' : 'Farmer:'} <strong>{isGu ? selectedCrop.farmer?.name : (selectedCrop.farmer?.nameEn || selectedCrop.farmer?.name)}</strong> • {isGu ? 'પૂછેલ ભાવ:' : 'Ask Rate:'}{' '}
-                <strong className="text-green">{formatPrice(selectedCrop.farmerAskMan, isGu)}/{isGu ? 'મણ' : '20kg'}</strong>
+                {isGu ? 'ખેડૂત:' : 'Farmer:'}{' '}
+                <strong>{getPersonDisplayName(selectedCrop.farmer, lang, 'Farmer', 'ખેડૂત')}</strong>{' '}
+                • {isGu ? 'પૂછેલ ભાવ:' : 'Ask Rate:'}{' '}
+                <strong className="text-green">
+                  {formatPrice(selectedCrop.pricePer20kg || 0, isGu)}/{isGu ? 'મણ' : '20kg'}
+                </strong>
               </p>
               <div className="bmp-mf-group">
                 <label>
                   {isGu ? 'તમારો ઓફર ભાવ (₹/મણ - ૨૦ કિગ્રા):' : 'Your Offer Price (₹/20kg):'}
                 </label>
                 <input
-                  type="number"
-                  value={quickOfferPrice}
-                  onChange={(e) => setQuickOfferPrice(Number(e.target.value) || 0)}
+                  type="text"
+                  inputMode="decimal"
+                  value={formatDigits(quickOfferPrice, isGu)}
+                  onChange={(e) => setQuickOfferPrice(cleanNumericInput(e.target.value, true))}
+                  placeholder={isGu ? 'દા.ત. ૧૦૦૦' : 'e.g. 1000'}
                   className="bmp-mf-input"
                   required
                 />
               </div>
               <div className="bmp-mf-group">
-                <label>
-                  {isGu ? 'જથ્થો (ક્વિન્ટલ):' : 'Volume (Quintals):'}
-                </label>
-                <input
-                  type="number"
-                  value={quickVolume}
-                  onChange={(e) => setQuickVolume(Number(e.target.value) || 0)}
-                  className="bmp-mf-input"
-                  required
-                />
+                <label>{isGu ? 'જથ્થો અને વજન એકમ:' : 'Volume & Weight Unit:'}</label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={formatDigits(quickVolume, isGu)}
+                    onChange={(e) => setQuickVolume(cleanNumericInput(e.target.value, true))}
+                    placeholder={isGu ? 'દા.ત. ૫૦' : 'e.g. 50'}
+                    className="bmp-mf-input"
+                    style={{ flex: 1 }}
+                    required
+                  />
+                  <select
+                    value={quickUnit}
+                    onChange={(e) => setQuickUnit(e.target.value)}
+                    className="bmp-mf-input"
+                    style={{ flex: 1 }}
+                  >
+                    {WEIGHT_UNITS.map((u) => (
+                      <option key={u.value} value={u.value}>
+                        {isGu ? u.labelGu : u.labelEn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <small style={{ color: '#15803d', fontWeight: 600 }}>
+                  ⚖️ {formatEquivalentWeights(quickVolume, quickUnit, isGu)}
+                </small>
               </div>
               <div className="bmp-mf-total">
                 <span>{isGu ? 'અંદાજિત સોદા મૂલ્ય:' : 'Est. Deal Value:'}</span>
-                <strong>{formatPrice((quickVolume * 5) * quickOfferPrice, isGu)}</strong>
+                <strong>
+                  {formatPrice(Math.round(convertToMaunds(quickVolume, quickUnit) * quickOfferPrice), isGu)}
+                </strong>
               </div>
               <div className="bmp-modal-actions">
                 <button
@@ -716,8 +812,14 @@ const BrowseMarketPage = () => {
                 >
                   {isGu ? 'રદ કરો' : 'Cancel'}
                 </button>
-                <button type="submit" className="bmp-btn-modal-submit">
-                  {isGu ? '▶ ઓફર સબમિટ કરો' : '▶ Submit Offer'}
+                <button type="submit" className="bmp-btn-modal-submit" disabled={submittingOffer}>
+                  {submittingOffer
+                    ? isGu
+                      ? 'મોકલાઈ રહ્યું છે...'
+                      : 'Submitting...'
+                    : isGu
+                    ? '▶ ઓફર સબમિટ કરો'
+                    : '▶ Submit Offer'}
                 </button>
               </div>
             </form>

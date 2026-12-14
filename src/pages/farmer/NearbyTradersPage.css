@@ -675,6 +675,21 @@
   color: #ffffff;
 }
 
+.nt-search-input {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  width: 100%;
+  min-width: 0;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.nt-search-input:focus {
+  border-color: #15803d;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .nt-content-grid {
@@ -690,15 +705,128 @@
 
 /* ===== RESPONSIVE: NearbyTradersPage ===== */
 @media (max-width: 768px) {
-  .nt-page { padding: 0 0 80px; }
-  .nt-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
-  .nt-header h1 { font-size: 1.1rem; }
-  .nt-filter-bar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
-  .nt-filter-bar select, .nt-filter-bar input { width: 100%; }
-  .nt-cards-grid { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
-  .nt-trader-card { padding: 14px; }
-  .nt-tc-top { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .nt-tc-actions { flex-direction: row; gap: 8px; width: 100%; }
-  .nt-tc-btn-contact, .nt-tc-btn-view { flex: 1; font-size: 0.78rem; }
-  .nt-tc-specs-grid { grid-template-columns: 1fr; gap: 6px; }
+  .nearby-traders-page {
+    padding: 12px 0 72px 0;
+    overflow-x: hidden;
+  }
+  .nt-container {
+    padding: 0 12px;
+  }
+  .nt-top-location-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .nt-tlb-left,
+  .nt-tlb-right {
+    flex-wrap: wrap;
+  }
+  .nt-header-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 12px;
+  }
+  .nt-page-title {
+    font-size: 19px;
+  }
+  .nt-hh-right,
+  .nt-trader-count-box {
+    width: 100%;
+  }
+  .nt-filter-card {
+    padding: 14px;
+  }
+  .nt-filter-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .filter-group,
+  .nt-search-group {
+    width: 100%;
+  }
+  .filter-group select {
+    width: 100%;
+  }
+  .nt-filter-sub-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .rtgs-group {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nt-profiles-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nt-trader-card {
+    padding: 14px;
+  }
+  .nt-tc-main-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .nt-tc-grade-box {
+    width: 100%;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .nt-tc-specs-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .nt-tc-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .nt-actions-left {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nt-btn-call,
+  .nt-btn-chat {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+  .nt-btn-profile {
+    text-align: center;
+    display: block;
+    padding: 8px;
+    background: #f0fdf4;
+    border-radius: 6px;
+  }
+  .nt-help-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px;
+    gap: 10px;
+  }
+  .hb-btn-call {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 480px) {
+  .nt-container {
+    padding: 0 10px;
+  }
+  .nt-tc-name {
+    font-size: 16px;
+  }
+  .nt-map-canvas-wrap {
+    padding: 8px;
+  }
 }

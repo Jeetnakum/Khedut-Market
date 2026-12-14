@@ -4,6 +4,8 @@ require('dotenv').config();
 const User = require('./models/User');
 const Crop = require('./models/Crop');
 const { ApmcPrice, Demand } = require('./models/Market');
+const Offer = require('./models/Offer');
+const { Message, Conversation } = require('./models/Message');
 const Location = require('./models/Location');
 const gujaratLocations = require('./data/gujarat_locations.json');
 
@@ -13,7 +15,7 @@ async function seedDatabase() {
     await mongoose.connect(uri);
     console.log(`✅ Connected to MongoDB: ${mongoose.connection.host}/${mongoose.connection.name}`);
 
-    // 1. Seed / Upsert Default Users (Farmer, Trader, Public Buyer, Admin)
+    // 1. Seed / Upsert Default Users (Farmer, Verified Gujarat Traders, Public Buyer, Admin)
     const defaultUsers = [
       {
         name: 'રમેશભાઈ કાનજીભાઈ પટેલ',
@@ -78,11 +80,7 @@ async function seedDatabase() {
         escrowBalance: 2500000,
         rating: 4.9,
         dealsCount: 142,
-        infrastructure: {
-          weighbridge50T: true,
-          moistureLab: true,
-          restLounge: true,
-        },
+        infrastructure: { weighbridge50T: true, moistureLab: true, restLounge: true },
         bankAccount: {
           accountNumber: '620188459182',
           ifsc: 'HDFC0000421',
@@ -90,6 +88,96 @@ async function seedDatabase() {
           branch: 'Gondal Corporate Branch',
           accountType: 'Current Account',
         },
+        language: 'gu',
+      },
+      {
+        name: 'કિસાન ટ્રેડિંગ કંપની - ગોંડલ',
+        nameEn: 'Kisan Trading Co. - Gondal',
+        mobile: '9825422334',
+        role: 'trader',
+        isVerified: true,
+        blueTick: true,
+        memberSince: '૨૦૨૩ (2023)',
+        district: 'Rajkot',
+        taluka: 'Gondal',
+        village: 'Gondal Yard',
+        address: 'જૂની માર્કેટ યાર્ડ પાસે, શોપ #૫૪, ગોંડલ, રાજકોટ',
+        addressEn: 'Near Old Market Yard, Shop #54, Gondal, Rajkot',
+        companyName: 'કિસાન ટ્રેડિંગ કંપની - ગોંડલ',
+        companyNameEn: 'Kisan Trading Co. - Gondal',
+        proprietor: 'હસમુખભાઈ શાહ',
+        proprietorEn: 'Hasmukhbhai Shah',
+        gstNumber: '24AAACK5421D1Z2',
+        apmcLicense: '#GDL-882',
+        apmcValidity: '31 March 2027',
+        licensedMandis: 'Gondal & Rajkot APMC Yards',
+        commodities: ['જીરૂ (Cumin)', 'રાયડો (Mustard)', 'ધાણા (Coriander)'],
+        commoditiesEn: ['Cumin', 'Mustard', 'Coriander'],
+        dailyCapacityQtl: 1200,
+        escrowBalance: 1850000,
+        rating: 4.8,
+        dealsCount: 68,
+        infrastructure: { weighbridge50T: true, moistureLab: true, restLounge: false },
+        language: 'gu',
+      },
+      {
+        name: 'મારૂતિ ઓઇલ મિલર્સ & ટ્રેડર્સ - શાપર',
+        nameEn: 'Maruti Oil Millers & Traders - Shapar',
+        mobile: '9825433445',
+        role: 'trader',
+        isVerified: true,
+        blueTick: false,
+        memberSince: '૨૦૨૪ (2024)',
+        district: 'Rajkot',
+        taluka: 'Kotda Sangani',
+        village: 'Shapar Veraval',
+        address: 'શાપર વેરાવળ ઇન્ડસ્ટ્રીયલ એરિયા, રાજકોટ',
+        addressEn: 'Shapar Veraval Industrial Area, Rajkot',
+        companyName: 'મારૂતિ ઓઇલ મિલર્સ & ટ્રેડર્સ',
+        companyNameEn: 'Maruti Oil Millers & Traders - Shapar',
+        proprietor: 'રમેશભાઈ ગોંડલિયા',
+        proprietorEn: 'Rameshbhai Gondaliya',
+        gstNumber: '24AAACM9012H1Z5',
+        apmcLicense: '#SHP-109',
+        apmcValidity: '31 March 2027',
+        licensedMandis: 'Rajkot & Shapar Yard',
+        commodities: ['મગફળી (Groundnut)', 'તલ (Sesame)'],
+        commoditiesEn: ['Groundnut', 'Sesame'],
+        dailyCapacityQtl: 2000,
+        escrowBalance: 3200000,
+        rating: 4.7,
+        dealsCount: 210,
+        infrastructure: { weighbridge50T: true, moistureLab: false, restLounge: true },
+        language: 'gu',
+      },
+      {
+        name: 'પટેલ એગ્રો મિલ્સ - ઊંઝા',
+        nameEn: 'Patel Agro Mills - Unjha',
+        mobile: '9825444556',
+        role: 'trader',
+        isVerified: true,
+        blueTick: true,
+        memberSince: '૨૦૨૩ (2023)',
+        district: 'Mehsana',
+        taluka: 'Unjha',
+        village: 'Unjha',
+        address: 'ગંજબજાર મેઇન ગેટ સામે, ઊંઝા, મહેસાણા',
+        addressEn: 'Opp. Ganjbazar Main Gate, Unjha, Mehsana',
+        companyName: 'પટેલ એગ્રો મિલ્સ',
+        companyNameEn: 'Patel Agro Mills - Unjha',
+        proprietor: 'પરેશભાઈ પટેલ',
+        proprietorEn: 'Pareshbhai Patel',
+        gstNumber: '24AAACP8821K1Z9',
+        apmcLicense: '#UNJ-312',
+        apmcValidity: '31 March 2027',
+        licensedMandis: 'Unjha & Mehsana APMC Yards',
+        commodities: ['જીરૂ (Cumin)', 'ઘઉં (Wheat)', 'તલ (Sesame)'],
+        commoditiesEn: ['Cumin', 'Wheat', 'Sesame'],
+        dailyCapacityQtl: 1800,
+        escrowBalance: 2100000,
+        rating: 4.8,
+        dealsCount: 115,
+        infrastructure: { weighbridge50T: true, moistureLab: true, restLounge: true },
         language: 'gu',
       },
       {
@@ -154,14 +242,13 @@ async function seedDatabase() {
       },
     ];
 
-    const userMap = {};
+    const userMap = { traders: [] };
     for (const u of defaultUsers) {
       const existing = await User.findOneAndUpdate(
         { mobile: u.mobile },
         { $setOnInsert: u },
         { upsert: true, returnDocument: 'after' }
       );
-      // Enrich missing arrays/subdocs on previously seeded minimal docs
       let changed = false;
       if (u.role === 'publicBuyer' && (!existing.addresses || existing.addresses.length === 0)) {
         existing.addresses = u.addresses;
@@ -194,24 +281,35 @@ async function seedDatabase() {
         changed = true;
       }
       if (changed) await existing.save();
-      userMap[u.role] = existing;
+
+      if (!userMap[u.role]) userMap[u.role] = existing;
+      if (u.role === 'trader') userMap.traders.push(existing);
       console.log(`👤 Synced ${u.role}: ${existing.nameEn || existing.name} (${existing.mobile})`);
     }
 
-    // 2. Seed Crops if empty
-    const cropCount = await Crop.countDocuments();
+    // Clean up any orphaned crops whose farmer user doc was removed
+    const allFarmerIds = await User.find({ role: 'farmer' }).distinct('_id');
+    await Crop.deleteMany({ farmer: { $nin: allFarmerIds } });
+
+    // 2. Seed Crops for default seeded farmer if empty
+    const cropCount = userMap.farmer ? await Crop.countDocuments({ farmer: userMap.farmer._id }) : 0;
+    let seededCrops = [];
     if (cropCount === 0 && userMap.farmer) {
       const sampleCrops = [
         {
           farmer: userMap.farmer._id,
+          lotId: '#GJ-COT-8842',
           title: 'Saurashtra Shankar-6 Cotton',
+          titleGu: 'સૌરાષ્ટ્ર શંકર-૬ કપાસ',
           variety: 'Shankar-6 Hybrid',
           category: 'Cotton',
           description: 'Bright white fiber, 29mm staple, micronaire 3.8-4.2, moisture under 8%, ready for farm-gate loading.',
-          grade: 'A (Premium)',
+          grade: 'Grade A',
+          isOrganic: true,
           quantity: 350,
           remainingQuantity: 350,
           minOrderQuantity: 25,
+          pricePer20kg: 1720,
           pricePerQuintal: 8600,
           apmcSuggestedPrice: 8400,
           moisture: '7.5%',
@@ -226,67 +324,85 @@ async function seedDatabase() {
           deliveryAvailable: true,
           deliveryTerms: 'Farm gate pickup or Gondal APMC delivery',
           status: 'Active',
+          views: 420,
+          offersCount: 2,
           hasLabReport: true,
         },
         {
           farmer: userMap.farmer._id,
+          lotId: '#GJ-CUM-3310',
           title: 'Unjha Special Cumin Seeds (Jeera)',
+          titleGu: 'ઊંઝા સ્પેશિયલ જીરૂ (મશીન ક્લીન)',
           variety: 'Abu-Road Machine Cleaned',
           category: 'Cumin',
           description: 'Aromatic bold cumin seeds, machine cleaned with high essential oil content.',
-          grade: 'A (Premium)',
+          grade: 'Grade A+',
+          isOrganic: false,
           quantity: 120,
           remainingQuantity: 120,
           minOrderQuantity: 5,
+          pricePer20kg: 5400,
           pricePerQuintal: 27000,
           apmcSuggestedPrice: 26250,
           moisture: '6.8%',
           photos: ['/crops/cumin.jpg'],
-          stockLocation: 'Farmer Godown, Ribda',
-          district: 'Mehsana',
-          taluka: 'Unjha',
-          village: 'Brahmanwada',
+          stockLocation: 'Farmer Godown, Jetpur Road',
+          district: 'Rajkot',
+          taluka: 'Jetpur',
+          village: 'Jetalsar',
           loadingAvailable: true,
           deliveryAvailable: true,
-          status: 'Active',
+          status: 'In Negotiation',
+          views: 315,
+          offersCount: 1,
           hasLabReport: true,
         },
         {
           farmer: userMap.farmer._id,
+          lotId: '#GJ-GNT-1092',
           title: 'Jamnagari Groundnut G-20 Bold',
+          titleGu: 'જામનગરી જી-૨૦ મગફળી (સેમી-બોલ્ડ)',
           variety: 'G-20 Bold Pods',
           category: 'Groundnut',
           description: 'Sun-dried premium G-20 groundnuts with 48%+ natural oil content.',
-          grade: 'A (Premium)',
+          grade: 'Grade A',
+          isOrganic: false,
           quantity: 500,
           remainingQuantity: 500,
           minOrderQuantity: 20,
-          pricePerQuintal: 6900,
-          apmcSuggestedPrice: 6800,
+          pricePer20kg: 1440,
+          pricePerQuintal: 7200,
+          apmcSuggestedPrice: 7050,
           moisture: '7.0%',
           oilContent: '49%',
           photos: ['/crops/groundnut.jpg'],
-          stockLocation: 'Jamnagar Yard Storage',
-          district: 'Jamnagar',
-          taluka: 'Jamnagar',
-          village: 'Kalavad Road',
+          stockLocation: 'Farm Storage Shed, Jetpur',
+          district: 'Rajkot',
+          taluka: 'Jetpur',
+          village: 'Virpur',
           loadingAvailable: true,
           deliveryAvailable: false,
           status: 'Active',
+          views: 563,
+          offersCount: 1,
           hasLabReport: false,
         },
         {
           farmer: userMap.farmer._id,
+          lotId: '#GJ-WHT-7721',
           title: 'Sharbati Bhalia Golden Wheat',
+          titleGu: 'ભાલિયા ટુકડા સોનેરી ઘઉં',
           variety: 'Bhalia Tukda-1',
           category: 'Wheat',
           description: 'Natural golden Bhalia Sharbati wheat, sortex clean and chemical-free.',
-          grade: 'A (Premium)',
+          grade: 'Grade A',
+          isOrganic: true,
           quantity: 200,
-          remainingQuantity: 200,
+          remainingQuantity: 0,
           minOrderQuantity: 1,
-          pricePerQuintal: 4900,
-          apmcSuggestedPrice: 4750,
+          pricePer20kg: 960,
+          pricePerQuintal: 4800,
+          apmcSuggestedPrice: 4650,
           moisture: '8.0%',
           photos: ['/crops/wheat.jpg'],
           stockLocation: 'Navagadh Farm Store',
@@ -295,30 +411,229 @@ async function seedDatabase() {
           village: 'Navagadh',
           loadingAvailable: true,
           deliveryAvailable: true,
-          status: 'Active',
+          status: 'Sold',
+          soldToTrader: userMap.traders[3]?._id || userMap.trader?._id,
+          soldPricePer20kg: 960,
+          soldAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+          receiptId: '#APMC-PAY-98124',
+          views: 190,
+          offersCount: 1,
           hasLabReport: true,
         },
       ];
-      await Crop.insertMany(sampleCrops);
-      console.log(`🌾 Inserted ${sampleCrops.length} sample crops`);
+      seededCrops = await Crop.insertMany(sampleCrops);
+      console.log(`🌾 Inserted ${seededCrops.length} sample crops`);
+    } else if (userMap.farmer) {
+      seededCrops = await Crop.find({ farmer: userMap.farmer._id }).sort({ createdAt: 1 });
+      const titleGuDefaults = {
+        Cotton: 'સૌરાષ્ટ્ર શંકર-૬ કપાસ',
+        Cumin: 'ઊંઝા સ્પેશિયલ જીરૂ (મશીન ક્લીન)',
+        Groundnut: 'જામનગરી જી-૨૦ મગફળી (સેમી-બોલ્ડ)',
+        Wheat: 'ભાલિયા ટુકડા સોનેરી ઘઉં',
+      };
+      for (const c of seededCrops) {
+        let dirty = false;
+        if (!c.pricePer20kg && c.pricePerQuintal) {
+          c.pricePer20kg = Math.round(c.pricePerQuintal / 5);
+          dirty = true;
+        }
+        if (!c.titleGu && titleGuDefaults[c.category]) {
+          c.titleGu = titleGuDefaults[c.category];
+          dirty = true;
+        }
+        if (!c.lotId) {
+          c.lotId = `#GJ-${String(c.category || 'CRP').slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+          dirty = true;
+        }
+        if (dirty) await c.save();
+      }
     }
 
-    // 3. Seed APMC Prices if empty
+    // 3. Seed Offers & Conversations if empty
+    const offerCount = await Offer.countDocuments();
+    if (offerCount === 0 && userMap.farmer && userMap.traders.length && seededCrops.length) {
+      const cottonCrop = seededCrops.find((c) => c.category === 'Cotton') || seededCrops[0];
+      const cuminCrop = seededCrops.find((c) => c.category === 'Cumin') || seededCrops[0];
+      const groundnutCrop = seededCrops.find((c) => c.category === 'Groundnut') || seededCrops[0];
+
+      const t1 = userMap.traders[0];
+      const t2 = userMap.traders[1] || t1;
+      const t3 = userMap.traders[2] || t1;
+
+      const conv1 = await Conversation.create({
+        participants: [userMap.farmer._id, t1._id],
+        crop: cottonCrop._id,
+        lastMessage: 'We can dispatch truck tomorrow morning at ₹1,740/20kg.',
+        lastMessageAt: new Date(Date.now() - 25 * 60 * 1000),
+        status: 'Active',
+      });
+      const conv2 = await Conversation.create({
+        participants: [userMap.farmer._id, t2._id],
+        crop: cuminCrop._id,
+        lastMessage: 'Sample inspected, can close ₹5,350/20kg by evening.',
+        lastMessageAt: new Date(Date.now() - 60 * 60 * 1000),
+        status: 'Active',
+      });
+      const conv3 = await Conversation.create({
+        participants: [userMap.farmer._id, t3._id],
+        crop: groundnutCrop._id,
+        lastMessage: 'RTGS cleared in 2 hrs after oil recovery report.',
+        lastMessageAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
+        status: 'Active',
+      });
+
+      const o1 = await Offer.create({
+        crop: cottonCrop._id,
+        farmer: userMap.farmer._id,
+        trader: t1._id,
+        conversation: conv1._id,
+        cropName: cottonCrop.title,
+        cropNameGu: cottonCrop.titleGu,
+        quantity: 200,
+        bidPer20kg: 1740,
+        farmerTargetPer20kg: cottonCrop.pricePer20kg || 1720,
+        deliveryTerms: 'Farm Gate Pickup',
+        paymentTerms: '24-Hour RTGS',
+        weighmentLocation: 'Gondal APMC Weighbridge',
+        message: 'Can send truck tomorrow morning. Gondal APMC weighment accepted.',
+        status: 'Pending',
+      });
+      const o2 = await Offer.create({
+        crop: cuminCrop._id,
+        farmer: userMap.farmer._id,
+        trader: t2._id,
+        conversation: conv2._id,
+        cropName: cuminCrop.title,
+        cropNameGu: cuminCrop.titleGu,
+        quantity: 50,
+        bidPer20kg: 5350,
+        farmerTargetPer20kg: cuminCrop.pricePer20kg || 5400,
+        deliveryTerms: 'Gondal Yard Delivery',
+        paymentTerms: 'Instant Bank Transfer',
+        weighmentLocation: 'Gondal APMC Shop #54',
+        message: 'Sample inspected, excellent oil quality. Confirm today.',
+        status: 'Pending',
+      });
+      const o3 = await Offer.create({
+        crop: groundnutCrop._id,
+        farmer: userMap.farmer._id,
+        trader: t3._id,
+        conversation: conv3._id,
+        cropName: groundnutCrop.title,
+        cropNameGu: groundnutCrop.titleGu,
+        quantity: 150,
+        bidPer20kg: 1420,
+        farmerTargetPer20kg: groundnutCrop.pricePer20kg || 1440,
+        deliveryTerms: 'Farm Gate Pickup',
+        paymentTerms: '2-Hour RTGS after oil test',
+        weighmentLocation: 'Shapar Mill Weighbridge',
+        message: 'Payment cleared within 2 hours of oil recovery report.',
+        status: 'Countered',
+        counterPricePer20kg: 1450,
+      });
+
+      await Message.insertMany([
+        {
+          conversation: conv1._id,
+          sender: t1._id,
+          text: 'Greetings! We inspected your cotton photos and 29mm lab report.',
+          createdAt: new Date(Date.now() - 45 * 60 * 1000),
+        },
+        {
+          conversation: conv1._id,
+          sender: userMap.farmer._id,
+          text: 'Stock is dry (<8% moisture) and ready for loading.',
+          createdAt: new Date(Date.now() - 35 * 60 * 1000),
+        },
+        {
+          conversation: conv1._id,
+          sender: t1._id,
+          text: 'We place an offer of ₹1,740/20kg for 200 Quintals with 24-Hour RTGS.',
+          isDealProposal: true,
+          dealProposal: {
+            offerId: o1._id,
+            cropId: cottonCrop._id,
+            proposalCode: '#PROP-8812',
+            cropName: cottonCrop.title,
+            pricePer20kg: 1740,
+            farmerAskPer20kg: 1720,
+            pricePerQuintal: 8700,
+            quantity: 200,
+            totalAmount: 1740000,
+            deliveryTerms: 'Farm Gate Pickup',
+            paymentTerms: '24-Hour RTGS',
+            weighmentTerms: 'Gondal APMC Weighbridge',
+            status: 'Pending',
+          },
+          createdAt: new Date(Date.now() - 25 * 60 * 1000),
+        },
+        {
+          conversation: conv2._id,
+          sender: t2._id,
+          text: 'Placing offer of ₹5,350/20kg for 50 Quintals Desi Cumin.',
+          isDealProposal: true,
+          dealProposal: {
+            offerId: o2._id,
+            cropId: cuminCrop._id,
+            proposalCode: '#PROP-5310',
+            cropName: cuminCrop.title,
+            pricePer20kg: 5350,
+            farmerAskPer20kg: 5400,
+            pricePerQuintal: 26750,
+            quantity: 50,
+            totalAmount: 1337500,
+            deliveryTerms: 'Gondal Yard Delivery',
+            paymentTerms: 'Instant Bank Transfer',
+            weighmentTerms: 'Gondal APMC Shop #54',
+            status: 'Pending',
+          },
+          createdAt: new Date(Date.now() - 60 * 60 * 1000),
+        },
+        {
+          conversation: conv3._id,
+          sender: t3._id,
+          text: 'Offering ₹1,420/20kg for 150 Quintals G-20 Groundnut.',
+          isDealProposal: true,
+          dealProposal: {
+            offerId: o3._id,
+            cropId: groundnutCrop._id,
+            proposalCode: '#PROP-1420',
+            cropName: groundnutCrop.title,
+            pricePer20kg: 1450,
+            farmerAskPer20kg: 1440,
+            pricePerQuintal: 7250,
+            quantity: 150,
+            totalAmount: 1087500,
+            deliveryTerms: 'Farm Gate Pickup',
+            paymentTerms: '2-Hour RTGS',
+            weighmentTerms: 'Shapar Mill Weighbridge',
+            status: 'Countered',
+          },
+          createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
+        },
+      ]);
+      console.log('🤝 Inserted sample Offers & Deal Room Conversations');
+    }
+
+    // 4. Seed APMC Prices if empty or few
     const priceCount = await ApmcPrice.countDocuments();
-    if (priceCount === 0) {
+    if (priceCount < 7) {
       const today = new Date();
       const samplePrices = [
-        { commodity: 'Cotton', variety: 'Shankar-6', apmc: 'Rajkot APMC', district: 'Rajkot', date: today, minPrice: 7400, maxPrice: 8725, modalPrice: 8550, arrivals: 1450, unit: 'per quintal', trend: 'up', trendPercent: 2.4 },
-        { commodity: 'Groundnut', variety: 'G-20 Bold', apmc: 'Gondal APMC', district: 'Rajkot', date: today, minPrice: 6700, maxPrice: 7050, modalPrice: 6900, arrivals: 2100, unit: 'per quintal', trend: 'up', trendPercent: 1.5 },
+        { commodity: 'Cotton', variety: 'Shankar-6', apmc: 'Rajkot APMC', district: 'Rajkot', date: today, minPrice: 7400, maxPrice: 8725, modalPrice: 8400, arrivals: 1450, unit: 'per quintal', trend: 'up', trendPercent: 2.4 },
+        { commodity: 'Groundnut', variety: 'G-20 Bold', apmc: 'Gondal APMC', district: 'Rajkot', date: today, minPrice: 6500, maxPrice: 7400, modalPrice: 7050, arrivals: 2100, unit: 'per quintal', trend: 'up', trendPercent: 1.5 },
+        { commodity: 'Cumin', variety: 'Desi Bold', apmc: 'Rajkot APMC', district: 'Rajkot', date: today, minPrice: 26000, maxPrice: 27100, modalPrice: 26500, arrivals: 820, unit: 'per quintal', trend: 'up', trendPercent: 1.9 },
+        { commodity: 'Sesame', variety: 'White Til', apmc: 'Rajkot APMC', district: 'Rajkot', date: today, minPrice: 12000, maxPrice: 13250, modalPrice: 12800, arrivals: 460, unit: 'per quintal', trend: 'stable', trendPercent: 0.3 },
         { commodity: 'Cumin', variety: 'Abu-Road', apmc: 'Unjha APMC', district: 'Mehsana', date: today, minPrice: 26000, maxPrice: 29250, modalPrice: 27800, arrivals: 980, unit: 'per quintal', trend: 'up', trendPercent: 3.1 },
         { commodity: 'Sesame', variety: 'White Til', apmc: 'Mahuva APMC', district: 'Bhavnagar', date: today, minPrice: 14000, maxPrice: 15500, modalPrice: 14750, arrivals: 620, unit: 'per quintal', trend: 'up', trendPercent: 1.8 },
         { commodity: 'Wheat', variety: 'Bhalia Sharbati', apmc: 'Dhandhuka APMC', district: 'Ahmedabad', date: today, minPrice: 4400, maxPrice: 5100, modalPrice: 4850, arrivals: 1120, unit: 'per quintal', trend: 'stable', trendPercent: 0.4 },
       ];
+      await ApmcPrice.deleteMany({});
       await ApmcPrice.insertMany(samplePrices);
-      console.log(`📊 Inserted ${samplePrices.length} APMC price records`);
+      console.log(`📊 Seeded ${samplePrices.length} APMC price records`);
     }
 
-    // 4. Seed Trader Demand if empty
+    // 5. Seed Trader Demand if empty
     const demandCount = await Demand.countDocuments();
     if (demandCount === 0 && userMap.trader) {
       await Demand.create({
@@ -336,7 +651,7 @@ async function seedDatabase() {
       console.log('📢 Inserted sample Trader Demand');
     }
 
-    // 5. Sync All 33 Gujarat Districts, Talukas & Villages
+    // 6. Sync All 33 Gujarat Districts, Talukas & Villages
     const locationOps = gujaratLocations.map((loc) => ({
       updateOne: {
         filter: { district: loc.district },

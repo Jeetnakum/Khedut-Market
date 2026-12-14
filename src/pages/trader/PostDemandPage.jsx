@@ -1,10 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { traderService } from '../../services/traderService';
-import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
-import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
+import { getMyDemands, createDemand, updateDemand, deleteDemand } from '../../services/api';
+import { GUJARAT_DISTRICTS, getDistrictLabel } from '../../data/gujaratLocations';
+import {
+  CROP_GROUPS,
+  CROP_OPTIONS,
+  WEIGHT_UNITS,
+  getWeightUnitLabel,
+  convertToMaunds,
+  formatEquivalentWeights,
+  translateCropName,
+  translateStatus,
+} from '../../utils/cropConstants';
+import { formatNumber, formatPrice, formatDigits, cleanNumericInput } from '../../utils/numberUtils';
 import toast from 'react-hot-toast';
 import './PostDemandPage.css';
 
@@ -14,135 +24,143 @@ export default function PostDemandPage() {
   const navigate = useNavigate();
   const isGu = lang === 'gu';
 
-  // Form State
-  const [commodity, setCommodity] = useState('groundnut');
-  const [variety, setVariety] = useState(
-    isGu ? 'જામનગરી જી-૨૦ બોલ્ડ (ગ્રેડ A)' : 'Jamnagari G-20 Bold (Grade A)'
-  );
-  const [quantityQtl, setQuantityQtl] = useState(500);
+  const defaultCrop = CROP_OPTIONS[1] || CROP_OPTIONS[0]; // Groundnut
+  const [selectedCropId, setSelectedCropId] = useState(defaultCrop?.id || '');
+  const [variety, setVariety] = useState('');
+  const [quantityQtl, setQuantityQtl] = useState(250);
+  const [quantityUnit, setQuantityUnit] = useState('quintal');
   const [allowSmallLots, setAllowSmallLots] = useState(true);
-  const [targetPrice, setTargetPrice] = useState(1400);
-  const [selectedLocations, setSelectedLocations] = useState([
-    'junagadh',
-    'rajkot',
-    'jamnagar',
-  ]);
-  const [logisticsType, setLogisticsType] = useState('mill_delivery');
+  const [targetPrice, setTargetPrice] = useState(defaultCrop?.defaultPrice20kg || 1440);
+  const [selectedDistricts, setSelectedDistricts] = useState(() => {
+    const uDist = (user?.district || 'Rajkot').split('(')[0].trim();
+    const exists = GUJARAT_DISTRICTS.some((d) => d.district.toLowerCase() === uDist.toLowerCase());
+    return [exists ? uDist : 'Rajkot'];
+  });
+  const [districtFilter, setDistrictFilter] = useState('');
+  const [logisticsType, setLogisticsType] = useState('farm_gate');
   const [paymentTerm, setPaymentTerm] = useState(
     isGu
-      ? 'ડિજિટલ કાંટા વજન બાદ ૨૪ કલાકમાં સીધા બેંક ખાતામાં RTGS'
-      : 'Direct RTGS bank transfer within 24 hours of digital weighbridge slip'
+      ? 'ડિજિટલ કાંટા વજન બાદ ૨૪ કલાકમાં RTGS બેંક ટ્રાન્સફર'
+      : 'Direct RTGS bank transfer within 24 hours of weighbridge slip'
   );
-  const [validityDays, setValidityDays] = useState('5');
+  const [validityDays, setValidityDays] = useState('7');
+  const [submitting, setSubmitting] = useState(false);
 
-  // Demands list
   const [demands, setDemands] = useState([]);
+  const [loadingDemands, setLoadingDemands] = useState(true);
+
+  const loadDemands = useCallback(async (showSpinner = false) => {
+    try {
+      if (showSpinner) setLoadingDemands(true);
+      const res = await getMyDemands();
+      setDemands(Array.isArray(res.data?.demands) ? res.data.demands : []);
+    } catch {
+      toast.error(isGu ? 'માંગણીઓ લોડ કરવામાં ભૂલ થઈ' : 'Failed to load buying demands');
+    } finally {
+      setLoadingDemands(false);
+    }
+  }, [isGu]);
 
   useEffect(() => {
-    loadDemands();
-  }, []);
+    Promise.resolve().then(() => loadDemands(false));
+  }, [loadDemands]);
 
-  const loadDemands = () => {
-    const list = traderService.getDemands();
-    setDemands(list);
+  const activeCropObj = CROP_OPTIONS.find((c) => c.id === selectedCropId) || defaultCrop;
+
+  const handleCropChange = (cropId) => {
+    setSelectedCropId(cropId);
+    const found = CROP_OPTIONS.find((c) => c.id === cropId);
+    if (found) {
+      setTargetPrice(found.defaultPrice20kg || 1000);
+      setVariety(isGu ? found.variety : found.varietyEn);
+    }
   };
 
-  // Location presets across all 33 Gujarat districts with estimated farmer reach
-  const FARMER_REACH_ESTIMATES = {
-    junagadh: 920, rajkot: 1140, jamnagar: 740, amreli: 650, morbi: 520,
-    mehsana: 890, banaskantha: 960, bhavnagar: 780, ahmedabad: 610, surendranagar: 640,
-  };
-  const locationOptions = GUJARAT_DISTRICTS.map((d) => {
-    const id = d.district.toLowerCase();
-    return {
-      id,
-      nameGu: d.gu,
-      nameEn: d.district,
-      count: FARMER_REACH_ESTIMATES[id] || (d.talukas?.length || 5) * 85,
-    };
-  });
-
-  const handleLocationToggle = (id) => {
-    if (selectedLocations.includes(id)) {
-      if (selectedLocations.length === 1) {
-        toast.error(isGu ? 'ઓછામાં ઓછો એક જિલ્લો પસંદ કરવો જરૂરી છે' : 'At least one district must be selected');
+  const handleDistrictToggle = (distName) => {
+    if (selectedDistricts.includes(distName)) {
+      if (selectedDistricts.length === 1) {
+        toast.error(isGu ? 'ઓછામાં ઓછો એક જિલ્લો પસંદ કરવો જરૂરી છે' : 'Select at least one district');
         return;
       }
-      setSelectedLocations(selectedLocations.filter((loc) => loc !== id));
+      setSelectedDistricts((prev) => prev.filter((d) => d !== distName));
     } else {
-      setSelectedLocations([...selectedLocations, id]);
+      setSelectedDistricts((prev) => [...prev, distName]);
     }
   };
 
-  const totalReachCount = selectedLocations.reduce((sum, id) => {
-    const found = locationOptions.find((l) => l.id === id);
-    return sum + (found ? found.count : 0);
-  }, 0);
-
-  // Commodity variety presets
-  const handleCommodityChange = (val) => {
-    setCommodity(val);
-    if (val === 'groundnut') {
-      setVariety(isGu ? 'જામનગરી જી-૨૦ બોલ્ડ (ગ્રેડ A)' : 'Jamnagari G-20 Bold (Grade A)');
-      setTargetPrice(1400);
-    } else if (val === 'cotton') {
-      setVariety(isGu ? 'સૌરાષ્ટ્ર શંકર-૬ (ગ્રેડ A)' : 'Saurashtra Shankar-6 (Grade A)');
-      setTargetPrice(1720);
-    } else if (val === 'cumin') {
-      setVariety(isGu ? 'ઊંઝા દેશી મશીન ક્લીન (ગ્રેડ A+)' : 'Unjha Desi Machine Clean (Grade A+)');
-      setTargetPrice(5600);
-    } else if (val === 'wheat') {
-      setVariety(isGu ? 'દેશી ટુકડા / લોકવન (ગ્રેડ A)' : 'Desi Tukda / Lokwan (Grade A)');
-      setTargetPrice(620);
-    } else if (val === 'sesame') {
-      setVariety(isGu ? 'ઝેડ-બ્લેક કાળા તલ (સોર્ટેક્સ)' : 'Z-Black Sesame Sortex (Export Grade)');
-      setTargetPrice(2950);
-    }
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!quantityQtl || !targetPrice) {
-      toast.error(isGu ? 'કૃપા કરીને જથ્થો અને ઓફર કિંમત દાખલ કરો' : 'Please enter quantity and target price');
+    if (!quantityQtl || Number(quantityQtl) <= 0 || !targetPrice || Number(targetPrice) <= 0) {
+      toast.error(isGu ? 'કૃપા કરીને માન્ય જથ્થો અને ભાવ દાખલ કરો' : 'Enter valid quantity and price');
       return;
     }
 
-    const commodityNameGu =
-      commodity === 'groundnut'
-        ? 'મગફળી'
-        : commodity === 'cotton'
-        ? 'શંકર કપાસ'
-        : commodity === 'cumin'
-        ? 'જીરૂ'
-        : commodity === 'wheat'
-        ? 'ઘઉં'
-        : 'તલ';
+    try {
+      setSubmitting(true);
+      await createDemand({
+        cropId: activeCropObj.id,
+        cropType: activeCropObj.nameEn,
+        cropTypeGu: activeCropObj.nameGu,
+        variety: variety.trim() || activeCropObj.varietyEn,
+        varietyGu: variety.trim() || activeCropObj.variety,
+        quantity: Number(quantityQtl),
+        quantityUnit,
+        allowSmallLots,
+        targetPricePer20kg: Number(targetPrice),
+        targetLocations: selectedDistricts,
+        logisticsType: logisticsType === 'farm_gate' ? 'farm_pickup' : logisticsType,
+        paymentType: paymentTerm.trim(),
+        validityDays: Number(validityDays) || 7,
+      });
 
-    traderService.createDemand({
-      cropGu: commodityNameGu,
-      cropEn: commodity,
-      variety,
-      qtyQtl: Number(quantityQtl),
-      priceMan: Number(targetPrice),
-      locations: selectedLocations,
-      reachCount: totalReachCount,
-      logistics:
-        logisticsType === 'mill_delivery'
-          ? (isGu ? 'ગોંડલ મિલ/ગોડાઉન પર ડિલિવરી' : 'Delivered to Gondal Mill')
-          : (isGu ? 'ખેતરેથી સીધો ઉપાડ' : 'Farm Gate Pickup'),
-      validity: `${validityDays} ${isGu ? 'દિવસ' : 'Days'}`,
-      offersCount: 0,
-      status: 'active',
-    });
-
-    toast.success(
-      isGu
-        ? 'તમારી ખરીદ જરૂરિયાત સફળતાપૂર્વક ખેડૂતોને બ્રોડકાસ્ટ થઈ ગઈ છે!'
-        : 'Buying requirement successfully broadcast to farmers!',
-      { icon: '📢', duration: 4000 }
-    );
-    loadDemands();
+      toast.success(
+        isGu
+          ? '📢 તમારી ખરીદ જરૂરિયાત MongoDB માં લાઈવ થઈ ગઈ છે!'
+          : '📢 Your buying requirement is now live for Gujarat farmers!'
+      );
+      await loadDemands();
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'પોસ્ટ કરવામાં ભૂલ થઈ' : 'Failed to post demand'));
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  const handleToggleDemandStatus = async (demand) => {
+    try {
+      const nextActive = !demand.isActive;
+      await updateDemand(demand._id, { isActive: nextActive });
+      toast.success(
+        nextActive
+          ? isGu
+            ? 'માંગણી ફરી સક્રિય કરાઈ'
+            : 'Demand resumed'
+          : isGu
+          ? 'માંગણી અસ્થાયી બંધ કરાઈ'
+          : 'Demand paused'
+      );
+      await loadDemands();
+    } catch {
+      toast.error(isGu ? 'અપડેટ નિષ્ફળ ગયું' : 'Update failed');
+    }
+  };
+
+  const handleDeleteDemand = async (demandId) => {
+    try {
+      await deleteDemand(demandId);
+      setDemands((prev) => prev.filter((d) => d._id !== demandId));
+      toast.success(isGu ? 'ખરીદ જરૂરિયાત દૂર કરાઈ' : 'Demand removed');
+    } catch {
+      toast.error(isGu ? 'દૂર કરવામાં ભૂલ થઈ' : 'Failed to delete');
+    }
+  };
+
+  const firmTitle = isGu
+    ? user?.companyName || user?.name || 'વેપારી પેઢી'
+    : user?.companyNameEn || user?.nameEn || user?.companyName || user?.name || 'Trading Firm';
+
+  const traderDistLabel = getDistrictLabel(user?.district || 'Rajkot', lang);
+  const activeCount = demands.filter((d) => d.isActive !== false).length;
 
   return (
     <div className="post-demand-page">
@@ -152,12 +170,11 @@ export default function PostDemandPage() {
           <span className="demand-breadcrumb-text">
             {isGu
               ? 'મુખ્ય પેજ / વેપારી પોર્ટલ / ખરીદ જરૂરિયાત મૂકો'
-              : 'Home / Buyer Portal / Post Buying Requirement'}
+              : 'Home / Trader Portal / Post Buying Requirement'}
           </span>
           <span className="demand-miller-badge">
-            {isGu
-              ? '🛡️ વેરિફાઇડ મિલર / વેપારી ID: #GUJ-V-9932 • ક્રેડિટ રેટિંગ: A+ (99.4%)'
-              : '🛡️ Verified Miller / Trader ID: #GUJ-V-9932 • Credit Rating: A+ (99.4%)'}
+            🛡️ {firmTitle}
+            {user?.apmcLicense ? ` • ${formatDigits(user.apmcLicense, isGu)}` : ''}
           </span>
         </div>
       </div>
@@ -167,25 +184,25 @@ export default function PostDemandPage() {
         <div className="demand-hero-card">
           <div className="demand-hero-badge">
             <span className="broadcast-icon">📢</span>
-            <span>{isGu ? 'ત્વરિત ખેડૂત બ્રોડકાસ્ટ' : 'Direct Farmer Broadcast System'}</span>
+            <span>{isGu ? 'સીધું ખેડૂત માંગણી બોર્ડ' : 'Direct Farmer Requirement Board'}</span>
           </div>
           <h1 className="demand-hero-title">
             {isGu ? 'ખરીદ જરૂરિયાત મૂકો' : 'Post Buying Requirement'}
           </h1>
           <p className="demand-hero-subtitle">
             {isGu
-              ? 'તમારી માંગણી પોસ્ટ કરો - પસંદ કરેલા જિલ્લાના ૨,૫૦૦+ વેરિફાઇડ ખેડૂતોને સીધો SMS અને WhatsApp એલર્ટ જશે.'
-              : 'Broadcast your procurement demand — 2,500+ verified farmers in selected districts receive direct SMS and WhatsApp alerts.'}
+              ? 'તમારો જરૂરી પાક, જથ્થો અને ટાર્ગેટ ભાવ પોસ્ટ કરો — પસંદ કરેલા જિલ્લાના ખેડૂતો તમારા સોદા માટે સીધો સંપર્ક કરી શકશે.'
+              : 'Publish your crop requirement, target rate, and preferred districts so matching farmers can connect with you directly.'}
           </p>
 
           <div className="demand-hero-benefits-row">
             <div className="benefit-pill">
-              <span className="benefit-icon">⚡</span>
-              <span>{isGu ? 'ત્વરિત SMS સુવિધા' : 'Instant SMS Alerts'}</span>
+              <span className="benefit-icon">🌾</span>
+              <span>{isGu ? '૨૨૫+ પાક ઉપલબ્ધ' : '225+ Gujarat Crops'}</span>
             </div>
             <div className="benefit-pill">
-              <span className="benefit-icon">💬</span>
-              <span>{isGu ? 'WhatsApp ડાયરેક્ટ મેસેજ' : 'WhatsApp Direct Msg'}</span>
+              <span className="benefit-icon">📍</span>
+              <span>{isGu ? 'ગુજરાતના ૩૩ જિલ્લા' : 'All 33 Gujarat Districts'}</span>
             </div>
             <div className="benefit-pill">
               <span className="benefit-icon">📄</span>
@@ -193,7 +210,7 @@ export default function PostDemandPage() {
             </div>
             <div className="benefit-pill">
               <span className="benefit-icon">₹</span>
-              <span>{isGu ? 'શૂન્ય કમિશન બ્રોડકાસ્ટ' : 'Zero Commission'}</span>
+              <span>{isGu ? 'શૂન્ય કમિશન' : 'Zero Middleman Fee'}</span>
             </div>
           </div>
         </div>
@@ -209,77 +226,83 @@ export default function PostDemandPage() {
                   <h3>{isGu ? 'માંગણી વિગતો' : 'Requirement Form'}</h3>
                 </div>
                 <span className="mandatory-note">
-                  {isGu ? '* તમામ વિગતો ફરજિયાત છે' : '* All fields are required'}
+                  {isGu ? '* જરૂરી વિગતો' : '* Required fields'}
                 </span>
               </div>
 
               <form onSubmit={handleSubmit} className="post-requirement-form">
-                {/* 1. Commodity Selection */}
+                {/* 1. Commodity Selection across full 225+ crop catalog */}
                 <div className="form-field-group">
                   <label className="field-label">
-                    {isGu ? '૧. પાક પસંદ કરો *' : '1. Select Commodity *'}
+                    {isGu ? '૧. પાક પસંદ કરો (૨૨૫+ પાક) *' : '1. Select Crop (225+ Catalog) *'}
                   </label>
                   <select
                     className="demand-select"
-                    value={commodity}
-                    onChange={(e) => handleCommodityChange(e.target.value)}
+                    value={selectedCropId}
+                    onChange={(e) => handleCropChange(e.target.value)}
                   >
-                    <option value="groundnut">🥜 {isGu ? 'મગફળી' : 'Groundnut / Peanuts'}</option>
-                    <option value="cotton">🌿 {isGu ? 'કપાસ' : 'Cotton / Kapas'}</option>
-                    <option value="cumin">🌱 {isGu ? 'જીરૂ' : 'Cumin Seed / Jeera'}</option>
-                    <option value="wheat">🌾 {isGu ? 'ઘઉં' : 'Wheat / Tukda'}</option>
-                    <option value="sesame">✨ {isGu ? 'તલ' : 'Sesame / Tal'}</option>
+                    {CROP_GROUPS.map((grp) => (
+                      <optgroup key={grp.key} label={isGu ? grp.gu : grp.en}>
+                        {grp.crops.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {isGu ? c.nameGu : c.nameEn}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
                   </select>
-                  <span className="field-meta-info">
-                    {isGu
-                      ? 'ℹ️ સૌરાષ્ટ્ર અને ઉત્તર ગુજરાતના APMC રેટ્સ સાથે સંકલિત'
-                      : 'ℹ️ Integrated with Saurashtra & North Gujarat Mandi benchmarks'}
-                  </span>
                 </div>
 
                 {/* 2. Variety & Grade */}
                 <div className="form-field-group">
                   <div className="field-label-row">
                     <label className="field-label">
-                      {isGu ? '૨. વિશિષ્ટ જાત અને ગુણવત્તા ગ્રેડ *' : '2. Variety & Quality Grade *'}
+                      {isGu ? '૨. જાત અને ગુણવત્તા વિગત' : '2. Variety & Quality Requirement'}
                     </label>
-                    <span className="quality-grade-tag">
-                      {isGu ? 'ગ્રેડ A (ઉત્તમ ક્વોલિટી) ✓' : 'Grade A (Premium Quality) ✓'}
-                    </span>
+                    <span className="quality-grade-tag">{isGu ? 'ગ્રેડ A / પ્રીમિયમ' : 'Grade A'}</span>
                   </div>
                   <input
                     type="text"
                     className="demand-input"
                     value={variety}
                     onChange={(e) => setVariety(e.target.value)}
+                    placeholder={isGu ? activeCropObj?.variety : activeCropObj?.varietyEn}
                   />
-                  <span className="variety-specs-text">
-                    {isGu
-                      ? 'ઓઇલ ટકાવારી: ૪૮%+, મોઇશ્ચર (ભેજ): ૭% થી ઓછો, દાણાનું કદ: બોલ્ડ ૧૦૦-દાણા વજન ૫૫+ ગ્રામ'
-                      : 'Oil Content: 48%+, Moisture: < 7%, Seed Size: Bold 100-grain weight 55g+'}
-                  </span>
                 </div>
 
                 {/* 3. Required Quantity */}
                 <div className="form-field-group">
-                  <label className="field-label">
-                    {isGu ? '૩. જરૂરી જથ્થો *' : '3. Required Quantity *'}
-                  </label>
+                  <label className="field-label">{isGu ? '૩. જરૂરી જથ્થો *' : '3. Required Quantity *'}</label>
                   <div className="qty-input-wrapper">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       className="demand-input qty-input"
-                      value={quantityQtl}
-                      onChange={(e) => setQuantityQtl(Number(e.target.value))}
-                      placeholder={isGu ? 'દા.ત. 500' : 'e.g. 500'}
-                      min="10"
+                      value={formatDigits(quantityQtl, isGu)}
+                      onChange={(e) => setQuantityQtl(cleanNumericInput(e.target.value, true))}
+                      placeholder={isGu ? 'દા.ત. ૨૫૦' : 'e.g. 250'}
                       required
                     />
-                    <span className="qty-unit-pill">{isGu ? 'ક્વિન્ટલ' : 'Quintal'}</span>
+                    <select
+                      className="demand-select"
+                      style={{ maxWidth: 195 }}
+                      value={quantityUnit}
+                      onChange={(e) => setQuantityUnit(e.target.value)}
+                    >
+                      {WEIGHT_UNITS.map((u) => (
+                        <option key={u.value} value={u.value}>
+                          {isGu ? u.labelGu : u.labelEn}
+                        </option>
+                      ))}
+                    </select>
                     <div className="man-calc-badge">
-                      {isGu ? 'અંદાજે' : 'Approx.'} {formatNumber(quantityQtl * 5, isGu)} {isGu ? 'મણ' : 'Man'}
+                      ≈ {formatNumber(Math.round(convertToMaunds(quantityQtl || 0, quantityUnit)), isGu)}{' '}
+                      {isGu ? 'મણ' : 'Man'}
                     </div>
                   </div>
+                  <span className="field-meta-info">
+                    ⚖️ {formatEquivalentWeights(quantityQtl || 0, quantityUnit, isGu)}
+                  </span>
                   <label className="small-lot-checkbox">
                     <input
                       type="checkbox"
@@ -287,7 +310,9 @@ export default function PostDemandPage() {
                       onChange={(e) => setAllowSmallLots(e.target.checked)}
                     />
                     <span>
-                      {isGu ? 'નાના ખેડૂતોના ૧૦-૫૦ મણના લૉટ સ્વીકાર્ય' : 'Accept smaller lots (10-50 Man) from small farmers'}
+                      {isGu
+                        ? 'નાના ખેડૂતોના ૧૦-૫૦ મણના લોટ પણ સ્વીકાર્ય છે'
+                        : 'Also accept smaller lots (10-50 Man) from farmers'}
                     </span>
                   </label>
                 </div>
@@ -296,68 +321,69 @@ export default function PostDemandPage() {
                 <div className="form-field-group">
                   <div className="field-label-row">
                     <label className="field-label">
-                      {isGu ? '૪. તમારી ઓફર કિંમત (૨૦ કિગ્રા પ્રતિ મણ) *' : '4. Target Buying Price (per 20kg Man) *'}
+                      {isGu ? '૪. તમારો ટાર્ગેટ ભાવ (₹ / મણ - ૨૦ કિગ્રા) *' : '4. Target Buying Rate (₹ / 20kg) *'}
                     </label>
                     <span className="premium-offer-tag">
-                      {isGu ? '📈 પ્રીમિયમ ઓફર' : '📈 Premium Offer'}
+                      {formatPrice((Number(targetPrice) || 0) * 5, isGu)}/{isGu ? 'ક્વિ.' : 'Qtl'}
                     </span>
                   </div>
                   <div className="price-input-wrapper">
                     <span className="price-currency">₹</span>
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       className="demand-input price-input"
-                      value={targetPrice}
-                      onChange={(e) => setTargetPrice(Number(e.target.value))}
-                      placeholder={isGu ? 'દા.ત. 1400' : 'e.g. 1400'}
+                      value={formatDigits(targetPrice, isGu)}
+                      onChange={(e) => setTargetPrice(cleanNumericInput(e.target.value, true))}
+                      placeholder={isGu ? 'દા.ત. ૧૪૪૦' : 'e.g. 1440'}
                       required
                     />
-                    <span className="price-unit-pill">{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</span>
+                    <span className="price-unit-pill">{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg'}</span>
                   </div>
-                  <span className="field-meta-info green-info">
-                    {isGu
-                      ? `ℹ️ રાજકોટ યાર્ડ મોડલ ભાવ કરતાં +${formatPrice(targetPrice - 1340 > 0 ? targetPrice - 1340 : 0, true)} વધુ (ખેડૂતો તરફથી ૮૦% વધુ ઝડપી પ્રતિસાદ મળશે)`
-                      : `ℹ️ +${formatPrice(targetPrice - 1340 > 0 ? targetPrice - 1340 : 0, false)} above Mandi modal rate (Receives 80% faster farmer response)`}
-                  </span>
                 </div>
 
-                {/* 5. Target Locations */}
+                {/* 5. Target Districts */}
                 <div className="form-field-group">
                   <label className="field-label">
-                    {isGu ? '૫. લક્ષિત જિલ્લો અને તાલુકો *' : '5. Target Districts for Notification *'}
+                    {isGu ? '૫. લક્ષિત જિલ્લા પસંદ કરો (૩૩ જિલ્લા) *' : '5. Select Target Districts (33) *'}
                   </label>
-                  <p className="field-instruction">
-                    {isGu
-                      ? 'તમે પસંદ કરેલા જિલ્લાના રજિસ્ટર્ડ ખેડૂતોને સીધા એલર્ટ જશે:'
-                      : 'Registered farmers in selected districts will receive direct notification:'}
-                  </p>
-                  <div className="location-chips-grid">
-                    {locationOptions.map((loc) => {
-                      const isSelected = selectedLocations.includes(loc.id);
+                  <input
+                    type="text"
+                    className="demand-input"
+                    style={{ marginBottom: 10 }}
+                    value={districtFilter}
+                    onChange={(e) => setDistrictFilter(e.target.value)}
+                    placeholder={isGu ? 'જિલ્લો શોધો...' : 'Filter districts...'}
+                  />
+                  <div className="location-chips-grid" style={{ maxHeight: 200, overflowY: 'auto' }}>
+                    {GUJARAT_DISTRICTS.filter((d) => {
+                      if (!districtFilter.trim()) return true;
+                      const q = districtFilter.toLowerCase();
+                      return d.district.toLowerCase().includes(q) || d.gu.includes(q);
+                    }).map((d) => {
+                      const isSelected = selectedDistricts.includes(d.district);
                       return (
                         <button
-                          key={loc.id}
+                          key={d.district}
                           type="button"
                           className={`location-chip ${isSelected ? 'selected' : ''}`}
-                          onClick={() => handleLocationToggle(loc.id)}
+                          onClick={() => handleDistrictToggle(d.district)}
                         >
-                          {isSelected ? '✓' : '+'} {isGu ? loc.nameGu : loc.nameEn}{' '}
-                          {isSelected && `(${formatNumber(loc.count, isGu)} ${isGu ? 'ખેડૂત' : 'farmers'})`}
+                          {isSelected ? '✓' : '+'} {isGu ? d.gu : d.district}
                         </button>
                       );
                     })}
                   </div>
                   <span className="reach-summary-text">
-                    📢 {isGu
-                      ? `કુલ ${formatNumber(totalReachCount, true)}+ પ્રમાણિત ખેડૂતો સુધી તમારા ભાવની માહિતી પહોંચશે.`
-                      : `Your requirement will reach ${formatNumber(totalReachCount, false)}+ verified farmers.`}
+                    📍 {isGu ? 'પસંદ કરેલ જિલ્લા:' : 'Selected:'}{' '}
+                    {selectedDistricts.map((d) => getDistrictLabel(d, lang)).join(', ')}
                   </span>
                 </div>
 
                 {/* 6. Logistics Type */}
                 <div className="form-field-group">
                   <label className="field-label">
-                    {isGu ? '૬. ડિલિવરી પ્રકાર અને સુવિધા *' : '6. Delivery Terms & Logistics *'}
+                    {isGu ? '૬. ડિલિવરી અને ઉપાડની રીત *' : '6. Delivery & Pickup Logistics *'}
                   </label>
                   <div className="logistics-radios-grid">
                     <label
@@ -372,8 +398,8 @@ export default function PostDemandPage() {
                         onChange={() => setLogisticsType('farm_gate')}
                       />
                       <div className="radio-text">
-                        <strong>{isGu ? 'ખેતરેથી સીધો ઉપાડ (Farm Gate Pickup)' : 'Direct Farm Gate Pickup'}</strong>
-                        <span>{isGu ? 'ટ્રાન્સપોર્ટ ખર્ચ ખરીદનાર ભોગવશે' : 'Transport arranged & paid by buyer'}</span>
+                        <strong>{isGu ? 'ખેતરેથી સીધો ઉપાડ' : 'Direct Farm Gate Pickup'}</strong>
+                        <span>{isGu ? 'વાહન વ્યવસ્થા વેપારી તરફથી' : 'Transport arranged by buyer'}</span>
                       </div>
                     </label>
 
@@ -389,8 +415,10 @@ export default function PostDemandPage() {
                         onChange={() => setLogisticsType('mill_delivery')}
                       />
                       <div className="radio-text">
-                        <strong>{isGu ? 'ગોંડલ મિલ/ગોડાઉન પર ડિલિવરી' : 'Delivered to Mill / Warehouse'}</strong>
-                        <span>{isGu ? 'શ્રી રામ ઓઇલ મિલ, ગોંડલ હાઇવે' : 'Shree Ram Oil Mill, Gondal Highway'}</span>
+                        <strong>{isGu ? 'મિલ / યાર્ડ પર ડિલિવરી' : 'Mill / APMC Yard Delivery'}</strong>
+                        <span>
+                          {firmTitle} ({traderDistLabel})
+                        </span>
                       </div>
                     </label>
                   </div>
@@ -398,9 +426,7 @@ export default function PostDemandPage() {
 
                 {/* 7. Payment Terms */}
                 <div className="form-field-group">
-                  <label className="field-label">
-                    {isGu ? '૭. ચૂકવણી શરત *' : '7. Payment Terms *'}
-                  </label>
+                  <label className="field-label">{isGu ? '૭. ચૂકવણી શરત *' : '7. Payment Terms *'}</label>
                   <div className="payment-term-box">
                     <span className="bank-icon">🏛️</span>
                     <input
@@ -410,250 +436,229 @@ export default function PostDemandPage() {
                       onChange={(e) => setPaymentTerm(e.target.value)}
                     />
                   </div>
-                  <span className="field-meta-info">
-                    {isGu
-                      ? 'APMC નિયમ મુજબ ડિજિટલ સ્લિપ બન્યા પછી સીધા ખેડૂતના ખાતામાં જમા.'
-                      : 'As per APMC rules, funds transferred directly to farmer account upon digital weighbridge slip.'}
-                  </span>
                 </div>
 
                 {/* 8. Demand Validity */}
                 <div className="form-field-group">
-                  <label className="field-label">
-                    {isGu ? '૮. સમય મર્યાદા *' : '8. Demand Validity *'}
-                  </label>
+                  <label className="field-label">{isGu ? '૮. સમય મર્યાદા *' : '8. Validity Period *'}</label>
                   <div className="validity-pills-row">
-                    <button
-                      type="button"
-                      className={`validity-pill ${validityDays === '2' ? 'active' : ''}`}
-                      onClick={() => setValidityDays('2')}
-                    >
-                      {isGu ? '૪૮ કલાક (૨ દિવસ)' : '48 Hours (2 Days)'}
-                    </button>
-                    <button
-                      type="button"
-                      className={`validity-pill ${validityDays === '5' ? 'active' : ''}`}
-                      onClick={() => setValidityDays('5')}
-                    >
-                      {isGu ? 'આગામી ૫ દિવસ માટે સક્રિય' : 'Active for 5 Days'}
-                    </button>
-                    <button
-                      type="button"
-                      className={`validity-pill ${validityDays === '10' ? 'active' : ''}`}
-                      onClick={() => setValidityDays('10')}
-                    >
-                      {isGu ? '૧૦ દિવસ' : '10 Days'}
-                    </button>
+                    {[
+                      { v: '2', gu: '૪૮ કલાક (૨ દિવસ)', en: '48 Hours (2 Days)' },
+                      { v: '7', gu: '૭ દિવસ માટે સક્રિય', en: 'Active for 7 Days' },
+                      { v: '15', gu: '૧૫ દિવસ', en: '15 Days' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.v}
+                        type="button"
+                        className={`validity-pill ${validityDays === opt.v ? 'active' : ''}`}
+                        onClick={() => setValidityDays(opt.v)}
+                      >
+                        {isGu ? opt.gu : opt.en}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* Submit Action */}
-                <button type="submit" className="demand-submit-btn">
-                  {isGu
-                    ? '▷ ખરીદ જરૂરિયાત લાઈવ કરો અને ખેડૂતોને એલર્ટ મોકલો'
-                    : '▷ Broadcast Buying Demand to Farmers'}
+                <button type="submit" className="demand-submit-btn" disabled={submitting}>
+                  {submitting
+                    ? isGu
+                      ? 'પોસ્ટ થઈ રહ્યું છે...'
+                      : 'Publishing...'
+                    : isGu
+                    ? '▷ ખરીદ જરૂરિયાત લાઈવ કરો'
+                    : '▷ Publish Buying Requirement'}
                 </button>
-                <div className="submit-security-note">
-                  🔒 {isGu
-                    ? 'આ જરૂરિયાત APMC નિયમો અનુસાર ઇ-માર્કેટમાં તુરંત પ્રસારિત થશે.'
-                    : 'This requirement will be broadcast to e-Mandi network under APMC guidelines.'}
-                </div>
               </form>
             </div>
           </div>
 
-          {/* Right Column: Phone Mockup & Active Demands */}
+          {/* Right Column: Live Farmer Preview & Real Saved Demands */}
           <div className="demand-preview-column">
-            {/* Top Phone Mockup Box */}
+            {/* Live Preview Box */}
             <div className="preview-card">
               <div className="preview-card-header">
                 <div className="preview-title-row">
                   <span className="live-dot">●</span>
-                  <h4>{isGu ? 'ખેડૂતોને આવો WhatsApp એલર્ટ મળશે' : 'Farmers Receive this WhatsApp Alert'}</h4>
+                  <h4>{isGu ? 'ખેડૂતોને આ રીતે માંગણી દેખાશે' : 'Live Farmer Card Preview'}</h4>
                 </div>
                 <span className="preview-pill">{isGu ? 'લાઈવ પ્રિવ્યૂ' : 'Live Preview'}</span>
               </div>
-              <p className="preview-desc">
-                {isGu
-                  ? `પસંદ કરેલા ${formatNumber(totalReachCount, true)}+ ખેડૂતોના મોબાઇલ પર નીચે મુજબ સીધો મેસેજ મળશે:`
-                  : `${formatNumber(totalReachCount, false)}+ verified farmers will see this notification:`}
-              </p>
 
-              {/* Realistic Smartphone Frame */}
               <div className="smartphone-mockup">
                 <div className="phone-notch"></div>
                 <div className="phone-screen">
-                  {/* WhatsApp Header */}
                   <div className="wa-header">
                     <span className="wa-back">←</span>
-                    <div className="wa-avatar">KB</div>
+                    <div className="wa-avatar">KM</div>
                     <div className="wa-header-info">
-                      <strong>{isGu ? 'કિસાન બજાર ઓફિશિયલ' : 'KisanBazaar Official'}</strong>
-                      <span>{isGu ? 'વેરિફાઇડ વેપારી એલર્ટ' : 'Verified Buyer Alert'}</span>
+                      <strong>{firmTitle}</strong>
+                      <span>{traderDistLabel}</span>
                     </div>
-                    <span className="wa-menu">⋮</span>
                   </div>
 
-                  {/* WhatsApp Chat Body */}
                   <div className="wa-chat-body">
                     <div className="wa-message-bubble">
                       <div className="wa-bubble-badge">
-                        <span>📢 {isGu ? 'ખરીદ જરૂરિયાત' : 'New Buying Demand'}</span>
-                        <span className="wa-tag-now">{isGu ? 'હમણાં જ' : 'Just now'}</span>
+                        <span>📢 {isGu ? 'ખરીદ જરૂરિયાત' : 'Buying Demand'}</span>
+                        <span className="wa-tag-now">{isGu ? 'લાઈવ' : 'Live'}</span>
                       </div>
-
-                      <p className="wa-greeting">{isGu ? 'નમસ્તે ખેડૂત મિત્રો! 🙏' : 'Hello Kisan Friends! 🙏'}</p>
-                      <p className="wa-intro">
-                        {isGu
-                          ? 'તમારા વિસ્તારના રજિસ્ટર્ડ ખરીદદાર દ્વારા મોટી ખરીદ ડિમાન્ડ મૂકવામાં આવી છે:'
-                          : 'A registered trader in your area posted a large buying requirement:'}
-                      </p>
 
                       <div className="wa-details-box">
                         <div className="wa-detail-row">
-                          <span>🌾 {isGu ? 'પાક/જાત:' : 'Crop/Variety:'}</span>
-                          <strong>{variety.split('(')[0]}</strong>
+                          <span>🌾 {isGu ? 'પાક:' : 'Crop:'}</span>
+                          <strong>
+                            {isGu ? activeCropObj?.nameGu : activeCropObj?.nameEn}
+                          </strong>
                         </div>
                         <div className="wa-detail-row">
                           <span>📦 {isGu ? 'જથ્થો:' : 'Quantity:'}</span>
                           <strong>
-                            {formatNumber(quantityQtl, isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} ({formatNumber(quantityQtl * 5, isGu)} {isGu ? 'મણ' : 'Man'})
+                            {formatNumber(quantityQtl || 0, isGu)} {getWeightUnitLabel(quantityUnit, lang)}
                           </strong>
                         </div>
                         <div className="wa-detail-row">
-                          <span>💰 {isGu ? 'ભાવ ઓફર:' : 'Price Offer:'}</span>
+                          <span>💰 {isGu ? 'ટાર્ગેટ ભાવ:' : 'Target Price:'}</span>
                           <strong className="wa-price-gold">
-                            {formatPrice(targetPrice, isGu)} / {isGu ? 'મણ' : '20kg'}
+                            {formatPrice(targetPrice || 0, isGu)} / {isGu ? 'મણ' : '20kg'}
                           </strong>
                         </div>
                         <div className="wa-detail-row">
-                          <span>📍 {isGu ? 'ડિલિવરી:' : 'Delivery:'}</span>
+                          <span>📍 {isGu ? 'જિલ્લા:' : 'Districts:'}</span>
+                          <span>{selectedDistricts.map((d) => getDistrictLabel(d, lang)).join(', ')}</span>
+                        </div>
+                        <div className="wa-detail-row">
+                          <span>🚛 {isGu ? 'ડિલિવરી:' : 'Logistics:'}</span>
                           <span>
                             {logisticsType === 'mill_delivery'
-                              ? (isGu ? 'ગોંડલ મિલ પહોંચ' : 'Delivered to Mill')
-                              : (isGu ? 'ખેતરેથી સીધો ઉપાડ' : 'Farm Gate Pickup')}
+                              ? isGu
+                                ? 'મિલ / યાર્ડ પહોંચ'
+                                : 'Mill Delivery'
+                              : isGu
+                              ? 'ખેતરેથી સીધો ઉપાડ'
+                              : 'Farm Gate Pickup'}
                           </span>
-                        </div>
-                        <div className="wa-detail-row">
-                          <span>💳 {isGu ? 'પેમેન્ટ:' : 'Payment:'}</span>
-                          <span>{isGu ? 'વજન પછી ૨૪ કલાકમાં RTGS બેંક ખાતામાં' : 'RTGS to bank account within 24 hrs'}</span>
                         </div>
                       </div>
 
                       <p className="wa-validity-note">
-                        {isGu ? `આ ઓફર આગામી ${validityDays} દિવસ સુધી માન્ય છે.` : `Valid for the next ${validityDays} days.`}
+                        {isGu
+                          ? `આ જરૂરિયાત ${formatNumber(validityDays, true)} દિવસ સુધી સક્રિય રહેશે.`
+                          : `Valid for ${validityDays} days.`}
                       </p>
-
-                      {/* Dynamic action buttons in WhatsApp */}
-                      <div className="wa-action-buttons">
-                        <button
-                          type="button"
-                          className="wa-btn"
-                          onClick={() => toast.success(isGu ? 'વેપારી નંબર: +91 98254 12345' : 'Trader Number: +91 98254 12345')}
-                        >
-                          📞 {isGu ? 'વેપારી સાથે સીધો સંપર્ક કરો' : 'Call Trader Directly'}
-                        </button>
-                        <button
-                          type="button"
-                          className="wa-btn"
-                          onClick={() => toast.success(isGu ? 'સ્ટોક વેચવા માટે ખેડૂત ફોર્મ ખુલશે' : 'Opening offer form...')}
-                        >
-                          📋 {isGu ? 'તમારો સ્ટોક વેચવા ઓફર આપો' : 'Offer Your Stock'}
-                        </button>
-                      </div>
-
-                      <div className="wa-time-tick">
-                        <span>10:42 AM</span>
-                        <span className="blue-ticks">✓✓</span>
-                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-              <p className="phone-footer-caption">
-                {isGu
-                  ? `SMS અને WhatsApp બંને દ્વારા ${totalReachCount.toLocaleString('en-IN')}+ ખેડૂતોને ડિલિવર થશે.`
-                  : `Delivered via SMS and WhatsApp to ${totalReachCount.toLocaleString('en-IN')}+ farmers.`}
-              </p>
             </div>
 
-            {/* Bottom Active Demands Card */}
+            {/* Real Active & Paused Demands from MongoDB */}
             <div className="active-demands-card">
               <div className="active-demands-header">
                 <div className="active-demands-title-group">
                   <span className="demands-icon">📋</span>
-                  <h4>{isGu ? 'અગાઉ મૂકેલી સક્રિય માંગણીઓ' : 'Active Buying Demands'}</h4>
+                  <h4>{isGu ? 'તમારી પોસ્ટ કરેલી માંગણીઓ' : 'Your Posted Buying Demands'}</h4>
                 </div>
-                <span className="active-count-pill">{isGu ? '૨ લાઈવ' : '2 Live'}</span>
-              </div>
-
-              <div className="demands-list">
-                {/* Demand 1 */}
-                <div className="demand-item-card">
-                  <div className="demand-item-header">
-                    <span className="demand-crop-title">{isGu ? 'શંકર કપાસ' : 'Shankar Cotton'}</span>
-                    <div className="demand-status-group">
-                      <span className="demand-status-badge">{isGu ? 'સક્રિય' : 'ACTIVE'}</span>
-                      <span className="demand-days-left">{isGu ? '૨ દિવસ બાકી' : '2 days left'}</span>
-                    </div>
-                  </div>
-                  <div className="demand-item-details">
-                    <span>{isGu ? 'જથ્થો: ૧,૦૦૦ ક્વિન્ટલ' : 'Qty: 1,000 Quintals'}</span>
-                    <span className="item-sep">|</span>
-                    <span>{isGu ? 'ભાવ: ₹૧,૭૨૦/મણ' : 'Price: ₹1,720/man'}</span>
-                  </div>
-                  <div className="demand-item-actions">
-                    <span className="offers-received-text">
-                      👥 {isGu ? '૮ ખેડૂતોએ ઓફર આપી' : '8 Farmers Offered'}
-                    </span>
-                    <button
-                      className="view-offers-btn"
-                      onClick={() => navigate('/buyer/messages')}
-                    >
-                      {isGu ? 'ઓફર જુઓ ▷' : 'View Offers ▷'}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Demand 2 */}
-                <div className="demand-item-card">
-                  <div className="demand-item-header">
-                    <span className="demand-crop-title">{isGu ? 'જીરૂ (ઊંઝા દેશી)' : 'Cumin (Unjha Desi)'}</span>
-                    <div className="demand-status-group">
-                      <span className="demand-status-badge">{isGu ? 'સક્રિય' : 'ACTIVE'}</span>
-                      <span className="demand-days-left">{isGu ? '૩ દિવસ બાકી' : '3 days left'}</span>
-                    </div>
-                  </div>
-                  <div className="demand-item-details">
-                    <span>{isGu ? 'જથ્થો: ૨૦૦ ક્વિન્ટલ' : 'Qty: 200 Quintals'}</span>
-                    <span className="item-sep">|</span>
-                    <span>{isGu ? 'ભાવ: ₹૫,૬૦૦/મણ' : 'Price: ₹5,600/man'}</span>
-                  </div>
-                  <div className="demand-item-actions">
-                    <span className="offers-received-text">
-                      💬 {isGu ? '૫ ખેડૂતો સંપર્કમાં' : '5 Farmers Connected'}
-                    </span>
-                    <button
-                      className="view-offers-btn"
-                      onClick={() => navigate('/buyer/messages')}
-                    >
-                      {isGu ? 'વાતચીત જુઓ ▷' : 'View Chat ▷'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="active-demands-footer">
-                <span className="procurement-stat-pill">
-                  📈 {isGu ? 'કુલ સફળ ખરીદી: ૧,૨૪૦ ટન' : 'Total Procured: 1,240 Tons'}
+                <span className="active-count-pill">
+                  {formatNumber(activeCount, isGu)} {isGu ? 'સક્રિય' : 'Active'}
                 </span>
-                <button
-                  className="all-demands-link"
-                  onClick={() => toast.info(isGu ? 'બધી ૬ સક્રિય ખરીદ માંગણીઓ લોડ થઈ રહી છે...' : 'Loading all 6 active demands...')}
-                >
-                  {isGu ? 'બધી માંગણીઓ જુઓ ->' : 'View All Demands ->'}
-                </button>
               </div>
+
+              {loadingDemands ? (
+                <p style={{ padding: 16, textAlign: 'center', color: '#64748b' }}>
+                  {isGu ? 'લોડ થઈ રહ્યું છે...' : 'Loading demands...'}
+                </p>
+              ) : demands.length === 0 ? (
+                <p style={{ padding: 16, textAlign: 'center', color: '#64748b' }}>
+                  {isGu
+                    ? 'હજી સુધી કોઈ ખરીદ જરૂરિયાત પોસ્ટ કરી નથી.'
+                    : 'No buying requirements posted yet.'}
+                </p>
+              ) : (
+                <div className="demands-list">
+                  {demands.map((d) => {
+                    const cropLabel = isGu
+                      ? d.cropTypeGu || translateCropName(d.cropType, 'gu')
+                      : translateCropName(d.cropType, 'en');
+                    const rate20 =
+                      d.targetPricePer20kg || Math.round((d.targetPricePerQuintal || 0) / 5);
+                    return (
+                      <div key={d._id} className="demand-item-card">
+                        <div className="demand-item-header">
+                          <span className="demand-crop-title">{cropLabel}</span>
+                          <div className="demand-status-group">
+                            <span
+                              className="demand-status-badge"
+                              style={{
+                                background: d.isActive !== false ? '#dcfce7' : '#f1f5f9',
+                                color: d.isActive !== false ? '#15803d' : '#64748b',
+                              }}
+                            >
+                              {translateStatus(d.isActive !== false ? 'Active' : 'Paused', lang)}
+                            </span>
+                            <span className="demand-days-left">
+                              {formatNumber(d.validityDays || 7, isGu)} {isGu ? 'દિવસ' : 'days'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="demand-item-details">
+                          <span>
+                            {isGu ? 'જથ્થો:' : 'Qty:'} {formatNumber(d.quantity ?? d.quantityRequired ?? 0, isGu)}{' '}
+                            {getWeightUnitLabel(d.quantityUnit || 'quintal', lang)}
+                          </span>
+                          <span className="item-sep">|</span>
+                          <span>
+                            {isGu ? 'ભાવ:' : 'Rate:'} {formatPrice(rate20, isGu)}/{isGu ? 'મણ' : '20kg'}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: 12, color: '#64748b', margin: '4px 0 8px' }}>
+                          📍 {(d.targetLocations || d.preferredDistricts || []).map((dist) => getDistrictLabel(dist, lang)).join(', ')}
+                        </p>
+
+                        <div className="demand-item-actions" style={{ flexWrap: 'wrap', gap: 8 }}>
+                          <span className="offers-received-text">
+                            🌾{' '}
+                            {isGu
+                              ? `${formatNumber(d.matchingCropsCount || 0, true)} મેચિંગ લોટ્સ ઉપલબ્ધ`
+                              : `${d.matchingCropsCount || 0} matching lots available`}
+                          </span>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            <button
+                              type="button"
+                              className="view-offers-btn"
+                              onClick={() => navigate('/buyer/browse')}
+                            >
+                              {isGu ? 'લોટ્સ જુઓ' : 'View Lots'}
+                            </button>
+                            <button
+                              type="button"
+                              className="view-offers-btn"
+                              style={{ background: '#f1f5f9', color: '#334155' }}
+                              onClick={() => handleToggleDemandStatus(d)}
+                            >
+                              {d.isActive !== false
+                                ? isGu
+                                  ? '⏸ બંધ'
+                                  : '⏸ Pause'
+                                : isGu
+                                ? '▶ ચાલુ'
+                                : '▶ Resume'}
+                            </button>
+                            <button
+                              type="button"
+                              className="view-offers-btn"
+                              style={{ background: '#fef2f2', color: '#dc2626' }}
+                              onClick={() => handleDeleteDemand(d._id)}
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -60,3 +60,15 @@ export const formatPrice = (num, isGu = false, unit = '') => {
   const safeUnit = typeof unit === 'string' ? unit : '';
   return `₹${formatted}${safeUnit}`;
 };
+
+/**
+ * Normalizes a localized numeric input string (Gujarati or English digits) into clean ASCII digits.
+ */
+export const cleanNumericInput = (val, allowDecimal = true) => {
+  const en = toEnDigits(val ?? '');
+  if (!allowDecimal) return en.replace(/\D/g, '');
+  const stripped = en.replace(/[^\d.]/g, '');
+  const dotIdx = stripped.indexOf('.');
+  if (dotIdx === -1) return stripped;
+  return stripped.slice(0, dotIdx + 1) + stripped.slice(dotIdx + 1).replace(/\./g, '');
+};

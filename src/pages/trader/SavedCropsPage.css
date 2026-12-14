@@ -1446,18 +1446,141 @@
   background: rgba(15, 23, 42, 0.75) !important;
   color: #ffffff !important;
 }
-/* ===== RESPONSIVE: SavedCropsPage ===== */
-@media (max-width: 768px) {
-  .scp-page { padding: 0 0 80px; }
-  .scp-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
-  .scp-header h1 { font-size: 1.1rem; }
-  .scp-filter-bar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
-  .scp-cards-grid { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
-  .scp-card { width: 100%; }
-  .scp-card-img { height: 160px; }
-  .scp-card-actions { flex-direction: row; gap: 8px; }
-  .scp-btn-view, .scp-btn-remove { flex: 1; font-size: 0.75rem; }
+
+/* Empty State & Portfolio Summary Bar Light Theme */
+.saved-empty-state {
+  background: #ffffff !important;
+  border: 2px dashed #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
 }
+
+.saved-empty-state h3 {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+  margin: 0 0 8px !important;
+}
+
+.saved-empty-state p {
+  color: #64748b !important;
+  margin: 0 0 14px !important;
+}
+
+.watchlist-portfolio-summary-bar {
+  background: #f0fdf4 !important;
+  border: 1.5px solid #bbf7d0 !important;
+  border-left: 5px solid #15803d !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 10px rgba(21, 128, 61, 0.06) !important;
+}
+
+.summary-bar-icon-box {
+  background: #dcfce7 !important;
+  border: 1px solid #86efac !important;
+}
+
+.summary-section-label {
+  color: #15803d !important;
+}
+
+.summary-headline {
+  color: #0f172a !important;
+}
+
+.summary-plan-btn {
+  background: #15803d !important;
+  color: #ffffff !important;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25);
+  transition: background 0.15s;
+}
+
+.summary-plan-btn:hover {
+  background: #16a34a !important;
+}
+/* ===== RESPONSIVE: SavedCropsPage ===== */
+@media (max-width: 1024px) {
+  .saved-main-container {
+    padding: 16px;
+  }
+  .saved-card-body {
+    grid-template-columns: 140px 1fr;
+  }
+  .saved-card-actions-col {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-left: none;
+    border-top: 1px solid #e2e8f0;
+    padding-left: 0;
+    padding-top: 12px;
+  }
+  .card-btn {
+    flex: 1 1 130px;
+  }
+}
+
+@media (max-width: 768px) {
+  .saved-crops-page {
+    padding-bottom: 48px;
+  }
+  .saved-breadcrumb-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .saved-title-bar,
+  .saved-price-drop-banner,
+  .saved-controls-bar,
+  .watchlist-portfolio-summary-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .saved-title-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .saved-title-actions > * {
+    flex: 1;
+    text-align: center;
+  }
+  .saved-search-sort-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .saved-card-body {
+    grid-template-columns: 1fr;
+  }
+  .saved-card-thumbnail-col {
+    display: flex;
+    justify-content: center;
+  }
+  .thumbnail-wrapper {
+    width: 100%;
+    max-width: 320px;
+  }
+  .card-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 480px) {
-  .scp-cards-grid { grid-template-columns: 1fr; }
+  .saved-main-container {
+    padding: 12px;
+  }
+  .saved-main-title {
+    font-size: 1.25rem;
+  }
+  .saved-title-actions {
+    flex-direction: column;
+  }
 }

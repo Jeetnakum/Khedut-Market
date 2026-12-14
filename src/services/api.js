@@ -57,10 +57,53 @@ export const verifyUser = (id, data) => API.put(`/users/${id}/verify`, data);
 
 // Crops
 export const getCrops = (params) => API.get('/crops', { params });
+export const getMyCrops = (params) => API.get('/crops/my', { params });
+export const getFarmerDashboard = () => API.get('/crops/farmer/dashboard');
 export const getCropById = (id) => API.get(`/crops/${id}`);
 export const createCrop = (data) => API.post('/crops', data);
 export const updateCrop = (id, data) => API.put(`/crops/${id}`, data);
+export const updateCropStatus = (id, status) => API.patch(`/crops/${id}/status`, { status });
 export const deleteCrop = (id) => API.delete(`/crops/${id}`);
+
+// Offers & Deals
+export const createOffer = (data) => API.post('/offers', data);
+export const getFarmerOffers = (params) => API.get('/offers/farmer', { params });
+export const getTraderOffers = () => API.get('/offers/trader');
+export const getTraderDashboard = () => API.get('/offers/trader/dashboard');
+export const respondToOffer = (offerId, data) => API.put(`/offers/${offerId}/respond`, data);
+export const uploadWeighbridgeSlip = (offerId, data) => API.put(`/offers/${offerId}/weighbridge`, data);
+export const settleOfferRtgs = (offerId, data) => API.put(`/offers/${offerId}/settle`, data);
+export const cancelOffer = (offerId) => API.put(`/offers/${offerId}/cancel`);
+
+// Saved Crops / Watchlist
+export const getSavedCrops = () => API.get('/saved-crops');
+export const toggleSavedCrop = (cropId) => API.post('/saved-crops/toggle', { cropId });
+export const toggleSavedAlert = (id, alertOnPriceChange) =>
+  API.patch(`/saved-crops/${id}/alert`, { alertOnPriceChange });
+export const removeSavedCrop = (id) => API.delete(`/saved-crops/${id}`);
+
+// File & Photo Uploads
+export const uploadSingleFile = (file, folder = 'crops') => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return API.post(`/uploads/single?folder=${folder}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+export const uploadMultipleFiles = (files, folder = 'crops') => {
+  const formData = new FormData();
+  files.forEach((f) => formData.append('files', f));
+  return API.post(`/uploads/multiple?folder=${folder}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+export const uploadAndParse712 = (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  return API.post('/uploads/parse-712?folder=docs', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
 
 // Prices
 export const getPrices = (params) => API.get('/prices', { params });
@@ -72,15 +115,23 @@ export const getConversations = () => API.get('/messages/conversations');
 export const createConversation = (data) => API.post('/messages/conversations', data);
 export const getMessages = (id) => API.get(`/messages/conversations/${id}/messages`);
 export const sendMessage = (id, data) => API.post(`/messages/conversations/${id}/send`, data);
+export const respondToDealMessage = (messageId, data) => API.put(`/messages/deal/${messageId}/respond`, data);
 
 // Demands
-export const getDemands = () => API.get('/demands');
+export const getDemands = (params) => API.get('/demands', { params });
+export const getMyDemands = () => API.get('/demands/my');
 export const createDemand = (data) => API.post('/demands', data);
+export const updateDemand = (id, data) => API.put(`/demands/${id}`, data);
+export const deleteDemand = (id) => API.delete(`/demands/${id}`);
 
 // Gujarat Administrative Locations (33 Districts, 250 Talukas, 18,259+ Villages)
 export const getLocationsDistricts = (params) => API.get('/locations/districts', { params });
 export const getLocationsTalukas = (district) => API.get('/locations/talukas', { params: { district } });
 export const getLocationsVillages = (district, taluka, q) =>
   API.get('/locations/villages', { params: { district, taluka, ...(q ? { q } : {}) } });
+export const locateFarmBySurvey = (params) => API.get('/locations/farm-locate', { params });
+export const saveFarmParcel = (data) => API.post('/locations/farm-parcel', data);
+export const reverseGeocodeFarm = (params) => API.get('/locations/reverse-geocode', { params });
+export const searchMapPlace = (q) => API.get('/locations/map-search', { params: { q } });
 
 export default API;

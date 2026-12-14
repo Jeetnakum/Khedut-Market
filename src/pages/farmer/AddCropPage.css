@@ -8,6 +8,9 @@
   padding-bottom: 60px;
   color: #1e293b;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: clip;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Top Breadcrumb Bar */
@@ -86,9 +89,11 @@
 
 /* Main Container */
 .ac-main-container {
-  max-width: 1440px;
+  max-width: 1380px;
+  width: 100%;
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 24px 24px 0 24px;
+  padding: 20px 20px 0 20px;
 }
 
 /* Header Hero Banner */
@@ -265,9 +270,18 @@
 /* Content Grid */
 .ac-content-grid {
   display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
   align-items: start;
+  width: 100%;
+}
+
+.ac-form-steps-col {
+  min-width: 0;
+}
+
+.ac-preview-col {
+  min-width: 0;
 }
 
 /* Card */
@@ -375,19 +389,20 @@
 
 /* Form Body */
 .ac-step-body {
-  padding: 24px;
+  padding: 20px 22px;
 }
 
 .ac-grid-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .ac-input-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .ac-input-group label {
@@ -397,13 +412,18 @@
 }
 
 .ac-input, .ac-select {
-  padding: 10px 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 12px;
   border: 1.5px solid #cbd5e1;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13.5px;
   color: #0f172a;
   background: #ffffff;
   outline: none;
+  text-overflow: ellipsis;
   transition: border-color 0.15s ease;
 }
 
@@ -415,28 +435,91 @@
 .ac-input-hint {
   font-size: 11.5px;
   color: #64748b;
+  word-break: break-word;
 }
 
+/* Multi-Weight Unit Selector & Quick Pills */
 .ac-qty-input-wrap {
-  position: relative;
   display: flex;
-  align-items: center;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ac-qty-input-wrap:focus-within {
+  border-color: #15803d;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
 }
 
 .ac-qty-input-wrap .ac-input {
-  width: 100%;
-  padding-right: 70px;
+  flex: 1;
+  width: auto;
+  min-width: 65px;
+  border: none;
+  border-radius: 0;
+  padding: 10px 10px;
+  box-shadow: none !important;
 }
 
-.ac-unit-badge {
-  position: absolute;
-  right: 10px;
-  background: #f1f5f9;
+.ac-unit-select {
+  border: none;
+  border-left: 1.5px solid #e2e8f0;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 0 10px;
+  cursor: pointer;
+  outline: none;
+  max-width: 175px;
+  transition: background 0.15s ease;
+}
+
+.ac-unit-select:hover,
+.ac-unit-select:focus {
+  background: #dcfce7;
+}
+
+.ac-unit-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.ac-unit-pill {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
   color: #475569;
   font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ac-unit-pill:hover {
+  border-color: #86efac;
+  color: #166534;
+}
+
+.ac-unit-pill.active {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+
+.ac-weight-equiv {
+  color: #0f766e;
+  font-weight: 600;
 }
 
 /* Quality Cards Grid */
@@ -553,18 +636,18 @@
 .price-big-input-wrap {
   display: flex;
   align-items: center;
+  gap: 8px;
   background: #ffffff;
   border: 2px solid #15803d;
   border-radius: 8px;
   padding: 6px 14px;
-  max-width: 320px;
+  max-width: 340px;
 }
 
 .rupee-sym {
   font-size: 20px;
   font-weight: 800;
   color: #15803d;
-  margin-right: 6px;
 }
 
 .price-big-input {
@@ -573,7 +656,14 @@
   font-size: 22px;
   font-weight: 800;
   color: #0f172a;
-  width: 100px;
+  width: 95px;
+  -moz-appearance: textfield;
+}
+
+.price-big-input::-webkit-outer-spin-button,
+.price-big-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .per-mound-txt {
@@ -942,6 +1032,195 @@
   transform: translateY(-1px);
 }
 
+/* Farm Survey Number & Live Satellite GIS Locator */
+.ac-survey-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .ac-survey-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ac-survey-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ac-survey-input-box {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.ac-survey-input-box:focus-within {
+  border-color: #15803d;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
+}
+
+.ac-survey-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  background: #f0fdf4;
+  border-right: 1.5px solid #e2e8f0;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ac-survey-input-box .ac-input {
+  border: none;
+  border-radius: 0;
+  flex: 1;
+  min-width: 90px;
+  padding: 10px 12px;
+  box-shadow: none !important;
+}
+
+.ac-locate-btn {
+  background: #15803d;
+  color: #ffffff;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.ac-locate-btn:hover {
+  background: #166534;
+}
+
+.ac-locate-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ac-farm-gis-card {
+  margin-top: 16px;
+  border: 1.5px solid #86efac;
+  border-radius: 12px;
+  background: #f8fafc;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fgis-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fgis-title-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fgis-status-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.fgis-status-pill.live {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.fgis-status-pill.verified {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.fgis-moje-text {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.fgis-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fgis-confirm-btn {
+  background: #0f766e;
+  color: #ffffff;
+  border: none;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.fgis-confirm-btn:hover {
+  background: #115e59;
+}
+
+.fgis-gmaps-link {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 7px;
+  text-decoration: none;
+}
+
+.fgis-gmaps-link:hover {
+  background: #f1f5f9;
+}
+
+.fgis-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+}
+
+.fgis-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fgis-m-lbl {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 /* ================= RIGHT PREVIEW COLUMN ================= */
 .ac-preview-col {
   position: sticky;
@@ -1078,6 +1357,18 @@
 .pv-detail-item {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pv-detail-item span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pv-detail-item strong {
+  text-align: right;
+  word-break: break-word;
 }
 
 .text-green-bold {
@@ -1155,13 +1446,33 @@
   color: #0f172a;
 }
 
+.ac-moisture-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
 /* Responsive */
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .ac-content-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 16px;
+  }
+  .ac-grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .ac-content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ac-preview-col {
+    position: static;
   }
   .ac-photos-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .ac-grid-3, .ac-quality-cards-grid {
     grid-template-columns: 1fr;
@@ -1173,20 +1484,36 @@
 
 /* ===== RESPONSIVE: AddCropPage ===== */
 @media (max-width: 768px) {
-  .ac-page-wrapper { padding: 0 0 80px; }
-  .ac-stepper-header { overflow-x: auto; white-space: nowrap; padding: 10px; gap: 6px; }
-  .ac-step-label { font-size: 0.7rem; }
-  .ac-two-col-grid { grid-template-columns: 1fr; gap: 12px; }
-  .ac-three-col-grid { grid-template-columns: 1fr; gap: 12px; }
-  .ac-form-section { padding: 14px; }
-  .ac-form-section h3 { font-size: 1rem; }
-  .ac-nav-btns { flex-direction: row; gap: 10px; padding: 12px 14px; }
-  .ac-btn-prev, .ac-btn-next { flex: 1; }
-  .ac-photo-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .ac-photo-slot { height: 90px; }
-  .ac-step-summary-row { grid-template-columns: 1fr; gap: 8px; }
+  .add-crop-page { overflow-x: hidden; }
+  .ac-main-container { padding: 14px 12px 0; }
+  .ac-top-bar__inner { flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px 12px; }
+  .ac-top-badges { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .ac-header-hero { flex-direction: column; align-items: flex-start; padding: 16px; gap: 12px; }
+  .ac-hero-title { font-size: 19px; }
+  .ac-header-right, .ac-avg-time-box { width: 100%; }
+  .ac-wizard-nav { padding: 10px 12px; gap: 6px; }
+  .ac-step-node { padding: 4px 8px; gap: 8px; }
+  .ac-step-header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
+  .ac-step-body { padding: 14px; }
+  .ac-moisture-notes-grid { grid-template-columns: 1fr; }
+  .apmc-ref-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ac-photos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ac-step-action-buttons { flex-direction: column; align-items: stretch; gap: 10px; }
+  .ac-btn-back, .ac-btn-proceed-green, .ac-btn-proceed { width: 100%; justify-content: center; text-align: center; }
+  .ac-survey-wrap { flex-direction: column; }
+  .ac-survey-input-box { min-width: 0; width: 100%; }
+  .ac-locate-btn, .ac-gps-btn { width: 100%; justify-content: center; }
+  .fgis-header { flex-direction: column; align-items: flex-start; }
+  .fgis-header-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .fgis-confirm-btn, .fgis-gmaps-link { flex: 1; text-align: center; justify-content: center; }
+  .fgis-meta-strip { grid-template-columns: 1fr; }
+  .ac-publish-action-bar { flex-direction: column; align-items: stretch; }
+  .ac-btn-publish-instant { width: 100%; text-align: center; justify-content: center; }
 }
 @media (max-width: 480px) {
-  .ac-photo-grid { grid-template-columns: repeat(2, 1fr); }
-  .ac-price-row { flex-direction: column; gap: 8px; }
+  .ac-main-container { padding: 12px 10px 0; }
+  .ac-photos-grid { grid-template-columns: 1fr; }
+  .ac-qty-input-wrap { flex-wrap: wrap; }
+  .ac-qty-input-wrap .ac-unit-select { width: 100%; max-width: none; border-left: none; border-top: 1.5px solid #e2e8f0; padding: 9px 10px; }
+  .pv-price-stock-grid { grid-template-columns: 1fr; }
 }

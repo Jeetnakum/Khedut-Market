@@ -28,7 +28,9 @@
     "multer": "^2.5.0",
     "multer-storage-cloudinary": "^4.0.0",
     "nodemailer": "^10.2.1",
-    "socket.io": "^4.8.4"
+    "pdf-parse": "^1.1.1",
+    "socket.io": "^4.8.4",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

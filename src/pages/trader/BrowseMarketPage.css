@@ -1248,24 +1248,173 @@
   color: #64748b !important;
 }
 
-/* ===== RESPONSIVE: BrowseMarketPage ===== */
-@media (max-width: 768px) {
-  .bmp-page { padding: 0 0 80px; }
-  .bmp-layout { flex-direction: column; gap: 0; }
-  .bmp-sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
-  .bmp-sidebar-toggle { display: flex; }
-  .bmp-filters-panel { padding: 10px 12px; }
-  .bmp-filter-section { margin-bottom: 12px; }
-  .bmp-main { padding: 10px; }
-  .bmp-top-bar { flex-direction: column; gap: 8px; align-items: flex-start; }
-  .bmp-sort-bar { flex-wrap: wrap; gap: 6px; }
-  .bmp-cards-grid { grid-template-columns: 1fr; gap: 10px; }
-  .bmp-crop-card { width: 100%; }
-  .bmp-card-img { height: 160px; }
-  .bmp-card-actions { flex-direction: row; gap: 8px; }
-  .bmp-btn-view, .bmp-btn-save { flex: 1; font-size: 0.75rem; }
+/* Pagination & Mill Banner Light Theme */
+.bmp-pagination {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
 }
+
+.bmp-pg-info {
+  color: #475569 !important;
+  font-weight: 600 !important;
+}
+
+.bmp-pg-btn {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+
+.bmp-pg-btn:hover:not(:disabled) {
+  background: #15803d !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+
+.bmp-pg-btn.active {
+  background: #15803d !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+
+.bmp-mill-banner {
+  background: #f0fdf4 !important;
+  border: 1.5px solid #bbf7d0 !important;
+  box-shadow: 0 2px 10px rgba(21, 128, 61, 0.06) !important;
+}
+
+.bmp-mb-text h4 {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+.bmp-mb-text p {
+  color: #475569 !important;
+}
+
+.bmp-mb-phone {
+  background: #15803d !important;
+  color: #ffffff !important;
+}
+
+.bmp-mb-phone:hover {
+  background: #16a34a !important;
+}
+
+.bmp-dist-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.55rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.82rem;
+}
+
+.bmp-mobile-filter-toggle {
+  display: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* ===== RESPONSIVE: BrowseMarketPage ===== */
+@media (max-width: 1024px) {
+  .bmp-page {
+    padding: 1.25rem !important;
+  }
+  .bmp-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .bmp-mobile-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bmp-sidebar {
+    display: none;
+  }
+  .bmp-sidebar.open {
+    display: block;
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .bmp-page {
+    padding: 0.9rem !important;
+  }
+  .bmp-title-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .bmp-action-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+  .bmp-search-box {
+    max-width: 100%;
+    width: 100%;
+  }
+  .bmp-sort-wrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bmp-crop-card {
+    grid-template-columns: 1fr !important;
+  }
+  .bmp-cc-img-wrap {
+    height: 190px;
+  }
+  .bmp-cc-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .bmp-cc-price-box {
+    text-align: left;
+  }
+  .bmp-cc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .bmp-cc-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bmp-cc-actions > * {
+    flex: 1 1 130px;
+    text-align: center;
+  }
+  .bmp-btn-bookmark {
+    margin-left: 0;
+  }
+  .bmp-mill-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .bmp-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
 @media (max-width: 480px) {
-  .bmp-cards-grid { grid-template-columns: 1fr; }
-  .bmp-card-price-row { flex-direction: column; gap: 4px; }
+  .bmp-title {
+    font-size: 1.3rem !important;
+  }
+  .bmp-cc-grid {
+    grid-template-columns: 1fr !important;
+  }
 }

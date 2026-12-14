@@ -1,459 +1,351 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { formatDigits } from '../../utils/numberUtils';
+import { useAuth } from '../../context/AuthContext';
+import {
+  getConversations,
+  getMessages,
+  sendMessage,
+  respondToDealMessage,
+  uploadSingleFile,
+} from '../../services/api';
+import { getSocket } from '../../services/socket';
+import { formatDigits, formatPrice, cleanNumericInput } from '../../utils/numberUtils';
+import {
+  resolveMediaUrl,
+  getWeightUnitLabel,
+  convertToMaunds,
+  translateCropName,
+  translateStatus,
+  localizeDealMessage,
+} from '../../utils/cropConstants';
+import {
+  transliterateToGujarati,
+  transliterateCompletedWordsToGujarati,
+  formatChatTime,
+} from '../../utils/gujaratiTyping';
+import { getDistrictLabel } from '../../data/gujaratLocations';
 import toast from 'react-hot-toast';
 import './FarmerMessagesPage.css';
 
-const INITIAL_CONVERSATIONS = [
-  {
-    id: 'conv_1',
-    traderGu: 'શ્રી જીનિંગ ઇન્ડસ્ટ્રીઝ',
-    traderEn: 'Shreeji Ginning Industries',
-    subGu: 'રાજકોટ • હસમુખભાઈ વેપારી',
-    subEn: 'Rajkot • Hasmukhbhai Trader',
-    cropGu: 'સૌરાષ્ટ્ર શંકર-૬ કપાસ (૩૫૦ ક્વિ.)',
-    cropEn: 'Saurashtra Shankar-6 Cotton (350 Qtl)',
-    timeGu: '૧૦:૨૨ AM',
-    timeEn: '10:22 AM',
-    badgeText: 'નવી ઑફર ₹૧,૭૨૦',
-    badgeGu: 'નવી ઑફર ₹૧,૭૨૦',
-    badgeEn: 'New Offer ₹1,720',
-    badgeType: 'orange',
-    previewGu: 'વેપારી: ₹૧,૭૨૦ ભાવે સોદો કરીએ તો આજે જ ગાડી મોકલીએ.',
-    previewEn: 'Trader: If we finalize at ₹1,720, we can dispatch truck today.',
-    avatar: 'જી',
-    avatarEn: 'S',
-    ratingGu: '૪.૯ ★ (૧૪૨ સફળ સોદા)',
-    ratingEn: '4.9 ★ (142 deals)',
-    phone: '+91 98254 78210',
-    proposal: {
-      id: '#PROP-8812',
-      cropGu: 'સૌરાષ્ટ્ર શંકર-૬ કપાસ ૩૫૦ ક્વિન્ટલ (૧,૭૫૦ મણ)',
-      cropEn: 'Saurashtra Shankar-6 Cotton 350 Qtl (1,750 Maund)',
-      farmerAskGu: '₹૧,૭૪૦ / મણ',
-      farmerAskEn: '₹1,740 / 20kg',
-      traderBidGu: '₹૧,૭૨૦ / મણ',
-      traderBidEn: '₹1,720 / 20kg',
-      totalValGu: '₹૩૦,૧૦,૦૦૦',
-      totalValEn: '₹30,10,000',
-      tokenGu: '૧૦% એડવાન્સ ટોકન સામેલ',
-      tokenEn: '10% Advance Token Included',
-      deliveryGu: 'ખેતરેથી ઉપાડ (Farm Gate)',
-      deliveryEn: 'Farm Gate Pickup',
-      weighmentGu: 'ગોંડલ યાર્ડ સરકારી કાંટો',
-      weighmentEn: 'Gondal Yard Weighbridge',
-      status: 'pending',
-    },
-    messages: [
-      {
-        id: 1,
-        sender: 'trader',
-        nameGu: 'હસમુખભાઈ (શ્રી જીનિંગ)',
-        nameEn: 'Hasmukhbhai (Shree Ginning)',
-        timeGu: '૧૦:૧૫ AM',
-        timeEn: '10:15 AM',
-        textGu: 'જય શ્રી કૃષ્ણ પરેશભાઈ, તમારા કપાસના ફોટા અને લેબ રિપોર્ટ જોયા. ક્વોલિટી સરસ છે.',
-        textEn: 'Greetings Pareshbhai, saw your cotton photos and lab test report. Quality is very good.',
-      },
-      {
-        id: 2,
-        sender: 'farmer',
-        nameGu: 'તમે (ખેડૂત)',
-        nameEn: 'You (Farmer)',
-        timeGu: '૧૦:૧૮ AM',
-        timeEn: '10:18 AM',
-        textGu: 'નમસ્તે હસમુખભાઈ, માલ એકદમ સૂકો અને ૨૯mm સ્ટેપલ લંબાઈ છે.',
-        textEn: 'Hello Hasmukhbhai, stock is completely dry with 29mm staple length.',
-      },
-      {
-        id: 3,
-        sender: 'trader',
-        nameGu: 'હસમુખભાઈ (શ્રી જીનિંગ)',
-        nameEn: 'Hasmukhbhai (Shree Ginning)',
-        timeGu: '૧૦:૨૨ AM',
-        timeEn: '10:22 AM',
-        textGu: 'અમે ૨૦૦ થી ૩૫૦ ક્વિન્ટલ આખો લોટ લેવા તૈયાર છીએ. ₹૧,૭૨૦ ભાવે સોદો કરીએ તો આજે જ ગાડી મોકલીએ.',
-        textEn: 'We are ready to buy full lot of 200 to 350 quintals. If we agree on ₹1,720, we can dispatch truck today.',
-      },
-      {
-        id: 4,
-        sender: 'system',
-        textGu: '📋 વેપારીએ ₹૧,૭૨૦ નો ડીલ પ્રસ્તાવ મૂક્યો છે.',
-        textEn: '📋 Trader placed a deal proposal of ₹1,720.',
-        timeGu: '૧૦:૨૩ AM',
-        timeEn: '10:23 AM',
-      },
-    ],
-  },
-  {
-    id: 'conv_2',
-    traderGu: 'કિસાન ટ્રેડિંગ કંપની',
-    traderEn: 'Kishan Trading Company',
-    subGu: 'ઊંઝા • કનુભાઈ પટેલ',
-    subEn: 'Unjha • Kanubhai Patel',
-    cropGu: 'જીરૂ મશીન ક્લીન (૫૦ બોરી)',
-    cropEn: 'Cumin Seed Machine Clean (50 Bags)',
-    timeGu: 'ગઈકાલે',
-    timeEn: 'Yesterday',
-    badgeText: '✓ ડીલ સ્વીકારાઈ',
-    badgeGu: '✓ ડીલ સ્વીકારાઈ',
-    badgeEn: '✓ Deal Accepted',
-    badgeType: 'green',
-    previewGu: 'ભાવ ₹૫,૧૫૦/મણ પર સોદો મંજૂર થયો છે. ટોકન જમા.',
-    previewEn: 'Deal accepted at ₹5,150/20kg. Token deposited.',
-    avatar: 'કિ',
-    avatarEn: 'K',
-    ratingGu: '૪.૮ ★ (૬૮ સોદા)',
-    ratingEn: '4.8 ★ (68 deals)',
-    phone: '+91 98254 22334',
-    proposal: null,
-    messages: [
-      {
-        id: 1,
-        sender: 'trader',
-        nameGu: 'કનુભાઈ',
-        nameEn: 'Kanubhai',
-        timeGu: 'ગઈકાલે ૧૧:૦૦ AM',
-        timeEn: 'Yesterday 11:00 AM',
-        textGu: 'નમસ્તે પરેશભાઈ, જીરૂની ગુણવત્તા ઉત્તમ છે.',
-        textEn: 'Hello Pareshbhai, cumin seed quality is excellent.',
-      },
-      {
-        id: 2,
-        sender: 'farmer',
-        nameGu: 'તમે',
-        nameEn: 'You',
-        timeGu: 'ગઈકાલે ૧૧:૧૦ AM',
-        timeEn: 'Yesterday 11:10 AM',
-        textGu: 'હા કનુભાઈ, પૂરો સર્ટિફાઇડ માલ છે.',
-        textEn: 'Yes Kanubhai, fully certified stock.',
-      },
-      {
-        id: 3,
-        sender: 'system',
-        textGu: '✓ ડીલ સ્વીકારાઈ: ₹૫,૧૫૦/મણ (૫૦ બોરી). ટોકન ₹૧,૦૦,૦૦૦ જમા થયેલ છે.',
-        textEn: '✓ Deal Accepted: ₹5,150/20kg (50 Bags). Token ₹1,00,000 deposited.',
-        timeGu: 'ગઈકાલે ૦૨:૩૦ PM',
-        timeEn: 'Yesterday 02:30 PM',
-      },
-    ],
-  },
-  {
-    id: 'conv_3',
-    traderGu: 'પટેલ એગ્રો મિલ',
-    traderEn: 'Patel Agro Mill',
-    subGu: 'અમદાવાદ • પરેશભાઈ શાહ',
-    subEn: 'Ahmedabad • Pareshbhai Shah',
-    cropGu: 'ટુકડા પ્રીમિયમ ઘઉં (૧૨૦ બોરી)',
-    cropEn: 'Tukda Premium Wheat (120 Bags)',
-    timeGu: '૧૨ એપ્રિલ',
-    timeEn: '12 April',
-    badgeText: 'ચેટ ચાલુ',
-    badgeGu: 'ચેટ ચાલુ',
-    badgeEn: 'Chat Active',
-    badgeType: 'gray',
-    previewGu: 'તમે: અમે કાલ સાંજ સુધીમાં સેમ્પલ મોકલી આપીશું.',
-    previewEn: 'You: We will send sample by tomorrow evening.',
-    avatar: 'પ',
-    avatarEn: 'P',
-    ratingGu: '૪.૭ ★ (૨૧૦ સોદા)',
-    ratingEn: '4.7 ★ (210 deals)',
-    phone: '+91 98254 33445',
-    proposal: null,
-    messages: [
-      {
-        id: 1,
-        sender: 'trader',
-        nameGu: 'પરેશભાઈ શાહ',
-        nameEn: 'Pareshbhai Shah',
-        timeGu: '૧૨ એપ્રિલ',
-        timeEn: '12 April',
-        textGu: 'શું ઘઉંનો સેમ્પલ અમદાવાદ ઓફિસ મોકલી શકશો?',
-        textEn: 'Can you send wheat sample to Ahmedabad office?',
-      },
-      {
-        id: 2,
-        sender: 'farmer',
-        nameGu: 'તમે',
-        nameEn: 'You',
-        timeGu: '૧૨ એપ્રિલ',
-        timeEn: '12 April',
-        textGu: 'હા, અમે કાલ સાંજ સુધીમાં સેમ્પલ મોકલી આપીશું.',
-        textEn: 'Yes, we will send sample by tomorrow evening.',
-      },
-    ],
-  },
-];
-
-// Helper getters with guaranteed fallback
-const getTraderName = (conv, lang) => {
-  return lang === 'gu' ? (conv.traderGu || conv.traderEn) : (conv.traderEn || conv.traderGu);
-};
-
-const getSubText = (conv, lang) => {
-  if (lang === 'gu') {
-    return conv.subGu || (conv.id === 'conv_1' ? 'રાજકોટ • હસમુખભાઈ વેપારી' : conv.id === 'conv_2' ? 'ઊંઝા • કનુભાઈ પટેલ' : 'અમદાવાદ • પરેશભાઈ શાહ');
-  }
-  return conv.subEn || (conv.id === 'conv_1' ? 'Rajkot • Hasmukhbhai Trader' : conv.id === 'conv_2' ? 'Unjha • Kanubhai Patel' : 'Ahmedabad • Pareshbhai Shah');
-};
-
-const getCropText = (conv, lang) => {
-  if (lang === 'gu') {
-    return conv.cropGu || (conv.id === 'conv_1' ? 'સૌરાષ્ટ્ર શંકર-૬ કપાસ (૩૫૦ ક્વિ.)' : conv.id === 'conv_2' ? 'જીરૂ મશીન ક્લીન (૫૦ બોરી)' : 'ટુકડા પ્રીમિયમ ઘઉં (૧૨૦ બોરી)');
-  }
-  return conv.cropEn || (conv.id === 'conv_1' ? 'Saurashtra Shankar-6 Cotton (350 Qtl)' : conv.id === 'conv_2' ? 'Cumin Seed Machine Clean (50 Bags)' : 'Tukda Premium Wheat (120 Bags)');
-};
-
-const getBadgeText = (conv, lang) => {
-  if (lang === 'gu') {
-    return conv.badgeGu || conv.badgeText || (conv.id === 'conv_1' ? 'નવી ઑફર ₹૧,૭૨૦' : conv.id === 'conv_2' ? '✓ ડીલ સ્વીકારાઈ' : 'ચેટ ચાલુ');
-  }
-  return conv.badgeEn || (conv.id === 'conv_1' ? 'New Offer ₹1,720' : conv.id === 'conv_2' ? '✓ Deal Accepted' : 'Chat Active');
-};
-
-const getPreviewText = (conv, lang) => {
-  if (lang === 'gu') {
-    return conv.previewGu || (conv.id === 'conv_1' ? 'વેપારી: ₹૧,૭૨૦ ભાવે સોદો કરીએ તો આજે જ ગાડી મોકલીએ.' : conv.id === 'conv_2' ? 'ભાવ ₹૫,૧૫૦/મણ પર સોદો મંજૂર થયો છે. ટોકન જમા.' : 'તમે: અમે કાલ સાંજ સુધીમાં સેમ્પલ મોકલી આપીશું.');
-  }
-  return conv.previewEn || (conv.id === 'conv_1' ? 'Trader: If finalized at ₹1,720, we can dispatch truck today.' : conv.id === 'conv_2' ? 'Deal accepted at ₹5,150/20kg. Token deposited.' : 'You: We will send sample by tomorrow evening.');
-};
-
-const getTimeText = (conv, lang) => {
-  if (lang === 'gu') {
-    return conv.timeGu || (conv.id === 'conv_1' ? '૧૦:૨૨ AM' : conv.id === 'conv_2' ? 'ગઈકાલે' : '૧૨ એપ્રિલ');
-  }
-  return conv.timeEn || conv.time || (conv.id === 'conv_1' ? '10:22 AM' : conv.id === 'conv_2' ? 'Yesterday' : '12 April');
-};
-
-const getRatingText = (conv, lang) => {
-  if (lang === 'gu') {
-    return conv.ratingGu || (conv.id === 'conv_1' ? '૪.૯ ★ (૧૪૨ સફળ સોદા)' : conv.id === 'conv_2' ? '૪.૮ ★ (૬૮ સોદા)' : '૪.૭ ★ (૨૧૦ સોદા)');
-  }
-  return conv.ratingEn || (conv.id === 'conv_1' ? '4.9 ★ (142 deals)' : conv.id === 'conv_2' ? '4.8 ★ (68 deals)' : '4.7 ★ (210 deals)');
-};
-
-const getMsgText = (msg, convId, lang) => {
-  if (msg.textGu && msg.textEn) {
-    return lang === 'gu' ? msg.textGu : msg.textEn;
-  }
-  const map = {
-    conv_1: {
-      1: {
-        gu: 'જય શ્રી કૃષ્ણ પરેશભાઈ, તમારા કપાસના ફોટા અને લેબ રિપોર્ટ જોયા. ક્વોલિટી સરસ છે.',
-        en: 'Greetings Pareshbhai, saw your cotton photos and lab test report. Quality is very good.',
-      },
-      2: {
-        gu: 'નમસ્તે હસમુખભાઈ, માલ એકદમ સૂકો અને ૨૯mm સ્ટેપલ લંબાઈ છે.',
-        en: 'Hello Hasmukhbhai, stock is completely dry with 29mm staple length.',
-      },
-      3: {
-        gu: 'અમે ૨૦૦ થી ૩૫૦ ક્વિન્ટલ આખો લોટ લેવા તૈયાર છીએ. ₹૧,૭૨૦ ભાવે સોદો કરીએ તો આજે જ ગાડી મોકલીએ.',
-        en: 'We are ready to buy full lot of 200 to 350 quintals. If we agree on ₹1,720, we can dispatch truck today.',
-      },
-      4: {
-        gu: '📋 વેપારીએ ₹૧,૭૨૦ નો ડીલ પ્રસ્તાવ મૂક્યો છે.',
-        en: '📋 Trader placed a deal proposal of ₹1,720.',
-      },
-    },
-    conv_2: {
-      1: {
-        gu: 'નમસ્તે પરેશભાઈ, જીરૂની ગુણવત્તા ઉત્તમ છે.',
-        en: 'Hello Pareshbhai, cumin seed quality is excellent.',
-      },
-      2: {
-        gu: 'હા કનુભાઈ, પૂરો સર્ટિફાઇડ માલ છે.',
-        en: 'Yes Kanubhai, fully certified stock.',
-      },
-      3: {
-        gu: '✓ ડીલ સ્વીકારાઈ: ₹૫,૧૫૦/મણ (૫૦ બોરી). ટોકન ₹૧,૦૦,૦૦૦ જમા થયેલ છે.',
-        en: '✓ Deal Accepted: ₹5,150/20kg (50 Bags). Token ₹1,00,000 deposited.',
-      },
-    },
-    conv_3: {
-      1: {
-        gu: 'શું ઘઉંનો સેમ્પલ અમદાવાદ ઓફિસ મોકલી શકશો?',
-        en: 'Can you send wheat sample to Ahmedabad office?',
-      },
-      2: {
-        gu: 'હા, અમે કાલ સાંજ સુધીમાં સેમ્પલ મોકલી આપીશું.',
-        en: 'Yes, we will send sample by tomorrow evening.',
-      },
-    },
-  };
-
-  if (map[convId] && map[convId][msg.id]) {
-    return lang === 'gu' ? map[convId][msg.id].gu : map[convId][msg.id].en;
-  }
-  return lang === 'gu' ? (msg.textGu || msg.text) : (msg.textEn || msg.text);
-};
-
-const getMsgSenderName = (msg, convId, lang) => {
-  if (msg.sender === 'farmer') {
-    return lang === 'gu' ? 'તમે (ખેડૂત)' : 'You (Farmer)';
-  }
-  if (convId === 'conv_1') {
-    return lang === 'gu' ? 'હસમુખભાઈ (શ્રી જીનિંગ)' : 'Hasmukhbhai (Shree Ginning)';
-  }
-  if (convId === 'conv_2') {
-    return lang === 'gu' ? 'કનુભાઈ' : 'Kanubhai';
-  }
-  if (convId === 'conv_3') {
-    return lang === 'gu' ? 'પરેશભાઈ શાહ' : 'Pareshbhai Shah';
-  }
-  return lang === 'gu' ? (msg.nameGu || msg.name) : (msg.nameEn || msg.name);
-};
-
-const getMsgTime = (msg, convId, lang) => {
-  const map = {
-    conv_1: {
-      1: { gu: '૧૦:૧૫ AM', en: '10:15 AM' },
-      2: { gu: '૧૦:૧૮ AM', en: '10:18 AM' },
-      3: { gu: '૧૦:૨૨ AM', en: '10:22 AM' },
-      4: { gu: '૧૦:૨૩ AM', en: '10:23 AM' },
-    },
-    conv_2: {
-      1: { gu: 'ગઈકાલે ૧૧:૦૦ AM', en: 'Yesterday 11:00 AM' },
-      2: { gu: 'ગઈકાલે ૧૧:૧૦ AM', en: 'Yesterday 11:10 AM' },
-      3: { gu: 'ગઈકાલે ૦૨:૩૦ PM', en: 'Yesterday 02:30 PM' },
-    },
-    conv_3: {
-      1: { gu: '૧૨ એપ્રિલ', en: '12 April' },
-      2: { gu: '૧૨ એપ્રિલ', en: '12 April' },
-    },
-  };
-  if (map[convId] && map[convId][msg.id]) {
-    return lang === 'gu' ? map[convId][msg.id].gu : map[convId][msg.id].en;
-  }
-  return lang === 'gu' ? (msg.timeGu || msg.time) : (msg.timeEn || msg.time);
-};
-
 const FarmerMessagesPage = () => {
   const { lang } = useLanguage();
+  const { user } = useAuth();
+  const [searchParams] = useSearchParams();
 
-  const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
-  const [activeConvId, setActiveConvId] = useState('conv_1');
+  const [conversations, setConversations] = useState([]);
+  const [activeConvId, setActiveConvId] = useState(searchParams.get('conv') || '');
+  const [messages, setMessages] = useState([]);
+  const [loadingConvs, setLoadingConvs] = useState(true);
+  const [loadingMsgs, setLoadingMsgs] = useState(false);
+
   const [activeFilter, setActiveFilter] = useState('all'); // all, new_offer, accepted
   const [searchQuery, setSearchQuery] = useState('');
   const [inputText, setInputText] = useState('');
+  const [guTyping, setGuTyping] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [uploadingImg, setUploadingImg] = useState(false);
+  const [counterEditRate, setCounterEditRate] = useState('');
+  const [showCounterInput, setShowCounterInput] = useState(false);
+  const [onlineUserIds, setOnlineUserIds] = useState([]);
+  const [typingConv, setTypingConv] = useState(false);
 
-  // Re-sync with INITIAL_CONVERSATIONS on language switch
+  const attachInputRef = useRef(null);
+  const streamEndRef = useRef(null);
+  const typingTimerRef = useRef(null);
+
+  const getOtherParticipant = useCallback(
+    (conv) => {
+      if (!conv?.participants) return null;
+      return conv.participants.find((p) => String(p._id) !== String(user?._id)) || conv.participants[0];
+    },
+    [user?._id]
+  );
+
+  const loadConversations = useCallback(async () => {
+    try {
+      const res = await getConversations();
+      const list = res.data?.conversations || [];
+      setConversations(list);
+      const requestedConv = searchParams.get('conv');
+      if (requestedConv && list.some((c) => c._id === requestedConv)) {
+        setActiveConvId(requestedConv);
+      } else {
+        setActiveConvId((prev) => prev || list[0]?._id || '');
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || (lang === 'gu' ? 'ચેટ યાદી લોડ થઈ શકી નથી' : 'Failed to load conversations'));
+    } finally {
+      setLoadingConvs(false);
+    }
+  }, [searchParams, lang]);
+
   useEffect(() => {
-    setConversations(INITIAL_CONVERSATIONS);
-  }, [lang]);
+    let active = true;
+    getConversations()
+      .then((res) => {
+        if (!active) return;
+        const list = res.data?.conversations || [];
+        setConversations(list);
+        const requestedConv = searchParams.get('conv');
+        if (requestedConv && list.some((c) => c._id === requestedConv)) {
+          setActiveConvId(requestedConv);
+        } else {
+          setActiveConvId((prev) => prev || list[0]?._id || '');
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingConvs(false);
+      });
+    return () => { active = false; };
+  }, [searchParams]);
 
-  const activeConv = conversations.find(c => c.id === activeConvId) || conversations[0];
+  const loadMessagesForActive = useCallback(async (convId) => {
+    if (!convId) {
+      setMessages([]);
+      return;
+    }
+    try {
+      const res = await getMessages(convId);
+      setMessages(res.data?.messages || []);
+    } catch {
+      setMessages([]);
+    } finally {
+      setLoadingMsgs(false);
+    }
+  }, []);
 
-  const handleSendMessage = (e) => {
-    e.preventDefault();
-    if (!inputText.trim()) return;
+  useEffect(() => {
+    if (!activeConvId) return;
+    let active = true;
+    getMessages(activeConvId)
+      .then((res) => {
+        if (active) setMessages(res.data?.messages || []);
+      })
+      .catch(() => {
+        if (active) setMessages([]);
+      })
+      .finally(() => {
+        if (active) setLoadingMsgs(false);
+      });
+    return () => { active = false; };
+  }, [activeConvId]);
 
-    const newMsg = {
-      id: Date.now(),
-      sender: 'farmer',
-      nameGu: 'તમે (ખેડૂત)',
-      nameEn: 'You (Farmer)',
-      timeGu: 'હમણાં જ',
-      timeEn: 'Just now',
-      textGu: inputText.trim(),
-      textEn: inputText.trim(),
+  // Auto-scroll chat to bottom
+  useEffect(() => {
+    streamEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages.length, activeConvId]);
+
+  // Real-time Socket.io integration
+  useEffect(() => {
+    if (!user?._id) return;
+    const socket = getSocket();
+
+    socket.emit('userOnline', user._id);
+    if (activeConvId) {
+      socket.emit('joinConversation', activeConvId);
+    }
+
+    const handleNewMessage = (incoming) => {
+      const incomingConvId = String(incoming.conversation);
+      if (incomingConvId === String(activeConvId)) {
+        setMessages((prev) => (prev.some((m) => m._id === incoming._id) ? prev : [...prev, incoming]));
+      }
+      setConversations((prev) =>
+        prev.map((c) =>
+          String(c._id) === incomingConvId
+            ? {
+                ...c,
+                lastMessage: incoming.text || (incoming.image ? '📷 Photo' : c.lastMessage),
+                lastMessageAt: incoming.createdAt || new Date().toISOString(),
+                ...(incoming.isDealProposal ? { latestProposalMessage: incoming } : {}),
+              }
+            : c
+        )
+      );
     };
 
-    setConversations(prev =>
-      prev.map(c =>
-        c.id === activeConvId
-          ? {
-              ...c,
-              messages: [...c.messages, newMsg],
-              previewGu: `તમે: ${inputText.trim()}`,
-              previewEn: `You: ${inputText.trim()}`,
-            }
-          : c
-      )
-    );
-    setInputText('');
+    const handleDealUpdated = (payload) => {
+      if (String(payload.conversationId) === String(activeConvId)) {
+        loadMessagesForActive(activeConvId);
+      }
+      loadConversations();
+    };
+
+    const handleOnlineUsers = (ids) => setOnlineUserIds(Array.isArray(ids) ? ids : []);
+    const handleTyping = ({ userId }) => {
+      if (String(userId) !== String(user?._id)) setTypingConv(true);
+    };
+    const handleStopTyping = () => setTypingConv(false);
+
+    socket.on('newMessage', handleNewMessage);
+    socket.on('dealUpdated', handleDealUpdated);
+    socket.on('onlineUsers', handleOnlineUsers);
+    socket.on('userTyping', handleTyping);
+    socket.on('userStoppedTyping', handleStopTyping);
+
+    return () => {
+      socket.off('newMessage', handleNewMessage);
+      socket.off('dealUpdated', handleDealUpdated);
+      socket.off('onlineUsers', handleOnlineUsers);
+      socket.off('userTyping', handleTyping);
+      socket.off('userStoppedTyping', handleStopTyping);
+    };
+  }, [user?._id, activeConvId, loadMessagesForActive, loadConversations]);
+
+  const activeConv = conversations.find((c) => c._id === activeConvId) || null;
+  const activeTrader = activeConv ? getOtherParticipant(activeConv) : null;
+
+  // Latest active deal proposal in current conversation
+  const activeProposalMsg =
+    [...messages].reverse().find((m) => m.isDealProposal) || activeConv?.latestProposalMessage || null;
+
+  const handleInputTyping = (val) => {
+    const nextVal = lang === 'gu' && guTyping ? transliterateCompletedWordsToGujarati(val) : val;
+    setInputText(nextVal);
+    if (!activeConvId || !user?._id) return;
+    const socket = getSocket();
+    socket.emit('typing', { conversationId: activeConvId, userId: user._id });
+    if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+    typingTimerRef.current = setTimeout(() => {
+      socket.emit('stopTyping', { conversationId: activeConvId, userId: user._id });
+    }, 1200);
   };
 
-  const handleAcceptProposal = () => {
-    setConversations(prev =>
-      prev.map(c => {
-        if (c.id === activeConvId && c.proposal) {
-          return {
-            ...c,
-            badgeGu: '✓ ડીલ સ્વીકારાઈ',
-            badgeEn: '✓ Deal Accepted',
-            badgeType: 'green',
-            proposal: { ...c.proposal, status: 'accepted' },
-            messages: [
-              ...c.messages,
-              {
-                id: Date.now(),
-                sender: 'system',
-                textGu: `🎉 રમેશભાઈએ ₹૧,૭૨૦/મણ ની ઓફર સ્વીકારી છે! APMC લીગલ કોન્ટ્રાક્ટ જનરેટ થયો છે. કાલે સવારે ગાડી ખેતરે પહોંચશે.`,
-                textEn: `🎉 Offer of ₹1,720/20kg accepted! Legal APMC Contract generated. Truck will arrive tomorrow morning.`,
-                timeGu: 'હમણાં જ',
-                timeEn: 'Just now',
-              },
-            ],
-          };
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    const raw = inputText.trim();
+    const finalTxt = lang === 'gu' && guTyping ? transliterateToGujarati(raw).trim() : raw;
+    if (!finalTxt || !activeConvId) return;
+    try {
+      setSending(true);
+      const res = await sendMessage(activeConvId, { text: finalTxt });
+      const msg = res.data?.message;
+      if (msg) {
+        setMessages((prev) => (prev.some((m) => m._id === msg._id) ? prev : [...prev, msg]));
+      }
+      setInputText('');
+      getSocket().emit('stopTyping', { conversationId: activeConvId, userId: user?._id });
+    } catch (err) {
+      toast.error(err.response?.data?.message || (lang === 'gu' ? 'સંદેશ મોકલાયો નથી' : 'Failed to send'));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleAttachPhoto = async (file) => {
+    if (!file || !activeConvId) return;
+    try {
+      setUploadingImg(true);
+      const up = await uploadSingleFile(file, 'chat');
+      const imgUrl = up.data?.file?.url;
+      if (imgUrl) {
+        const res = await sendMessage(activeConvId, {
+          text: inputText.trim() || (lang === 'gu' ? '📷 પાકનો ફોટો' : '📷 Shared Crop Photo'),
+          image: imgUrl,
+        });
+        const msg = res.data?.message;
+        if (msg) {
+          setMessages((prev) => (prev.some((m) => m._id === msg._id) ? prev : [...prev, msg]));
         }
-        return c;
-      })
-    );
-    toast.success(lang === 'gu' ? 'ઑફર સ્વીકારાઈ! APMC ડિજિટલ કોન્ટ્રાક્ટ જનરેટ થયો. 🎉' : 'Offer accepted! Legal APMC Contract created.');
+        setInputText('');
+        toast.success(lang === 'gu' ? 'ફોટો ચેટમાં મોકલાયો!' : 'Photo sent!');
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || (lang === 'gu' ? 'ફોટો અપલોડ નિષ્ફળ' : 'Photo upload failed'));
+    } finally {
+      setUploadingImg(false);
+    }
   };
 
-  const handleRejectProposal = () => {
-    setConversations(prev =>
-      prev.map(c => {
-        if (c.id === activeConvId && c.proposal) {
-          return {
-            ...c,
-            proposal: { ...c.proposal, status: 'rejected' },
-            messages: [
-              ...c.messages,
-              {
-                id: Date.now(),
-                sender: 'system',
-                textGu: '✕ આ ઑફર નામંજૂર કરવામાં આવી છે.',
-                textEn: '✕ This offer has been rejected.',
-                timeGu: 'હમણાં જ',
-                timeEn: 'Just now',
-              },
-            ],
-          };
+  const handleProposalAction = async (action, counterVal) => {
+    if (!activeProposalMsg?._id) return;
+    try {
+      const payload = { action };
+      if (action === 'counter') {
+        const num = Number(counterVal || counterEditRate);
+        if (!num || num <= 0) {
+          toast.error(lang === 'gu' ? 'સાચો કાઉન્ટર ભાવ લખો' : 'Enter valid counter rate');
+          return;
         }
-        return c;
-      })
-    );
-    toast.error(lang === 'gu' ? 'ઑફર નામંજૂર કરવામાં આવી' : 'Offer rejected');
+        payload.counterPricePer20kg = num;
+      }
+      await respondToDealMessage(activeProposalMsg._id, payload);
+      toast.success(
+        action === 'accept'
+          ? (lang === 'gu' ? 'ઑફર સ્વીકારાઈ! APMC ડિજિટલ કોન્ટ્રાક્ટ બની ગયો. 🎉' : 'Offer Accepted! Digital contract generated. 🎉')
+          : action === 'counter'
+          ? (lang === 'gu' ? 'તમારો કાઉન્ટર ભાવ વેપારીને મોકલાયો!' : 'Counter offer sent!')
+          : (lang === 'gu' ? 'ઑફર નામંજૂર કરાઈ' : 'Offer declined')
+      );
+      setShowCounterInput(false);
+      await Promise.all([loadMessagesForActive(activeConvId), loadConversations()]);
+    } catch (err) {
+      toast.error(err.response?.data?.message || (lang === 'gu' ? 'ક્રિયા નિષ્ફળ ગઈ' : 'Action failed'));
+    }
   };
 
-  const handleCounterChip = (rateGu, rateEn) => {
-    setInputText(
-      lang === 'gu'
-        ? `અમને ${rateGu} ભાવે સોદો માન્ય છે. કૃપા કરીને પુષ્ટિ કરો.`
-        : `We agree on price of ${rateEn}. Please confirm.`
-    );
+  const getConvBadge = (conv) => {
+    const pStatus = conv.latestProposalMessage?.dealProposal?.status;
+    if (conv.status === 'Deal Done' || pStatus === 'Accepted') {
+      return { cls: 'green', txt: lang === 'gu' ? '✓ ડીલ સ્વીકારાઈ' : '✓ Deal Accepted' };
+    }
+    if (pStatus === 'Rejected') {
+      return { cls: 'gray', txt: lang === 'gu' ? '✕ નામંજૂર' : '✕ Declined' };
+    }
+    if (pStatus === 'Pending' || pStatus === 'Countered') {
+      const rate = conv.latestProposalMessage?.dealProposal?.pricePer20kg;
+      return {
+        cls: 'orange',
+        txt: rate
+          ? (lang === 'gu' ? `નવી ઑફર ${formatPrice(rate, true)}` : `Bid ₹${rate}/20kg`)
+          : (lang === 'gu' ? 'વાતચીત ચાલુ' : 'Negotiating'),
+      };
+    }
+    return { cls: 'gray', txt: lang === 'gu' ? 'ચેટ ચાલુ' : 'Chat Active' };
   };
 
-  const filteredConversations = conversations.filter(c => {
-    if (activeFilter === 'new_offer' && c.badgeType !== 'orange') return false;
-    if (activeFilter === 'accepted' && c.badgeType !== 'green') return false;
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      const nameGu = (c.traderGu || '').toLowerCase();
-      const nameEn = (c.traderEn || '').toLowerCase();
-      const cropGu = (c.cropGu || '').toLowerCase();
-      const cropEn = (c.cropEn || '').toLowerCase();
-      return nameGu.includes(q) || nameEn.includes(q) || cropGu.includes(q) || cropEn.includes(q);
+  const filteredConversations = conversations.filter((conv) => {
+    const badge = getConvBadge(conv);
+    if (activeFilter === 'new_offer' && badge.cls !== 'orange') return false;
+    if (activeFilter === 'accepted' && badge.cls !== 'green') return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      const other = getOtherParticipant(conv);
+      const textBlob = [
+        other?.companyName,
+        other?.companyNameEn,
+        other?.name,
+        other?.nameEn,
+        other?.district,
+        conv.crop?.title,
+        conv.crop?.titleGu,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return textBlob.includes(q);
     }
     return true;
   });
 
+  const activeBid20 =
+    activeProposalMsg?.dealProposal?.pricePer20kg ||
+    Math.round((activeProposalMsg?.dealProposal?.pricePerQuintal || 0) / 5);
+
   return (
     <div className="farmer-messages-page">
       <div className="fm-container">
+
+        {/* Hidden Chat Attachment Input */}
+        <input
+          ref={attachInputRef}
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={(e) => { handleAttachPhoto(e.target.files?.[0]); e.target.value = ''; }}
+        />
 
         {/* Top Header Bar */}
         <div className="fm-top-header">
@@ -462,324 +354,402 @@ const FarmerMessagesPage = () => {
             <div>
               <div className="fm-th-title-row">
                 <h1 className="fm-th-title">
-                  {lang === 'gu' ? 'ડીલ રૂમ અને વાતચીત' : 'Deal Room & Negotiation Center'}
+                  {lang === 'gu' ? 'ડીલ રૂમ અને લાઈવ વાતચીત' : 'Live Deal Room & Negotiation Center'}
                 </h1>
                 <span className="fm-active-deals-badge">
-                  {lang === 'gu' ? 'સક્રિય સોદા: ૦૩' : 'Active Deals: 03'}
+                  {lang === 'gu' ? `સક્રિય ચેટ્સ: ${formatDigits(conversations.length, true)}` : `Active Threads: ${conversations.length}`}
                 </span>
               </div>
               <p className="fm-th-sub">
                 {lang === 'gu'
-                  ? 'વેપારી સાથે સીધો ભાવ-તાલ, ઓર્ડર પુષ્ટિ અને એપીએમસી માન્ય કરાર સુરક્ષા.'
-                  : 'Direct negotiation with verified mandi millers, legal purchase contracts & escrow guarantee.'}
+                  ? 'વેપારીઓ સાથે સીધી રિયલ-ટાઇમ વાતચીત, ઑફર સ્વીકાર અને APMC સુરક્ષા.'
+                  : 'Real-time negotiation with verified traders & live APMC deal confirmation.'}
               </p>
             </div>
           </div>
 
           <div className="fm-th-right">
             <span className="fm-secure-pill">
-              🛡️ {lang === 'gu' ? '૧૦૦% ચૂકવણી સુરક્ષા: ડિલિવરી બાદ ૨૪ કલાકમાં બેંક ખાતામાં જમા' : '100% Payment Guarantee: Direct RTGS within 24h'}
+              🛡️ {lang === 'gu' ? '૧૦૦% ચૂકવણી સુરક્ષા: ૨૪ કલાકમાં RTGS' : '100% Payment Escrow Protection'}
             </span>
           </div>
         </div>
 
-        {/* 2-Column Split Layout */}
-        <div className="fm-chat-layout">
-          
-          {/* LEFT SIDEBAR: Conversations List */}
-          <div className="fm-sidebar">
-            
-            {/* Search Box */}
-            <div className="fm-search-wrap">
-              <input
-                type="text"
-                placeholder={lang === 'gu' ? 'વેપારી અથવા પાક શોધો...' : 'Search trader or crop...'}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="fm-search-input"
-              />
-              <button type="button" className="fm-mic-btn">🎙️</button>
-            </div>
-
-            {/* Filter Pills */}
-            <div className="fm-filter-pills-row">
-              <button
-                type="button"
-                className={`f-pill ${activeFilter === 'all' ? 'active' : ''}`}
-                onClick={() => setActiveFilter('all')}
-              >
-                {lang === 'gu' ? 'બધા (૩)' : 'All (3)'}
-              </button>
-              <button
-                type="button"
-                className={`f-pill ${activeFilter === 'new_offer' ? 'active' : ''}`}
-                onClick={() => setActiveFilter('new_offer')}
-              >
-                {lang === 'gu' ? 'નવી ઑફર (૧)' : 'New Bid (1)'}
-              </button>
-              <button
-                type="button"
-                className={`f-pill ${activeFilter === 'accepted' ? 'active' : ''}`}
-                onClick={() => setActiveFilter('accepted')}
-              >
-                {lang === 'gu' ? 'સ્વીકારેલ (૧)' : 'Accepted (1)'}
-              </button>
-            </div>
-
-            {/* Conversation Threads List */}
-            <div className="fm-threads-list">
-              {filteredConversations.map((conv) => (
-                <div
-                  key={conv.id}
-                  className={`fm-thread-item ${conv.id === activeConvId ? 'selected' : ''}`}
-                  onClick={() => setActiveConvId(conv.id)}
-                >
-                  <div className="ti-avatar">{lang === 'gu' ? conv.avatar : (conv.avatarEn || 'T')}</div>
-
-                  <div className="ti-info">
-                    <div className="ti-top">
-                      <strong className="ti-name">{getTraderName(conv, lang)}</strong>
-                      <span className="ti-time">{getTimeText(conv, lang)}</span>
-                    </div>
-
-                    <span className="ti-sub">{getSubText(conv, lang)}</span>
-                    <span className="ti-crop">{getCropText(conv, lang)}</span>
-
-                    <div className="ti-bottom">
-                      <span className={`ti-badge ${conv.badgeType}`}>
-                        {getBadgeText(conv, lang)}
-                      </span>
-                    </div>
-
-                    <p className="ti-preview">{getPreviewText(conv, lang)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
+        {loadingConvs ? (
+          <div className="fm-chat-layout" style={{ padding: '3rem', textAlign: 'center', display: 'block' }}>
+            {lang === 'gu' ? 'તમારી વાતચીત લોડ થઈ રહી છે...' : 'Loading Deal Room conversations from MongoDB...'}
           </div>
+        ) : conversations.length === 0 ? (
+          <div className="fm-chat-layout" style={{ padding: '3rem', textAlign: 'center', display: 'block' }}>
+            <h3 style={{ marginBottom: '0.5rem' }}>
+              {lang === 'gu' ? 'હજી સુધી કોઈ ચેટ શરૂ થઈ નથી' : 'No Conversations Yet'}
+            </h3>
+            <p style={{ color: '#64748b', marginBottom: '1rem' }}>
+              {lang === 'gu'
+                ? 'તમારા પાક માટે વેપારીને ઓફર મોકલો અથવા વેપારી ડિરેક્ટરીમાંથી સીધી ચેટ શરૂ કરો.'
+                : 'Start negotiating by visiting the Verified Traders Directory or wait for bids on your active crop listings.'}
+            </p>
+            <Link to="/farmer/traders" className="pr-btn-accept" style={{ textDecoration: 'none', display: 'inline-block', padding: '10px 20px', borderRadius: '8px' }}>
+              🏭 {lang === 'gu' ? 'વેપારીઓ શોધો' : 'Browse Verified Traders'}
+            </Link>
+          </div>
+        ) : (
+          <div className="fm-chat-layout">
 
-          {/* RIGHT CHAT & NEGOTIATION PANEL */}
-          <div className="fm-chat-panel">
-            
-            {/* Header of Active Thread */}
-            <div className="fm-cp-header">
-              <div className="cph-left">
-                <div className="cph-avatar">{lang === 'gu' ? activeConv.avatar : (activeConv.avatarEn || 'T')}</div>
-                <div>
-                  <div className="cph-name-row">
-                    <strong className="cph-title">{getTraderName(activeConv, lang)}</strong>
-                    <span className="cph-verified-badge">
-                      🛡️ {lang === 'gu' ? 'ખરીદદાર પ્રમાણિત' : 'Verified Buyer'}
-                    </span>
-                  </div>
-                  <span className="cph-sub-text">
-                    {getSubText(activeConv, lang)} • {lang === 'gu' ? `રેટિંગ: ${getRatingText(activeConv, lang)}` : `Rating: ${getRatingText(activeConv, lang)}`}
-                  </span>
-                </div>
+            {/* LEFT SIDEBAR: Conversations List */}
+            <div className="fm-sidebar">
+              <div className="fm-search-wrap">
+                <input
+                  type="text"
+                  placeholder={lang === 'gu' ? 'વેપારી અથવા પાક શોધો...' : 'Search trader or crop...'}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="fm-search-input"
+                />
               </div>
 
-              <div className="cph-right">
-                <a href={`tel:${activeConv.phone}`} className="cph-btn-call">
-                  📞 {activeConv.phone}
-                </a>
-                <button type="button" className="cph-btn-menu">⋮</button>
-              </div>
-            </div>
-
-            {/* STICKY DEAL PROPOSAL CARD (If active) */}
-            {activeConv.proposal && activeConv.proposal.status !== 'rejected' && (
-              <div className={`fm-proposal-card ${activeConv.proposal.status === 'accepted' ? 'accepted' : ''}`}>
-                <div className="pr-top-strip">
-                  <div className="pr-ts-left">
-                    <span className="pr-icon">🤝</span>
-                    <div>
-                      <strong>
-                        {lang === 'gu'
-                          ? `વેપારી દ્વારા મોકલેલ નવી ઑફર ${activeConv.proposal.id}`
-                          : `Fresh Offer from Buyer ${activeConv.proposal.id}`}
-                      </strong>
-                      <span className="pr-sub-valid">
-                        {lang === 'gu' ? 'આ ઑફર આગામી ૩ કલાક માટે માન્ય રહેશે' : 'Offer valid for next 3 hours'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <span className={`pr-status-pill ${activeConv.proposal.status === 'accepted' ? 'accepted' : 'review'}`}>
-                    {activeConv.proposal.status === 'accepted'
-                      ? (lang === 'gu' ? '✓ ઑફર સ્વીકૃત • સોદો મંજૂર' : '✓ Deal Accepted')
-                      : (lang === 'gu' ? 'ઑફર વિચારણા હેઠળ' : 'Under Review')}
-                  </span>
-                </div>
-
-                {/* 4 Data Columns in Proposal */}
-                <div className="pr-data-grid">
-                  <div className="pr-d-col">
-                    <span className="pr-lbl">{lang === 'gu' ? 'સંબંધિત પાક / જથ્થો:' : 'Crop & Quantity:'}</span>
-                    <strong className="pr-val">
-                      {lang === 'gu'
-                        ? (activeConv.proposal.cropGu || activeConv.proposal.crop)
-                        : (activeConv.proposal.cropEn || activeConv.proposal.crop)}
-                    </strong>
-                  </div>
-
-                  <div className="pr-d-col">
-                    <span className="pr-lbl">{lang === 'gu' ? 'તમે મુકેલ ભાવ:' : 'Your Asking Price:'}</span>
-                    <span className="pr-ask">
-                      {lang === 'gu'
-                        ? (activeConv.proposal.farmerAskGu || activeConv.proposal.farmerAsk)
-                        : (activeConv.proposal.farmerAskEn || activeConv.proposal.farmerAsk)}
-                    </span>
-                    <div className="pr-bid-highlight">
-                      <span>{lang === 'gu' ? 'વેપારીની ઑફર:' : 'Buyer Bid:'}</span>
-                      <strong>
-                        {lang === 'gu'
-                          ? (activeConv.proposal.traderBidGu || activeConv.proposal.traderBid)
-                          : (activeConv.proposal.traderBidEn || activeConv.proposal.traderBid)}
-                      </strong>
-                    </div>
-                  </div>
-
-                  <div className="pr-d-col">
-                    <span className="pr-lbl">{lang === 'gu' ? 'કુલ ડીલ રકમ:' : 'Total Deal Value:'}</span>
-                    <strong className="pr-val-total">
-                      {lang === 'gu'
-                        ? (activeConv.proposal.totalValGu || activeConv.proposal.totalVal)
-                        : (activeConv.proposal.totalValEn || activeConv.proposal.totalVal)}
-                    </strong>
-                    <span className="pr-token">
-                      {lang === 'gu'
-                        ? (activeConv.proposal.tokenGu || activeConv.proposal.token)
-                        : (activeConv.proposal.tokenEn || activeConv.proposal.token)}
-                    </span>
-                  </div>
-
-                  <div className="pr-d-col">
-                    <span className="pr-lbl">{lang === 'gu' ? 'ડિલિવરી શરત:' : 'Delivery Terms:'}</span>
-                    <strong className="pr-val">
-                      {lang === 'gu'
-                        ? (activeConv.proposal.deliveryGu || activeConv.proposal.delivery)
-                        : (activeConv.proposal.deliveryEn || activeConv.proposal.delivery)}
-                    </strong>
-                    <span className="pr-weigh">
-                      {lang === 'gu'
-                        ? (activeConv.proposal.weighmentGu || activeConv.proposal.weighment)
-                        : (activeConv.proposal.weighmentEn || activeConv.proposal.weighment)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Proposal Decision Buttons */}
-                {activeConv.proposal.status !== 'accepted' && (
-                  <div className="pr-actions-row">
-                    <button
-                      type="button"
-                      className="pr-btn-reject"
-                      onClick={handleRejectProposal}
-                    >
-                      ✕ {lang === 'gu' ? 'નામંજૂર કરો' : 'Reject'}
-                    </button>
-                    <button
-                      type="button"
-                      className="pr-btn-counter"
-                      onClick={() => handleCounterChip('₹૧,૭૩૫ / મણ', '₹1,735 / 20kg')}
-                    >
-                      ⇄ {lang === 'gu' ? 'સામે નવો ભાવ આપો' : 'Counter Offer'}
-                    </button>
-                    <button
-                      type="button"
-                      className="pr-btn-accept"
-                      onClick={handleAcceptProposal}
-                    >
-                      ✓ {lang === 'gu' ? 'ઑફર સ્વીકારો' : 'Accept Deal'}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Chat Messages Stream */}
-            <div className="fm-messages-stream">
-              <div className="fm-date-divider">
-                <span>{lang === 'gu' ? 'આજે, ૧૪ એપ્રિલ ૨૦૨૫' : 'Today, 14 April 2025'}</span>
+              <div className="fm-filter-pills-row">
+                <button type="button" className={`f-pill ${activeFilter === 'all' ? 'active' : ''}`} onClick={() => setActiveFilter('all')}>
+                  {lang === 'gu' ? `બધા (${formatDigits(conversations.length, true)})` : `All (${conversations.length})`}
+                </button>
+                <button type="button" className={`f-pill ${activeFilter === 'new_offer' ? 'active' : ''}`} onClick={() => setActiveFilter('new_offer')}>
+                  {lang === 'gu' ? 'નવી ઑફર' : 'Pending'}
+                </button>
+                <button type="button" className={`f-pill ${activeFilter === 'accepted' ? 'active' : ''}`} onClick={() => setActiveFilter('accepted')}>
+                  {lang === 'gu' ? 'સ્વીકારેલ' : 'Accepted'}
+                </button>
               </div>
 
-              {activeConv.messages.map((msg) => {
-                if (msg.sender === 'system') {
+              <div className="fm-threads-list">
+                {filteredConversations.map((conv) => {
+                  const other = getOtherParticipant(conv);
+                  const traderName = lang === 'gu'
+                    ? (other?.companyName || other?.name || 'વેપારી')
+                    : (other?.companyNameEn || other?.nameEn || other?.name || 'Trader');
+                  const badge = getConvBadge(conv);
+                  const initial = traderName.charAt(0).toUpperCase();
+
                   return (
-                    <div key={msg.id} className="msg-system-bubble">
-                      <span>{getMsgText(msg, activeConv.id, lang)}</span>
-                      <span className="msg-sys-time">{getMsgTime(msg, activeConv.id, lang)}</span>
+                    <div
+                      key={conv._id}
+                      className={`fm-thread-item ${conv._id === activeConvId ? 'selected' : ''}`}
+                      onClick={() => {
+                        setActiveConvId(conv._id);
+                        setShowCounterInput(false);
+                      }}
+                    >
+                      <div className="ti-avatar">{initial}</div>
+
+                      <div className="ti-info">
+                        <div className="ti-top">
+                          <strong className="ti-name">{traderName}</strong>
+                          <span className="ti-time">
+                            {formatChatTime(conv.lastMessageAt, lang === 'gu')}
+                          </span>
+                        </div>
+
+                        <span className="ti-sub">{getDistrictLabel(other?.district || 'Gujarat', lang)} • {other?.apmcLicense || 'APMC'}</span>
+                        {conv.crop && (
+                          <span className="ti-crop">
+                            {lang === 'gu' ? (conv.crop.titleGu || conv.crop.title) : conv.crop.title}
+                          </span>
+                        )}
+
+                        <div className="ti-bottom">
+                          <span className={`ti-badge ${badge.cls}`}>{badge.txt}</span>
+                        </div>
+
+                        <p className="ti-preview">{localizeDealMessage(conv.lastMessage || '', lang)}</p>
+                      </div>
                     </div>
                   );
-                }
+                })}
+              </div>
+            </div>
 
-                const isFarmer = msg.sender === 'farmer';
+            {/* RIGHT CHAT & NEGOTIATION PANEL */}
+            {activeConv && (
+              <div className="fm-chat-panel">
 
-                return (
-                  <div key={msg.id} className={`msg-bubble-wrap ${isFarmer ? 'farmer' : 'trader'}`}>
-                    <div className="msg-bubble">
-                      <span className="msg-sender-name">{getMsgSenderName(msg, activeConv.id, lang)}</span>
-                      <p className="msg-text">{getMsgText(msg, activeConv.id, lang)}</p>
-                      <span className="msg-time">{getMsgTime(msg, activeConv.id, lang)}</span>
+                {/* Thread Header */}
+                <div className="fm-cp-header">
+                  <div className="cph-left">
+                    <div className="cph-avatar">
+                      {(activeTrader?.companyNameEn || activeTrader?.name || 'T').charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="cph-name-row">
+                        <strong className="cph-title">
+                          {lang === 'gu'
+                            ? (activeTrader?.companyName || activeTrader?.name)
+                            : (activeTrader?.companyNameEn || activeTrader?.nameEn || activeTrader?.name)}
+                        </strong>
+                        {activeTrader?.isVerified && (
+                          <span className="cph-verified-badge">🛡️ {lang === 'gu' ? 'વેરિફાઇડ બાયર' : 'Verified Buyer'}</span>
+                        )}
+                      </div>
+                      <span className="cph-sub-text">
+                        {getDistrictLabel(activeTrader?.district || 'Gujarat', lang)} • ⭐ {formatDigits(activeTrader?.rating || 4.8, lang === 'gu')} ({formatDigits(activeTrader?.dealsCount || 0, lang === 'gu')} {lang === 'gu' ? 'સોદા' : 'deals'})
+                        {onlineUserIds.includes(String(activeTrader?._id)) && (
+                          <span style={{ color: '#16a34a', fontWeight: 700, marginLeft: '8px' }}>● {lang === 'gu' ? 'ઓનલાઇન' : 'Online'}</span>
+                        )}
+                        {typingConv && (
+                          <span style={{ color: '#0284c7', marginLeft: '8px' }}>{lang === 'gu' ? 'ટાઇપ કરી રહ્યા છે...' : 'typing...'}</span>
+                        )}
+                      </span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
 
-            {/* Quick Counter Chips */}
-            <div className="fm-quick-counter-bar">
-              <span className="qc-label">{lang === 'gu' ? 'ઝડપી કાઉન્ટર ભાવ:' : 'Quick Counter:'}</span>
-              <button
-                type="button"
-                className="qc-chip"
-                onClick={() => handleCounterChip('₹૧,૭૩૫ / મણ', '₹1,735 / 20kg')}
-              >
-                {lang === 'gu' ? '₹૧,૭૩૫ / મણ' : '₹1,735 / 20kg'}
-              </button>
-              <button
-                type="button"
-                className="qc-chip"
-                onClick={() => handleCounterChip('₹૧,૭૩૦ / મણ', '₹1,730 / 20kg')}
-              >
-                {lang === 'gu' ? '₹૧,૭૩૦ / મણ' : '₹1,730 / 20kg'}
-              </button>
-              <button
-                type="button"
-                className="qc-chip"
-                onClick={() => handleCounterChip('₹૧,૭૨૫ / મણ', '₹1,725 / 20kg')}
-              >
-                {lang === 'gu' ? '₹૧,૭૨૫ / મણ' : '₹1,725 / 20kg'}
-              </button>
-            </div>
+                  <div className="cph-right">
+                    {activeTrader?.mobile && (
+                      <a href={`tel:${activeTrader.mobile}`} className="cph-btn-call">
+                        📞 {lang === 'gu' ? '+૯૧' : '+91'} {formatDigits(activeTrader.mobile, lang === 'gu')}
+                      </a>
+                    )}
+                  </div>
+                </div>
 
-            {/* Chat Input Form */}
-            <form onSubmit={handleSendMessage} className="fm-input-bar">
-              <button
-                type="button"
-                className="btn-attach"
-                onClick={() => toast.success(lang === 'gu' ? 'ફાઈલ જોડો' : 'Attach file')}
-                title="Attach"
-              >
-                📎
-              </button>
-              <input
-                type="text"
-                placeholder={lang === 'gu' ? 'સંદેશ લખો અથવા કાઉન્ટર ભાવ મોકલો...' : 'Type message or counter offer...'}
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                className="fm-chat-input"
-              />
-              <button type="submit" className="btn-send">
-                {lang === 'gu' ? 'મોકલો →' : 'Send →'}
-              </button>
-            </form>
+                {/* STICKY DEAL PROPOSAL CARD */}
+                {activeProposalMsg?.dealProposal && (
+                  <div className={`fm-proposal-card ${activeProposalMsg.dealProposal.status === 'Accepted' ? 'accepted' : ''}`}>
+                    <div className="pr-top-strip">
+                      <div className="pr-ts-left">
+                        <span className="pr-icon">🤝</span>
+                        <div>
+                          <strong>
+                            {lang === 'gu'
+                              ? `ડીલ પ્રસ્તાવ ${formatDigits(activeProposalMsg.dealProposal.proposalCode || '', true)}`
+                              : `Deal Proposal ${activeProposalMsg.dealProposal.proposalCode || ''}`}
+                          </strong>
+                        </div>
+                      </div>
 
+                      <span className={`pr-status-pill ${activeProposalMsg.dealProposal.status === 'Accepted' ? 'accepted' : 'review'}`}>
+                        {translateStatus(activeProposalMsg.dealProposal.status, lang)}
+                      </span>
+                    </div>
+
+                    <div className="pr-data-grid">
+                      <div className="pr-d-col">
+                        <span className="pr-lbl">{lang === 'gu' ? 'પાક / જથ્થો:' : 'Crop & Quantity:'}</span>
+                        <strong className="pr-val">
+                          {lang === 'gu'
+                            ? (activeConv.crop?.titleGu || translateCropName(activeProposalMsg.dealProposal.cropName || activeConv.crop?.title || 'Crop', 'gu'))
+                            : translateCropName(activeProposalMsg.dealProposal.cropName || activeConv.crop?.title || 'Crop', 'en')}{' '}
+                          ({formatDigits(activeProposalMsg.dealProposal.quantity, lang === 'gu')}{' '}
+                          {getWeightUnitLabel(
+                            activeProposalMsg.dealProposal.quantityUnit || activeConv.crop?.quantityUnit,
+                            lang
+                          )}
+                          )
+                        </strong>
+                      </div>
+
+                      <div className="pr-d-col">
+                        <span className="pr-lbl">{lang === 'gu' ? 'પ્રસ્તાવિત ભાવ:' : 'Proposed Bid:'}</span>
+                        <div className="pr-bid-highlight">
+                          <strong>{formatPrice(activeBid20, lang === 'gu')} / {lang === 'gu' ? 'મણ' : '20kg'}</strong>
+                        </div>
+                      </div>
+
+                      <div className="pr-d-col">
+                        <span className="pr-lbl">{lang === 'gu' ? 'કુલ ડીલ રકમ:' : 'Total Deal Value:'}</span>
+                        <strong className="pr-val-total">
+                          {formatPrice(
+                            activeProposalMsg.dealProposal.totalAmount ||
+                              Math.round(
+                                activeBid20 *
+                                  convertToMaunds(
+                                    activeProposalMsg.dealProposal.quantity || 0,
+                                    activeProposalMsg.dealProposal.quantityUnit || activeConv.crop?.quantityUnit
+                                  )
+                              ),
+                            lang === 'gu'
+                          )}
+                        </strong>
+                      </div>
+
+                      <div className="pr-d-col">
+                        <span className="pr-lbl">{lang === 'gu' ? 'ડિલિવરી / વજન:' : 'Delivery & Weighment:'}</span>
+                        <strong className="pr-val">
+                          {activeProposalMsg.dealProposal.deliveryTerms || (lang === 'gu' ? 'ખેતર ઝાંપે ડિલિવરી' : 'Farm Gate')}
+                        </strong>
+                        <span className="pr-weigh">
+                          {activeProposalMsg.dealProposal.paymentTerms || (lang === 'gu' ? '૨૪ કલાકમાં RTGS ચુકવણી' : '24-Hr RTGS')}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Inline Counter Input */}
+                    {showCounterInput && (
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', margin: '10px 0', flexWrap: 'wrap' }}>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={formatDigits(counterEditRate, lang === 'gu')}
+                          onChange={(e) => setCounterEditRate(cleanNumericInput(e.target.value, true))}
+                          placeholder={lang === 'gu' ? 'તમારો ભાવ ₹/મણ લખો' : 'Your counter ₹/20kg'}
+                          style={{ padding: '7px 12px', borderRadius: '6px', border: '1px solid #15803d', flex: '1 1 160px', minWidth: 0 }}
+                        />
+                        <button type="button" className="pr-btn-accept" onClick={() => handleProposalAction('counter', counterEditRate)}>
+                          {lang === 'gu' ? 'કાઉન્ટર મોકલો' : 'Send Counter'}
+                        </button>
+                        <button type="button" className="pr-btn-reject" onClick={() => setShowCounterInput(false)}>
+                          ✕
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Decision Buttons (Only when Pending or Countered) */}
+                    {['Pending', 'Countered'].includes(activeProposalMsg.dealProposal.status) && (
+                      <div className="pr-actions-row">
+                        <button type="button" className="pr-btn-reject" onClick={() => handleProposalAction('reject')}>
+                          ✕ {lang === 'gu' ? 'નામંજૂર' : 'Reject'}
+                        </button>
+                        <button
+                          type="button"
+                          className="pr-btn-counter"
+                          onClick={() => {
+                            setCounterEditRate(String(activeBid20 + 20));
+                            setShowCounterInput(true);
+                          }}
+                        >
+                          ⇄ {lang === 'gu' ? 'સામે નવો ભાવ આપો' : 'Counter Offer'}
+                        </button>
+                        <button type="button" className="pr-btn-accept" onClick={() => handleProposalAction('accept')}>
+                          ✓ {lang === 'gu' ? 'ઑફર સ્વીકારો' : 'Accept Deal'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Chat Messages Stream */}
+                <div className="fm-messages-stream">
+                  {loadingMsgs ? (
+                    <div style={{ textAlign: 'center', padding: '1rem', color: '#64748b' }}>
+                      {lang === 'gu' ? 'સંદેશાઓ લોડ થઈ રહ્યા છે...' : 'Loading messages...'}
+                    </div>
+                  ) : (
+                    messages.map((msg) => {
+                      if (msg.isSystem) {
+                        return (
+                          <div key={msg._id} className="msg-system-bubble">
+                            <span>{localizeDealMessage(msg.text, lang)}</span>
+                            <span className="msg-sys-time">
+                              {formatChatTime(msg.createdAt, lang === 'gu')}
+                            </span>
+                          </div>
+                        );
+                      }
+
+                      const senderId = String(msg.sender?._id || msg.sender || '');
+                      const isMine = senderId === String(user?._id);
+
+                      return (
+                        <div key={msg._id} className={`msg-bubble-wrap ${isMine ? 'farmer' : 'trader'}`}>
+                          <div className="msg-bubble">
+                            <span className="msg-sender-name">
+                              {isMine
+                                ? (lang === 'gu' ? 'તમે (ખેડૂત)' : 'You (Farmer)')
+                                : (lang === 'gu'
+                                    ? (msg.sender?.companyName || msg.sender?.name || 'વેપારી')
+                                    : (msg.sender?.companyNameEn || msg.sender?.nameEn || msg.sender?.name || 'Trader'))}
+                            </span>
+                            {msg.image && (
+                              <img
+                                src={resolveMediaUrl(msg.image)}
+                                alt="attachment"
+                                style={{ maxWidth: '220px', borderRadius: '8px', margin: '6px 0', display: 'block' }}
+                              />
+                            )}
+                            {msg.text && <p className="msg-text">{localizeDealMessage(msg.text, lang)}</p>}
+                            <span className="msg-time">
+                              {formatChatTime(msg.createdAt, lang === 'gu')}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                  <div ref={streamEndRef} />
+                </div>
+
+                {/* Quick Counter Chips */}
+                {activeBid20 > 0 && (
+                  <div className="fm-quick-counter-bar">
+                    <span className="qc-label">{lang === 'gu' ? 'ઝડપી કાઉન્ટર ભાવ:' : 'Quick Counter:'}</span>
+                    {[15, 25, 40].map((delta) => (
+                      <button
+                        key={delta}
+                        type="button"
+                        className="qc-chip"
+                        onClick={() => handleProposalAction('counter', activeBid20 + delta)}
+                      >
+                        {formatPrice(activeBid20 + delta, lang === 'gu')} / {lang === 'gu' ? 'મણ' : '20kg'}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {lang === 'gu' && guTyping && inputText.trim() && /[A-Za-z]/.test(inputText) && (
+                  <div style={{ background: '#f0fdf4', borderTop: '1px solid #bbf7d0', color: '#166534', padding: '5px 14px', fontSize: 12.5 }}>
+                    ✨ <strong>ગુજરાતી સંદેશ:</strong> {transliterateToGujarati(inputText)}
+                  </div>
+                )}
+
+                {/* Chat Input Form */}
+                <form onSubmit={handleSendMessage} className="fm-input-bar">
+                  <button
+                    type="button"
+                    className="btn-attach"
+                    disabled={uploadingImg}
+                    onClick={() => attachInputRef.current?.click()}
+                    title={lang === 'gu' ? 'ફોટો અપલોડ કરો' : 'Attach crop photo'}
+                  >
+                    {uploadingImg ? '⏳' : '📎'}
+                  </button>
+                  {lang === 'gu' && (
+                    <button
+                      type="button"
+                      onClick={() => setGuTyping((p) => !p)}
+                      style={{
+                        background: guTyping ? '#dcfce7' : '#f8fafc',
+                        border: `1px solid ${guTyping ? '#16a34a' : '#cbd5e1'}`,
+                        color: guTyping ? '#166534' : '#334155',
+                        borderRadius: 8,
+                        padding: '6px 10px',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {guTyping ? 'અ ગુજરાતી' : 'A Eng'}
+                    </button>
+                  )}
+                  <input
+                    type="text"
+                    placeholder={
+                      lang === 'gu'
+                        ? guTyping
+                          ? 'ગુજરાતીમાં લખો (દા.ત. ha bhav manjur che)...'
+                          : 'સંદેશ લખો...'
+                        : 'Type message...'
+                    }
+                    value={inputText}
+                    onChange={(e) => handleInputTyping(e.target.value)}
+                    className="fm-chat-input"
+                  />
+                  <button type="submit" className="btn-send" disabled={sending || !inputText.trim()}>
+                    {sending ? '...' : (lang === 'gu' ? 'મોકલો →' : 'Send →')}
+                  </button>
+                </form>
+
+              </div>
+            )}
           </div>
-
-        </div>
-
+        )}
       </div>
     </div>
   );

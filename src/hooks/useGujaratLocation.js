@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { GUJARAT_DISTRICTS, getTalukasForDistrict } from '../data/gujaratLocations';
 import { getLocationsVillages } from '../services/api';
 
@@ -41,23 +41,20 @@ export function useGujaratLocation({
   const talukaOptions = useMemo(() => getTalukasForDistrict(district), [district]);
 
   useEffect(() => {
-    if (!district || !taluka) {
-      setVillages([]);
-      setVillageOptions([]);
-      return;
-    }
-
-    const cacheKey = `${district}|${taluka}`;
-    if (villageCache.has(cacheKey)) {
-      const cached = villageCache.get(cacheKey);
-      setVillages(cached.enList);
-      setVillageOptions(cached.options);
-      if (cached.enList.length === 0) setIsManualVillage(true);
-      return;
-    }
+    if (!district || !taluka) return;
 
     let cancelled = false;
-    setLoadingVillages(true);
+    const cacheKey = `${district}|${taluka}`;
+
+    if (villageCache.has(cacheKey)) {
+      Promise.resolve(villageCache.get(cacheKey)).then((cached) => {
+        if (cancelled) return;
+        setVillages(cached.enList);
+        setVillageOptions(cached.options);
+        setIsManualVillage(cached.enList.length === 0);
+      });
+      return () => { cancelled = true; };
+    }
 
     const isStaticHost =
       !import.meta.env.DEV &&
@@ -76,7 +73,11 @@ export function useGujaratLocation({
           })
           .catch(() => getVillagesFromStaticJson(district, taluka));
 
-    loadVillages
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) setLoadingVillages(true);
+        return loadVillages;
+      })
       .then((options) => {
         if (cancelled) return;
         const list = options.map((o) => o.en);
@@ -99,21 +100,28 @@ export function useGujaratLocation({
     };
   }, [district, taluka]);
 
-  const handleDistrictChange = (newDistrict) => {
+  const handleDistrictChange = useCallback((newDistrict) => {
     setDistrict(newDistrict);
     const nextTalukas = getTalukasForDistrict(newDistrict);
     setTaluka(nextTalukas[0]?.val || '');
     setVillage('');
     setIsManualVillage(false);
-  };
+  }, []);
 
-  const handleTalukaChange = (newTaluka) => {
+  const handleTalukaChange = useCallback((newTaluka) => {
     setTaluka(newTaluka);
     setVillage('');
     setIsManualVillage(false);
-  };
+  }, []);
 
-  const handleVillageSelect = (val) => {
+  const syncLocation = useCallback((nextDistrict, nextTaluka, nextVillage) => {
+    if (nextDistrict) setDistrict(nextDistrict);
+    if (nextTaluka) setTaluka(nextTaluka);
+    if (nextVillage !== undefined) setVillage(nextVillage);
+    setIsManualVillage(false);
+  }, []);
+
+  const handleVillageSelect = useCallback((val) => {
     if (val === '__OTHER__') {
       setVillage('');
       setIsManualVillage(true);
@@ -121,7 +129,7 @@ export function useGujaratLocation({
     }
     setIsManualVillage(false);
     setVillage(val);
-  };
+  }, []);
 
   return {
     district,
@@ -130,6 +138,7 @@ export function useGujaratLocation({
     setTaluka: handleTalukaChange,
     village,
     setVillage,
+    syncLocation,
     handleVillageSelect,
     villages,
     villageOptions,

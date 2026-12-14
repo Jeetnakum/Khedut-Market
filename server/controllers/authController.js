@@ -2,6 +2,37 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Otp = require('../models/Otp');
 const { sendOtpSms } = require('../services/smsService');
+const { findVillageGu } = require('./locationController');
+
+async function syncUserLocalizedFields(user) {
+  if (!user) return user;
+  let changed = false;
+  if (user.village && !user.villageGu) {
+    const vGu = findVillageGu(user.district, user.taluka, user.village);
+    if (vGu) {
+      user.villageGu = vGu;
+      changed = true;
+    }
+  }
+  // Repair accounts where 7/12 Khatedar name accidentally overwrote the registered user name
+  if (
+    user.role === 'farmer' &&
+    user.name === 'વલ્લભ ભીમા દલવાડી' &&
+    user.nameEn &&
+    user.nameEn !== user.name
+  ) {
+    user.landRecords = user.landRecords || {};
+    if (!user.landRecords.khatedarName) {
+      user.landRecords.khatedarName = user.name;
+    }
+    user.name = user.nameEn;
+    changed = true;
+  }
+  if (changed && typeof user.save === 'function') {
+    await user.save().catch(() => {});
+  }
+  return user;
+}
 
 const OTP_COOLDOWN_MS = 30 * 1000;
 const OTP_EXPIRY_MS = 5 * 60 * 1000;
@@ -118,6 +149,7 @@ exports.verifyOtp = async (req, res) => {
       if (user.isBlocked) {
         return res.status(403).json({ success: false, message: 'Your account has been suspended by APMC Admin.' });
       }
+      await syncUserLocalizedFields(user);
       await Otp.deleteMany({ mobile });
       const token = generateToken(user._id);
       return res.json({ success: true, isNewUser: false, token, user });
@@ -190,6 +222,7 @@ exports.register = async (req, res) => {
       district: district || 'Rajkot',
       taluka: taluka || '',
       village: village || '',
+      villageGu: findVillageGu(district || 'Rajkot', taluka || '', village || ''),
       city: city || district || 'Ahmedabad',
       pincode: pincode || '',
       primaryCrops: Array.isArray(primaryCrops) ? primaryCrops : [],
@@ -202,8 +235,9 @@ exports.register = async (req, res) => {
       userPayload.primaryApmc = `${taluka || district || 'Rajkot'} APMC`;
     } else if (role === 'trader') {
       userPayload.companyName = companyName || String(name).trim();
-      userPayload.companyNameEn = companyName || String(name).trim();
+      userPayload.companyNameEn = companyName || String(nameEn || name).trim();
       userPayload.proprietor = String(name).trim();
+      userPayload.proprietorEn = String(nameEn || name).trim();
     } else if (role === 'publicBuyer') {
       userPayload.buyerType = buyerType || 'family';
       userPayload.isVerified = true;
@@ -250,5 +284,6 @@ exports.demoLogin = async (req, res) => {
 // @desc    Get current logged-in MongoDB user
 // @access  Private
 exports.getMe = async (req, res) => {
+  await syncUserLocalizedFields(req.user);
   res.json({ success: true, user: req.user });
 };

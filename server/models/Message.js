@@ -10,13 +10,21 @@ const messageSchema = new mongoose.Schema(
 
     // Deal Proposal
     isDealProposal: { type: Boolean, default: false },
+    isSystem: { type: Boolean, default: false },
     dealProposal: {
+      offerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Offer' },
       cropId: { type: mongoose.Schema.Types.ObjectId, ref: 'Crop' },
+      proposalCode: String,
+      cropName: String,
+      pricePer20kg: Number,
+      farmerAskPer20kg: Number,
       pricePerQuintal: Number,
       quantity: Number,
+      quantityUnit: { type: String, default: 'quintal' },
       totalAmount: Number,
       deliveryTerms: String,
       paymentTerms: String,
+      weighmentTerms: String,
       validity: Date,
       status: {
         type: String,

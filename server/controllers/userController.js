@@ -1,10 +1,33 @@
 const User = require('../models/User');
+const { findVillageGu } = require('./locationController');
 
 // @route   GET /api/users/profile
 // @access  Private
 exports.getUserProfile = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
+    if (user) {
+      let changed = false;
+      if (user.village && !user.villageGu) {
+        const vGu = findVillageGu(user.district, user.taluka, user.village);
+        if (vGu) {
+          user.villageGu = vGu;
+          changed = true;
+        }
+      }
+      if (
+        user.role === 'farmer' &&
+        user.name === 'વલ્લભ ભીમા દલવાડી' &&
+        user.nameEn &&
+        user.nameEn !== user.name
+      ) {
+        user.landRecords = user.landRecords || {};
+        if (!user.landRecords.khatedarName) user.landRecords.khatedarName = user.name;
+        user.name = user.nameEn;
+        changed = true;
+      }
+      if (changed) await user.save().catch(() => {});
+    }
     res.json({ success: true, user });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -19,6 +42,13 @@ exports.updateProfile = async (req, res) => {
     const forbidden = ['_id', 'role', 'isVerified', 'blueTick', 'isBlocked', 'escrowBalance'];
     const updates = { ...req.body };
     forbidden.forEach((f) => delete updates[f]);
+
+    if (updates.village !== undefined || updates.district !== undefined || updates.taluka !== undefined) {
+      const dist = updates.district || req.user?.district;
+      const tal = updates.taluka || req.user?.taluka;
+      const vil = updates.village !== undefined ? updates.village : req.user?.village;
+      updates.villageGu = findVillageGu(dist, tal, vil) || '';
+    }
 
     const user = await User.findByIdAndUpdate(
       req.user._id,
@@ -129,23 +159,66 @@ exports.deleteAddress = async (req, res) => {
 };
 
 // @route   GET /api/users/traders
-// @desc    List verified traders for Farmer directory
+// @desc    List verified traders for Farmer directory (supports district, crop, rtgsOnly, search, sort)
 // @access  Public / Protected
 exports.getTraders = async (req, res) => {
   try {
-    const { district, search } = req.query;
+    const { district, search, crop, rtgsOnly, sort = 'rating' } = req.query;
     const query = { role: 'trader', isBlocked: { $ne: true } };
-    if (district && district !== 'all') query.district = new RegExp(district, 'i');
-    if (search) {
-      query.$or = [
-        { name: new RegExp(search, 'i') },
-        { nameEn: new RegExp(search, 'i') },
-        { companyName: new RegExp(search, 'i') },
-        { district: new RegExp(search, 'i') },
-      ];
+
+    if (district && district !== 'all') {
+      query.district = new RegExp(district.split('(')[0].trim(), 'i');
     }
-    const traders = await User.find(query).select('-aadhaarNumber -documents').sort({ rating: -1, createdAt: -1 });
-    res.json({ success: true, traders });
+    if (crop && crop !== 'all') {
+      const cRegex = new RegExp(crop, 'i');
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [{ commodities: cRegex }, { commoditiesEn: cRegex }],
+      });
+    }
+    if (rtgsOnly === 'true') {
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [
+          { isVerified: true },
+          { apmcLicense: { $exists: true, $nin: ['', null] } },
+        ],
+      });
+    }
+    if (search && search.trim()) {
+      const sRegex = new RegExp(search.trim(), 'i');
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [
+          { name: sRegex },
+          { nameEn: sRegex },
+          { companyName: sRegex },
+          { companyNameEn: sRegex },
+          { district: sRegex },
+          { taluka: sRegex },
+          { apmcLicense: sRegex },
+        ],
+      });
+    }
+
+    const sortSpec =
+      sort === 'deals'
+        ? { dealsCount: -1, rating: -1 }
+        : sort === 'capacity'
+        ? { dailyCapacityQtl: -1, rating: -1 }
+        : { rating: -1, dealsCount: -1, createdAt: -1 };
+
+    const traders = await User.find(query)
+      .select('-aadhaarNumber -documents')
+      .sort(sortSpec)
+      .lean();
+
+    const enrichedTraders = traders.map((t) => ({
+      ...t,
+      villageGu: t.villageGu || findVillageGu(t.district, t.taluka, t.village),
+    }));
+
+    res.json({ success: true, count: enrichedTraders.length, traders: enrichedTraders });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

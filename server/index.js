@@ -4,6 +4,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const helmet = require('helmet');
 const http = require('http');
+const path = require('path');
 const { Server } = require('socket.io');
 require('dotenv').config();
 
@@ -13,10 +14,13 @@ const server = http.createServer(app);
 // Socket.io setup
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: process.env.NODE_ENV === 'production'
+      ? (process.env.CLIENT_URL || 'http://localhost:5173')
+      : true,
     methods: ['GET', 'POST'],
   },
 });
+app.set('io', io);
 
 // Middleware
 app.use(morgan('dev'));
@@ -28,7 +32,10 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
@@ -38,6 +45,9 @@ app.use('/api/prices', require('./routes/priceRoutes'));
 app.use('/api/messages', require('./routes/messageRoutes'));
 app.use('/api/demands', require('./routes/demandRoutes'));
 app.use('/api/locations', require('./routes/locationRoutes'));
+app.use('/api/uploads', require('./routes/uploadRoutes'));
+app.use('/api/offers', require('./routes/offerRoutes'));
+app.use('/api/saved-crops', require('./routes/savedCropRoutes'));
 
 // Health check (includes MongoDB status)
 app.get('/', (req, res) => {

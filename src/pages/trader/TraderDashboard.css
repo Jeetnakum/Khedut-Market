@@ -1165,6 +1165,29 @@
 .td-btn-browse {
   border-color: #15803d !important;
   color: #15803d !important;
+  background: #ffffff !important;
+}
+
+.td-btn-browse:hover {
+  background: #f0fdf4 !important;
+}
+
+.td-btn-dealroom {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+
+.td-btn-dealroom:hover {
+  background: #dbeafe !important;
+  color: #1e40af !important;
+}
+
+.td-badge-green,
+.td-dmc-tag {
+  background: #dcfce7 !important;
+  border: 1px solid #bbf7d0 !important;
+  color: #15803d !important;
 }
 
 .td-btn-call {
@@ -1348,22 +1371,97 @@
   color: #b45309 !important;
 }
 
-/* ===== RESPONSIVE: TraderDashboard ===== */
-@media (max-width: 768px) {
-  .trd-page { padding: 0 0 80px; }
-  .trd-header { flex-direction: column; gap: 8px; padding: 12px 14px; }
-  .trd-header h1 { font-size: 1.1rem; }
-  .trd-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; }
-  .trd-stat-card { padding: 12px; }
-  .trd-two-col { flex-direction: column; gap: 12px; }
-  .trd-panel { width: 100%; }
-  .trd-lot-card { flex-direction: column; gap: 8px; padding: 12px; }
-  .trd-lot-actions { flex-direction: row; gap: 8px; width: 100%; }
-  .trd-lot-btn { flex: 1; font-size: 0.75rem; }
-  .trd-chart-wrap { overflow-x: auto; }
-  .trd-mandi-row { flex-wrap: wrap; gap: 6px; }
+.td-empty-state {
+  padding: 24px 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
 }
+
+/* ===== RESPONSIVE: TraderDashboard ===== */
+@media (max-width: 1024px) {
+  .td-page {
+    padding: 1.25rem !important;
+  }
+  .td-metrics-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .td-main-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .td-page {
+    padding: 0.9rem !important;
+  }
+  .td-company-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px !important;
+    gap: 14px;
+  }
+  .td-cb-left {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .td-cb-name {
+    font-size: 1.2rem !important;
+  }
+  .td-cb-actions {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .td-cb-actions a {
+    text-align: center;
+    padding: 10px 8px !important;
+    font-size: 0.8rem !important;
+  }
+  .td-deals-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .td-deal-tabs {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .td-dtab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .td-demands-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .td-di-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .td-di-actions > * {
+    flex: 1 1 140px;
+    text-align: center;
+  }
+}
+
 @media (max-width: 480px) {
-  .trd-stats-grid { grid-template-columns: 1fr 1fr; }
-  .trd-lot-card { padding: 10px; }
+  .td-metrics-row {
+    grid-template-columns: 1fr !important;
+  }
+  .td-cb-actions {
+    grid-template-columns: 1fr;
+  }
+  .td-ai-main {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
 }

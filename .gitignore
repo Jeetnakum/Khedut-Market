@@ -20,6 +20,12 @@ server/.env.*
 !.env.example
 !server/.env.example
 
+# Uploaded media (local user files)
+server/uploads/*
+!server/uploads/.gitkeep
+server/.tessdata/
+*.traineddata*
+
 # PDFs / presentation docs
 *.pdf
 

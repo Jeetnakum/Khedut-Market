@@ -39,6 +39,7 @@ const userSchema = new mongoose.Schema(
     district: { type: String, default: 'Rajkot' },
     taluka: { type: String, default: '' },
     village: { type: String, default: '' },
+    villageGu: { type: String, default: '' },
     city: { type: String, default: '' },
     pincode: { type: String, default: '' },
     address: { type: String, default: '' },
@@ -55,6 +56,7 @@ const userSchema = new mongoose.Schema(
       totalLand: { type: String, default: '' },
       cropSeason: { type: String, default: 'Kharif / Rabi' },
       aadharStatus: { type: String, default: 'Pending Verification' },
+      khatedarName: { type: String, default: '' },
     },
 
     // Trader specific
@@ -72,6 +74,8 @@ const userSchema = new mongoose.Schema(
     commoditiesEn: [{ type: String }],
     dailyCapacityQtl: { type: Number, default: 1500 },
     escrowBalance: { type: Number, default: 0 },
+    apmcLicenseDocUrl: { type: String, default: '' },
+    gstDocUrl: { type: String, default: '' },
     rating: { type: Number, default: 4.8 },
     dealsCount: { type: Number, default: 0 },
     infrastructure: {

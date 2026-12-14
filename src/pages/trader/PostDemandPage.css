@@ -949,14 +949,36 @@
 
 /* Responsive */
 @media (max-width: 1024px) {
+  .demand-main-container {
+    padding: 16px;
+  }
   .demand-grid-layout {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 768px) {
+  .post-demand-page {
+    padding-bottom: 48px;
+  }
+  .demand-breadcrumb-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .demand-hero-card {
+    padding: 18px 14px;
+  }
   .demand-hero-title {
     font-size: 20px;
+  }
+  .demand-hero-benefits-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .qty-input-wrapper,
+  .price-input-wrapper {
+    flex-wrap: wrap;
   }
   .logistics-radios-grid {
     grid-template-columns: 1fr;
@@ -964,20 +986,20 @@
   .validity-pills-row {
     flex-direction: column;
   }
+  .demand-item-header,
+  .demand-item-actions,
+  .active-demands-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 }
 
-/* ===== RESPONSIVE: PostDemandPage ===== */
-@media (max-width: 768px) {
-  .pdp-page { padding: 0 0 80px; }
-  .pdp-layout { flex-direction: column; gap: 12px; padding: 10px; }
-  .pdp-form-col { width: 100%; }
-  .pdp-preview-col { width: 100%; }
-  .pdp-form-card { padding: 14px; }
-  .pdp-form-row { grid-template-columns: 1fr; gap: 10px; }
-  .pdp-two-col { grid-template-columns: 1fr; gap: 10px; }
-  .validity-pills-row { flex-wrap: wrap; gap: 6px; }
-  .validity-pill { font-size: 0.75rem; }
-  .pdp-submit-row { flex-direction: column; gap: 8px; }
-  .pdp-btn-submit, .pdp-btn-preview { width: 100%; }
-  .pdp-preview-card { padding: 14px; }
+@media (max-width: 480px) {
+  .demand-main-container {
+    padding: 12px;
+  }
+  .form-card {
+    padding: 14px;
+  }
 }

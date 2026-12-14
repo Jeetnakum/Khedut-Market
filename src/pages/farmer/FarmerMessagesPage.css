@@ -700,26 +700,111 @@
     height: auto;
   }
   .fm-sidebar {
-    height: 280px;
+    max-height: 290px;
+    border-right: none;
+    border-bottom: 1.5px solid #e2e8f0;
+  }
+  .fm-chat-panel {
+    min-height: 460px;
   }
   .pr-data-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* ===== RESPONSIVE: FarmerMessagesPage ===== */
 @media (max-width: 768px) {
-  .fmp-page { padding: 0 0 80px; }
-  .fmp-layout { flex-direction: column; height: auto; }
-  .fmp-sidebar { width: 100%; max-height: 220px; overflow-y: auto; border-right: none; border-bottom: 1px solid #e2e8f0; }
-  .fmp-chat-panel { width: 100%; min-height: 400px; }
-  .fmp-chat-header { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; }
-  .fmp-input-row { gap: 6px; padding: 8px 10px; }
-  .fmp-input-row input { font-size: 0.85rem; }
-  .fmp-conv-item { padding: 8px 10px; }
+  .farmer-messages-page {
+    padding: 12px 0 72px 0;
+    overflow-x: hidden;
+  }
+  .fm-container {
+    padding: 0 12px;
+  }
+  .fm-top-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .fm-th-title-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fm-th-title {
+    font-size: 17px;
+  }
+  .fm-secure-pill {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .fm-sidebar {
+    max-height: 240px;
+  }
+  .fm-cp-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .cph-right {
+    width: 100%;
+  }
+  .cph-btn-call {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .fm-proposal-card {
+    margin: 10px 12px 0 12px;
+    padding: 12px;
+  }
+  .pr-actions-row {
+    flex-wrap: wrap;
+    justify-content: stretch;
+  }
+  .pr-btn-reject,
+  .pr-btn-counter,
+  .pr-btn-accept {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .fm-messages-stream {
+    padding: 12px;
+    min-height: 240px;
+    max-height: 400px;
+  }
+  .msg-bubble {
+    max-width: 85%;
+  }
+  .fm-quick-counter-bar {
+    padding: 8px 12px;
+  }
+  .fm-input-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .btn-send {
+    padding: 10px 14px;
+  }
 }
+
 @media (max-width: 480px) {
-  .fmp-sidebar { max-height: 180px; }
-  .fmp-bubble { max-width: 90%; }
-  .fmp-bubble-text { font-size: 0.82rem; }
+  .fm-container {
+    padding: 0 10px;
+  }
+  .fm-sidebar {
+    max-height: 210px;
+  }
+  .pr-data-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .msg-bubble {
+    max-width: 92%;
+  }
+  .fm-chat-input {
+    min-width: 0;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
 }

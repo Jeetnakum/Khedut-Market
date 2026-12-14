@@ -1,159 +1,130 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { getFarmerDashboard, respondToOffer } from '../../services/api';
 import { formatDigits, formatPrice, formatNumber } from '../../utils/numberUtils';
+import {
+  resolveMediaUrl,
+  getCropCategoryFallbackImg,
+  formatShortInr,
+  getWeightUnitLabel,
+  translateCropName,
+  translateStatus,
+  translateGrade,
+} from '../../utils/cropConstants';
+import { getDistrictLabel, getTalukaLabel, getApmcYardLabel } from '../../data/gujaratLocations';
 import toast from 'react-hot-toast';
 import './FarmerDashboard.css';
-
-const RECENT_CROPS = [
-  {
-    id: 'crop_1',
-    lotId: '#KAP-782',
-    nameGu: 'શંકર-૬ કપાસ',
-    nameEn: 'Shankar-6 Cotton',
-    grade: 'Grade A',
-    qtyGu: '૩૫૦ ક્વિન્ટલ (લગભગ ૧,૭૫૦ મણ)',
-    qtyEn: '350 Quintals (approx 1,750 mounds)',
-    storageGu: 'ગોંડલ માર્કેટ યાર્ડ પાસે',
-    storageEn: 'Near Gondal APMC Market Yard',
-    bestOffer: 1720,
-    apmcPrice: 1680,
-    diffGu: '+₹૪૦ વધુ',
-    diffEn: '+₹40 more',
-    offersCount: 3,
-    img: '/crops/cotton.jpg',
-  },
-  {
-    id: 'crop_2',
-    lotId: '#JIR-104',
-    nameGu: 'દેશી જીરૂ (Cumin Seeds - Machine Clean)',
-    nameEn: 'Desi Cumin Seeds (Machine Clean)',
-    grade: 'Grade A',
-    qtyGu: '૧૨૦ ક્વિન્ટલ (૬૦૦ મણ)',
-    qtyEn: '120 Quintals (600 mounds)',
-    storageGu: 'ખેડૂત ગોડાઉન, રીબડા',
-    storageEn: 'Farmer Warehouse, Ribda',
-    bestOffer: 5350,
-    apmcPrice: 5250,
-    diffGu: '+₹૧૦૦ વધુ',
-    diffEn: '+₹100 more',
-    offersCount: 2,
-    img: '/crops/cumin.jpg',
-  },
-  {
-    id: 'crop_3',
-    lotId: '#MGF-491',
-    nameGu: 'મગફળી G-20 (Groundnut Semi-Bold)',
-    nameEn: 'Groundnut G-20 (Semi-Bold)',
-    grade: 'Grade B',
-    qtyGu: '૨૦૦ ક્વિન્ટલ (૧,૦૦૦ મણ)',
-    qtyEn: '200 Quintals (1,000 mounds)',
-    storageGu: 'યાર્ડ વેપારી વેરહાઉસ',
-    storageEn: 'Yard Trader Warehouse',
-    bestOffer: 1420,
-    apmcPrice: 1410,
-    diffGu: '૧ નવી ઓફર',
-    diffEn: '1 new offer',
-    offersCount: 1,
-    img: '/crops/groundnut.jpg',
-  },
-  {
-    id: 'crop_4',
-    lotId: '#GHA-330',
-    nameGu: 'ટુકડા લોકવન ઘઉં (Lokwan Wheat)',
-    nameEn: 'Tukda Lokwan Wheat',
-    grade: 'Grade A',
-    qtyGu: '૪૩૦ ક્વિન્ટલ (૨,૧૫૦ મણ)',
-    qtyEn: '430 Quintals (2,150 mounds)',
-    storageGu: 'પોતાના ફાર્મહાઉસ પર',
-    storageEn: 'At Farmhouse Storage',
-    bestOffer: 560,
-    apmcPrice: 545,
-    diffGu: '+₹૧૫ વધુ',
-    diffEn: '+₹15 more',
-    offersCount: 2,
-    img: '/crops/wheat.jpg',
-  },
-];
-
-const INITIAL_DEALS = [
-  {
-    id: 'deal_1',
-    traderGu: 'શ્રીજી જીનિંગ ઇન્ડસ્ટ્રીઝ',
-    traderEn: 'Shreeji Ginning Industries',
-    tag: 'SJ',
-    timeGu: '૨૫ મિનિટ પહેલાં',
-    timeEn: '25 min ago',
-    addressGu: 'રાજકોટ હાઇવે • APMC લાઇસન્સ #RJT-421',
-    cropGu: 'શંકર-૬ કપાસ (૨૦૦ ક્વિન્ટલ)',
-    cropEn: 'Shankar-6 Cotton (200 Qtl)',
-    offerRateGu: '₹૧,૭૨૦ / મણ',
-    offerRateEn: '₹1,720 / Mann',
-    totalValGu: '₹૧૭,૨૦,૦૦૦ (રોકડ RTGS)',
-    totalValEn: '₹17,20,000 (RTGS)',
-    messageGu: 'કાલે સવારે ગાડી ગોડાઉને મોકલી શકીશું. વજન કાંટો યાર્ડમાં માન્ય.',
-    messageEn: 'Can send vehicle tomorrow morning. Standard yard weighment accepted.',
-    status: 'pending',
-  },
-  {
-    id: 'deal_2',
-    traderGu: 'કિશાન ટ્રેડિંગ કંપની',
-    traderEn: 'Kishan Trading Company',
-    tag: 'KT',
-    timeGu: '૧ કલાક પહેલાં',
-    timeEn: '1 hour ago',
-    addressGu: 'ગોંડલ માર્કેટ યાર્ડ • શોપ #૫૪',
-    cropGu: 'દેશી જીરૂ (૫૦ ક્વિન્ટલ)',
-    cropEn: 'Desi Cumin (50 Qtl)',
-    offerRateGu: '₹૫,૩૫૦ / મણ',
-    offerRateEn: '₹5,350 / Mann',
-    totalValGu: '₹૧૦,૭૫,૦૦૦ (બેંક ટ્રાન્સફર)',
-    totalValEn: '₹10,75,000 (Bank Transfer)',
-    messageGu: 'નમૂનો જોઈ લીધો છે, ઉત્તમ ક્વોલિટી છે. આજે સાંજ સુધીમાં કન્ફર્મ કરો.',
-    messageEn: 'Sample inspected, excellent quality. Please confirm by this evening.',
-    status: 'pending',
-  },
-  {
-    id: 'deal_3',
-    traderGu: 'મારૂતિ ઓઇલ મિલ્સ',
-    traderEn: 'Maruti Oil Mills',
-    tag: 'MO',
-    timeGu: '૩ કલાક પહેલાં',
-    timeEn: '3 hours ago',
-    addressGu: 'શાપર વેરાવળ • ઇન્ડસ્ટ્રીયલ ઝોન',
-    cropGu: 'મગફળી G-20 (૧૫૦ ક્વિન્ટલ)',
-    cropEn: 'Groundnut G-20 (150 Qtl)',
-    offerRateGu: '₹૧,૪૨૦ / મણ',
-    offerRateEn: '₹1,420 / Mann',
-    targetRateGu: 'તમારો ટાર્ગેટ: ₹૧,૪૬૦/મણ',
-    targetRateEn: 'Your Target: ₹1,460/Mann',
-    messageGu: 'ઓઇલ રિકવરી ટેસ્ટ રિપોર્ટ બાદ પેમેન્ટ ૨ કલાકમાં ક્લિયર કરીશું.',
-    messageEn: 'Payment cleared within 2 hours of oil recovery test report.',
-    status: 'counter_needed',
-  },
-];
 
 const FarmerDashboard = () => {
   const { lang } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [deals, setDeals] = useState(INITIAL_DEALS);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    activeCount: 0,
+    totalCropsCount: 0,
+    totalQuintals: 0,
+    totalViews: 0,
+    pendingOffersCount: 0,
+    totalOffersCount: 0,
+    highestBidPer20kg: 0,
+    estimatedValueInr: 0,
+    marketGainInr: 0,
+    categories: [],
+  });
+  const [recentCrops, setRecentCrops] = useState([]);
+  const [apmcRates, setApmcRates] = useState([]);
+  const [deals, setDeals] = useState([]);
+
+  const [cropSearch, setCropSearch] = useState('');
+  const [showFilterBox, setShowFilterBox] = useState(false);
+  const [cropSort, setCropSort] = useState('newest'); // newest | price_high
   const [selectedOfferCrop, setSelectedOfferCrop] = useState(null);
+  const [respondingId, setRespondingId] = useState(null);
 
-  const handleAcceptDeal = (dealId, traderName) => {
-    setDeals(prev => prev.map(d => d.id === dealId ? { ...d, status: 'accepted' } : d));
-    toast.success(
+  const loadDashboard = useCallback(async () => {
+    try {
+      const res = await getFarmerDashboard();
+      if (res.data?.success) {
+        setStats(res.data.stats || {});
+        setRecentCrops(res.data.recentCrops || []);
+        setApmcRates(res.data.nearbyApmcRates || []);
+        setDeals(res.data.pendingOffers || []);
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || (lang === 'gu' ? 'ડેશબોર્ડ ડેટા લોડ થઈ શક્યો નથી' : 'Failed to load dashboard'));
+    } finally {
+      setLoading(false);
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    let active = true;
+    getFarmerDashboard()
+      .then((res) => {
+        if (!active || !res.data?.success) return;
+        setStats(res.data.stats || {});
+        setRecentCrops(res.data.recentCrops || []);
+        setApmcRates(res.data.nearbyApmcRates || []);
+        setDeals(res.data.pendingOffers || []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const displayedCrops = useMemo(() => {
+    let list = [...recentCrops];
+    if (cropSearch.trim()) {
+      const q = cropSearch.trim().toLowerCase();
+      list = list.filter(
+        (c) =>
+          (c.title || '').toLowerCase().includes(q) ||
+          (c.titleGu || '').toLowerCase().includes(q) ||
+          (c.lotId || '').toLowerCase().includes(q)
+      );
+    }
+    if (cropSort === 'price_high') {
+      list.sort((a, b) => (b.bestOfferPer20kg || 0) - (a.bestOfferPer20kg || 0));
+    }
+    return list;
+  }, [recentCrops, cropSearch, cropSort]);
+
+  const handleAcceptDeal = async (offer) => {
+    const traderName =
       lang === 'gu'
-        ? `${traderName} ની ઑફર સ્વીકારાઈ! APMC ડિજિટલ કોન્ટ્રાક્ટ જનરેટ થયો. 🎉`
-        : `Offer accepted from ${traderName}! APMC digital contract generated. 🎉`
-    );
+        ? (offer.trader?.companyName || offer.trader?.name || 'વેપારી')
+        : (offer.trader?.companyNameEn || offer.trader?.nameEn || offer.trader?.name || 'Trader');
+    try {
+      setRespondingId(offer._id);
+      await respondToOffer(offer._id, { action: 'accept' });
+      toast.success(
+        lang === 'gu'
+          ? `${traderName} ની ઑફર સ્વીકારાઈ! APMC ડિજિટલ કોન્ટ્રાક્ટ જનરેટ થયો. 🎉`
+          : `Offer accepted from ${traderName}! APMC digital contract generated. 🎉`
+      );
+      await loadDashboard();
+    } catch (err) {
+      toast.error(err.response?.data?.message || (lang === 'gu' ? 'ઑફર સ્વીકારવામાં ભૂલ' : 'Failed to accept offer'));
+    } finally {
+      setRespondingId(null);
+    }
   };
 
-  const handleCounterDeal = (dealId) => {
-    navigate('/farmer/messages');
-  };
+  const farmerDisplayName = lang === 'gu' ? (user?.name || user?.nameEn || 'ખેડૂત મિત્ર') : (user?.nameEn || user?.name || 'Farmer');
+  const farmerDistrict = user?.district || 'Rajkot';
+  const farmerDistrictLabel = getDistrictLabel(farmerDistrict, lang);
+  const farmerVillageLabel = lang === 'gu' ? (user?.villageGu || user?.village) : (user?.village || user?.villageGu);
+  const farmerLocationLabel =
+    farmerVillageLabel ||
+    (user?.taluka ? getTalukaLabel(user.taluka, farmerDistrict, lang) : '') ||
+    farmerDistrictLabel;
+  const topApmc = apmcRates[0];
 
   return (
     <div className="farmer-dash-page">
@@ -163,178 +134,266 @@ const FarmerDashboard = () => {
         <div className="fd-welcome-card">
           <div className="fd-welcome-left">
             <span className="fd-verified-badge">
-              🛡️ {lang === 'gu' ? '૭/૧૨ અને ૮-અ પ્રમાણિત ખાતાધારક (7/12 & 8-A Verified Farmer)' : '7/12 & 8-A Verified Farmer'}
+              🛡️ {user?.verified712
+                ? (lang === 'gu' ? '૭/૧૨ અને ૮-અ પ્રમાણિત ખાતાધારક' : '7/12 & 8-A Verified Farmer')
+                : (lang === 'gu' ? 'રજિસ્ટર્ડ કિસાન એકાઉન્ટ' : 'Verified KisanBazaar Account')}
             </span>
             <h1 className="fd-welcome-title">
-              {lang === 'gu' ? `જય ખેડૂત, ${user?.name || 'રમેશભાઈ પટેલ'}! 🙏` : `Welcome, ${user?.nameEn || 'Ramesh Patel'}! 🙏`}
+              {lang === 'gu' ? `જય ખેડૂત, ${farmerDisplayName}! 🙏` : `Welcome, ${farmerDisplayName}! 🙏`}
             </h1>
             <p className="fd-welcome-sub">
               {lang === 'gu'
-                ? 'તમારા પાક અને વેચાણનું આજનું લાઈવ સ્ટેટસ (Today\'s Live Crop & Sales Status)'
-                : 'Today\'s live status of your listed crops, buyer offers and APMC market prices.'}
+                ? `${farmerLocationLabel} • તમારા પાક અને વેચાણનું આજનું લાઈવ સ્ટેટસ.`
+                : `${farmerLocationLabel} • Live status of your listed crops, buyer offers & APMC rates.`}
             </p>
           </div>
 
           <div className="fd-welcome-actions">
             <Link to="/farmer/add-crop" className="fd-btn-action primary">
               <span className="btn-sym">⊕</span>
-              <span>{lang === 'gu' ? '+ નવો પાક ઉમેરો (+ Add Crop)' : '+ Add New Crop'}</span>
+              <span>{lang === 'gu' ? '+ નવો પાક ઉમેરો' : '+ Add New Crop'}</span>
             </Link>
             <Link to="/prices" className="fd-btn-action outline">
               <span className="btn-sym">📈</span>
-              <span>{lang === 'gu' ? 'મંડી લાઈવ ભાવ (APMC Rates)' : 'Live APMC Rates'}</span>
+              <span>{lang === 'gu' ? 'મંડી લાઈવ ભાવ' : 'Live APMC Rates'}</span>
             </Link>
-            <Link to="/farmer/my-crops" className="fd-btn-action outline">
+            <Link to="/farmer/messages" className="fd-btn-action outline">
               <span className="btn-sym">📬</span>
-              <span>{lang === 'gu' ? 'ઓફર્સ જુઓ (View Offers)' : 'View Offers'}</span>
-              <span className="fd-orange-bubble">૮</span>
+              <span>{lang === 'gu' ? 'ઓફર્સ & ચેટ' : 'View Offers'}</span>
+              {stats.pendingOffersCount > 0 && (
+                <span className="fd-orange-bubble">{formatDigits(stats.pendingOffersCount, lang === 'gu')}</span>
+              )}
             </Link>
-            <Link to="/about#helpline" className="fd-btn-action outline">
-              <span className="btn-sym">📞</span>
-              <span>{lang === 'gu' ? 'સહાયતા (Helpline)' : 'Helpline'}</span>
+            <Link to="/farmer/traders" className="fd-btn-action outline">
+              <span className="btn-sym">🏭</span>
+              <span>{lang === 'gu' ? 'વેપારીઓ' : 'Find Traders'}</span>
             </Link>
           </div>
         </div>
 
-        {/* 2. 4 Top Key Stats Cards */}
+        {/* 2. 4 Real Top KPI Cards */}
         <div className="fd-stats-grid">
-          
-          {/* Stat 1 */}
           <div className="fd-stat-card">
             <div className="fd-stat-top">
               <span className="fd-stat-icon green-bg">🌾</span>
-              <span className="fd-stat-badge green">{lang === 'gu' ? '૪ સક્રિય' : '4 Active'}</span>
+              <span className="fd-stat-badge green">
+                {formatDigits(stats.activeCount, lang === 'gu')} {lang === 'gu' ? 'સક્રિય' : 'Active'}
+              </span>
             </div>
-            <span className="fd-stat-label">{lang === 'gu' ? 'સક્રિય પાક (Active Listings)' : 'Active Listings'}</span>
+            <span className="fd-stat-label">{lang === 'gu' ? 'સક્રિય પાક' : 'Active Listings'}</span>
             <div className="fd-stat-main-val">
-              {lang === 'gu' ? '૪ પાક' : '4 Crops'} <span className="fd-stat-sub-val">{lang === 'gu' ? '(૧,૧૦૦ ક્વિન્ટલ કુલ)' : '(1,100 Quintal Total)'}</span>
+              {formatDigits(stats.activeCount, lang === 'gu')} {lang === 'gu' ? 'પાક' : 'Crops'}{' '}
+              <span className="fd-stat-sub-val">
+                ({formatNumber(stats.totalQuintals, lang === 'gu')} {lang === 'gu' ? 'ક્વિન્ટલ' : 'Qtl'})
+              </span>
             </div>
-            <span className="fd-stat-footer-text">{lang === 'gu' ? 'કપાસ, જીરૂ, મગફળી, ઘઉં' : 'Cotton, Cumin, Groundnut, Wheat'}</span>
+            <span className="fd-stat-footer-text">
+              {stats.categories?.length > 0
+                ? stats.categories.map((cat) => translateCropName(cat, lang)).join(', ')
+                : (lang === 'gu' ? 'પાક ઉમેરીને શરૂ કરો' : 'Add crops to get started')}
+            </span>
           </div>
 
-          {/* Stat 2 */}
           <div className="fd-stat-card">
             <div className="fd-stat-top">
               <span className="fd-stat-icon blue-bg">👁️</span>
-              <span className="fd-stat-badge blue">{lang === 'gu' ? '+૧૮% આજે' : '+18% today'}</span>
+              <span className="fd-stat-badge blue">{lang === 'gu' ? 'લાઈવ ટ્રેકિંગ' : 'Live Views'}</span>
             </div>
-            <span className="fd-stat-label">{lang === 'gu' ? 'કુલ વ્યૂઝ (Total Buyer Views)' : 'Total Buyer Views'}</span>
+            <span className="fd-stat-label">{lang === 'gu' ? 'કુલ વ્યૂઝ' : 'Total Buyer Views'}</span>
             <div className="fd-stat-main-val">
-              {formatNumber(1420, lang === 'gu')} <span className="fd-stat-sub-val">{lang === 'gu' ? 'ચકાસાયેલ વેપારીઓ' : 'verified buyers'}</span>
+              {formatNumber(stats.totalViews, lang === 'gu')}{' '}
+              <span className="fd-stat-sub-val">{lang === 'gu' ? 'ચકાસાયેલ વ્યૂ' : 'buyer views'}</span>
             </div>
-            <span className="fd-stat-footer-text">{lang === 'gu' ? 'રાજકોટ, ગોંડલ, સુરત જીનર્સ' : 'Rajkot, Gondal, Surat Ginners'}</span>
+            <span className="fd-stat-footer-text">
+              {lang === 'gu' ? `${farmerDistrictLabel} અને સમગ્ર ગુજરાતના વેપારીઓ` : `Traders across ${farmerDistrictLabel} & Gujarat`}
+            </span>
           </div>
 
-          {/* Stat 3 */}
           <div className="fd-stat-card">
             <div className="fd-stat-top">
               <span className="fd-stat-icon orange-bg">📬</span>
-              <span className="fd-stat-badge orange">{lang === 'gu' ? '૨ તાકીદે રિવ્યુ કરો' : '2 Urgent Reviews'}</span>
+              <span className="fd-stat-badge orange">
+                {formatDigits(stats.pendingOffersCount, lang === 'gu')} {lang === 'gu' ? 'નિર્ણય બાકી' : 'Pending'}
+              </span>
             </div>
-            <span className="fd-stat-label">{lang === 'gu' ? 'મળેલી ઓફર્સ (Received Offers)' : 'Received Offers'}</span>
+            <span className="fd-stat-label">{lang === 'gu' ? 'મળેલી ઓફર્સ' : 'Received Offers'}</span>
             <div className="fd-stat-main-val">
-              {lang === 'gu' ? '૮ નવી ઓફર્સ' : '8 New Offers'} <span className="fd-stat-sub-val">{lang === 'gu' ? '(૨૪ કલાકમાં)' : '(in 24 hrs)'}</span>
+              {formatDigits(stats.totalOffersCount, lang === 'gu')} {lang === 'gu' ? 'કુલ ઓફર્સ' : 'Total Offers'}
             </div>
-            <span className="fd-stat-footer-text text-green-bold">{lang === 'gu' ? 'સૌથી ઉંચી બોલી: ₹૧,૭૨૦/મણ →' : 'Highest Bid: ₹1,720/mound →'}</span>
+            <span className="fd-stat-footer-text text-green-bold">
+              {stats.highestBidPer20kg > 0
+                ? (lang === 'gu' ? `સૌથી ઊંચી બોલી: ${formatPrice(stats.highestBidPer20kg, true)}/મણ` : `Highest Bid: ${formatPrice(stats.highestBidPer20kg, false)}/20kg`)
+                : (lang === 'gu' ? 'હજી કોઈ બોલી આવી નથી' : 'Awaiting trader bids')}
+            </span>
           </div>
 
-          {/* Stat 4 */}
           <div className="fd-stat-card">
             <div className="fd-stat-top">
               <span className="fd-stat-icon teal-bg">₹</span>
-              <span className="fd-stat-badge teal">Mandi Benchmark</span>
+              <span className="fd-stat-badge teal">{lang === 'gu' ? 'મંડી બેન્ચમાર્ક' : 'Mandi Benchmark'}</span>
             </div>
-            <span className="fd-stat-label">{lang === 'gu' ? 'અંદાજિત સંભવિત કમાણી (Estimated Value)' : 'Estimated Stock Value'}</span>
+            <span className="fd-stat-label">{lang === 'gu' ? 'અંદાજિત કુલ સ્ટોક મૂલ્ય' : 'Estimated Stock Value'}</span>
             <div className="fd-stat-main-val">
-              {lang === 'gu' ? '₹૧૨.૪ લાખ' : '₹12.4 Lakh'} <span className="fd-stat-gain">▲ {lang === 'gu' ? '+₹૪૨,૦૦૦' : '+₹42,000'}</span>
+              {formatShortInr(stats.estimatedValueInr, lang === 'gu')}{' '}
+              {stats.marketGainInr > 0 && (
+                <span className="fd-stat-gain">▲ +{formatShortInr(stats.marketGainInr, lang === 'gu')}</span>
+              )}
             </div>
-            <span className="fd-stat-footer-text">{lang === 'gu' ? 'સરકારી APMC દર કરતાં વધુ મળવાપાત્ર' : 'Higher than government mandi benchmark'}</span>
+            <span className="fd-stat-footer-text">
+              {lang === 'gu' ? 'APMC દર કરતાં સીધા વેચાણનો અંદાજિત ફાયદો' : 'Direct farm trade estimated value'}
+            </span>
           </div>
-
         </div>
 
-        {/* 3. Main 2-Column Split: Recent Crops (Left) + APMC Rates & Tips (Right) */}
+        {/* 3. Main 2-Column Split: Recent Crops (Left) + APMC Rates & Advisor (Right) */}
         <div className="fd-main-grid">
-          
+
           {/* LEFT: Recent Listed Crops */}
           <div className="fd-crops-col">
             <div className="fd-card">
               <div className="fd-card-header">
                 <div className="fd-ch-title-wrap">
-                  <h2 className="fd-ch-title">{lang === 'gu' ? 'મારા તાજા લિસ્ટેડ પાક (Recent Listed Crops)' : 'Recent Listed Crops'}</h2>
-                  <span className="fd-active-count-tag">{lang === 'gu' ? '૪ સક્રિય' : '4 Active'}</span>
+                  <h2 className="fd-ch-title">{lang === 'gu' ? 'મારા તાજા લિસ્ટેડ પાક' : 'Recent Listed Crops'}</h2>
+                  <span className="fd-active-count-tag">
+                    {formatDigits(stats.totalCropsCount, lang === 'gu')} {lang === 'gu' ? 'કુલ' : 'Total'}
+                  </span>
                 </div>
                 <div className="fd-ch-tools">
-                  <button type="button" className="fd-tool-btn">🔍 {lang === 'gu' ? 'ફિલ્ટર કરો' : 'Filter'}</button>
-                  <button type="button" className="fd-tool-btn">⇅ {lang === 'gu' ? 'ક્રમબદ્ધ' : 'Sort'}</button>
+                  <button type="button" className="fd-tool-btn" onClick={() => setShowFilterBox((s) => !s)}>
+                    🔍 {lang === 'gu' ? 'શોધો' : 'Filter'}
+                  </button>
+                  <button
+                    type="button"
+                    className="fd-tool-btn"
+                    onClick={() => setCropSort((s) => (s === 'newest' ? 'price_high' : 'newest'))}
+                  >
+                    ⇅ {cropSort === 'newest' ? (lang === 'gu' ? 'ભાવ મુજબ' : 'Sort Price') : (lang === 'gu' ? 'નવા પહેલા' : 'Newest')}
+                  </button>
                 </div>
               </div>
 
-              {/* Crops Items List */}
-              <div className="fd-crops-list">
-                {RECENT_CROPS.map((crop) => (
-                  <div key={crop.id} className="fd-crop-item">
-                    <div className="fd-ci-img-wrap">
-                      <img
-                        src={crop.img}
-                        alt={crop.nameGu}
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = '/crops/cotton.jpg';
-                        }}
-                      />
-                      <span className="fd-ci-grade">{crop.grade}</span>
-                    </div>
+              {showFilterBox && (
+                <div style={{ padding: '0 1rem 0.75rem' }}>
+                  <input
+                    type="text"
+                    value={cropSearch}
+                    onChange={(e) => setCropSearch(e.target.value)}
+                    placeholder={lang === 'gu' ? 'પાક અથવા લોટ નંબર શોધો...' : 'Search crop name or lot ID...'}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                  />
+                </div>
+              )}
 
-                    <div className="fd-ci-info">
-                      <div className="fd-ci-title-row">
-                        <h3 className="fd-ci-name">{lang === 'gu' ? crop.nameGu : crop.nameEn}</h3>
-                        <span className="fd-ci-lot">{crop.lotId}</span>
-                      </div>
-
-                      <div className="fd-ci-meta-row">
-                        <span>📦 {lang === 'gu' ? 'જથ્થો:' : 'Qty:'} <strong>{lang === 'gu' ? crop.qtyGu : crop.qtyEn}</strong></span>
-                        <span className="ci-meta-sep">•</span>
-                        <span>📍 {lang === 'gu' ? 'સંગ્રહ:' : 'Storage:'} <strong>{lang === 'gu' ? crop.storageGu : crop.storageEn}</strong></span>
-                      </div>
-
-                      <div className="fd-ci-price-strip">
-                        <div className="fd-ci-offer-box">
-                          <span className="ci-ps-label">{lang === 'gu' ? 'શ્રેષ્ઠ ઓફર:' : 'Best Offer:'}</span>
-                          <strong className="ci-ps-val">
-                            {formatPrice(crop.bestOffer, lang === 'gu')} <span className="ci-unit">{lang === 'gu' ? '/ મણ' : '/ 20kg'}</span>
-                          </strong>
+              {loading ? (
+                <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
+                  {lang === 'gu' ? 'ડેશબોર્ડ લોડ થઈ રહ્યો છે...' : 'Loading live dashboard from MongoDB...'}
+                </div>
+              ) : displayedCrops.length === 0 ? (
+                <div style={{ padding: '2rem', textAlign: 'center' }}>
+                  <p style={{ color: '#64748b', marginBottom: '1rem' }}>
+                    {lang === 'gu'
+                      ? 'તમે હજી સુધી કોઈ પાક મૂક્યો નથી. નવો પાક ઉમેરો અને સીધા વેપારીઓ પાસેથી ભાવ મેળવો.'
+                      : 'You have not listed any crops yet. Add your first crop to receive live offers.'}
+                  </p>
+                  <Link to="/farmer/add-crop" className="fd-btn-action primary" style={{ display: 'inline-flex' }}>
+                    ⊕ {lang === 'gu' ? '+ નવો પાક ઉમેરો' : '+ Add New Crop'}
+                  </Link>
+                </div>
+              ) : (
+                <div className="fd-crops-list">
+                  {displayedCrops.map((crop) => {
+                    const diff20 = (crop.bestOfferPer20kg || 0) - (crop.apmcBenchmarkPer20kg || 0);
+                    const imgUrl = resolveMediaUrl(crop.photos?.[0], getCropCategoryFallbackImg(crop.category));
+                    return (
+                      <div key={crop._id} className="fd-crop-item">
+                        <div className="fd-ci-img-wrap">
+                          <img
+                            src={imgUrl}
+                            alt={crop.titleGu || crop.title}
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = getCropCategoryFallbackImg(crop.category);
+                            }}
+                          />
+                          <span className="fd-ci-grade">{translateGrade(crop.grade || 'Grade A', lang)}</span>
                         </div>
-                        <div className="fd-ci-apmc-box">
-                          <span className="ci-ps-label">{lang === 'gu' ? 'APMC સરખામણી:' : 'APMC Comparison:'}</span>
-                          <span className="ci-ps-apmc">
-                            {formatPrice(crop.apmcPrice, lang === 'gu')} ({lang === 'gu' ? crop.diffGu : crop.diffEn})
-                          </span>
+
+                        <div className="fd-ci-info">
+                          <div className="fd-ci-title-row">
+                            <h3 className="fd-ci-name">{lang === 'gu' ? (crop.titleGu || crop.title) : crop.title}</h3>
+                            <span className="fd-ci-lot">{crop.lotId}</span>
+                          </div>
+
+                          <div className="fd-ci-meta-row">
+                            <span>
+                              📦 {lang === 'gu' ? 'જથ્થો:' : 'Qty:'}{' '}
+                              <strong>
+                                {formatDigits(crop.remainingQuantity ?? crop.quantity, lang === 'gu')}{' '}
+                                {getWeightUnitLabel(crop.quantityUnit, lang)}
+                              </strong>
+                            </span>
+                            <span className="ci-meta-sep">•</span>
+                            <span>
+                              📍{' '}
+                              <strong>
+                                {[
+                                  (lang === 'gu' ? (crop.villageGu || crop.village) : crop.village) ||
+                                    (crop.taluka ? getTalukaLabel(crop.taluka, crop.district, lang) : ''),
+                                  getDistrictLabel(crop.district || 'Rajkot', lang),
+                                ]
+                                  .filter(Boolean)
+                                  .join(', ')}
+                              </strong>
+                            </span>
+                          </div>
+
+                          <div className="fd-ci-price-strip">
+                            <div className="fd-ci-offer-box">
+                              <span className="ci-ps-label">
+                                {crop.hasRealOffer
+                                  ? (lang === 'gu' ? 'શ્રેષ્ઠ ઓફર:' : 'Best Offer:')
+                                  : (lang === 'gu' ? 'તમારો ભાવ:' : 'Asking Rate:')}
+                              </span>
+                              <strong className="ci-ps-val">
+                                {formatPrice(crop.bestOfferPer20kg, lang === 'gu')}{' '}
+                                <span className="ci-unit">{lang === 'gu' ? '/ મણ' : '/ 20kg'}</span>
+                              </strong>
+                            </div>
+                            <div className="fd-ci-apmc-box">
+                              <span className="ci-ps-label">{lang === 'gu' ? 'APMC સરખામણી:' : 'APMC Rate:'}</span>
+                              <span className="ci-ps-apmc">
+                                {formatPrice(crop.apmcBenchmarkPer20kg, lang === 'gu')} (
+                                {diff20 >= 0
+                                  ? `+${formatPrice(diff20, lang === 'gu')}`
+                                  : `-${formatPrice(Math.abs(diff20), lang === 'gu')}`}
+                                )
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="fd-ci-actions">
+                          <button type="button" className="fd-ci-btn-offer" onClick={() => setSelectedOfferCrop(crop)}>
+                            📬 {lang === 'gu' ? `ઓફર્સ (${formatDigits(crop.offersCount || 0, true)})` : `Offers (${crop.offersCount || 0})`}
+                          </button>
+                          <Link to={`/farmer/edit-crop/${crop._id}`} className="fd-ci-btn-manage">
+                            ⚙️ {lang === 'gu' ? 'મેનેજ કરો' : 'Manage'}
+                          </Link>
                         </div>
                       </div>
-                    </div>
+                    );
+                  })}
+                </div>
+              )}
 
-                    <div className="fd-ci-actions">
-                      <button
-                        type="button"
-                        className="fd-ci-btn-offer"
-                        onClick={() => setSelectedOfferCrop(crop)}
-                      >
-                        📬 {lang === 'gu' ? `ઓફર તપાસો (${formatDigits(crop.offersCount, true)})` : `Check Offers (${crop.offersCount})`}
-                      </button>
-                      <Link to={`/farmer/edit-crop/${crop.id}`} className="fd-ci-btn-manage">
-                        ⚙️ {lang === 'gu' ? 'મેનેજ કરો' : 'Manage'}
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Card Footer Link */}
               <div className="fd-card-footer">
-                <span className="fd-footer-meta">{lang === 'gu' ? 'કુલ ૪ લિસ્ટિંગ્સ પ્રદર્શિત • તમામ સ્ટોક વેરિફાઈડ' : 'Showing 4 listings • All 7/12 verified'}</span>
+                <span className="fd-footer-meta">
+                  {lang === 'gu'
+                    ? `કુલ ${formatDigits(displayedCrops.length, true)} પાક પ્રદર્શિત`
+                    : `Showing ${displayedCrops.length} live listings`}
+                </span>
                 <Link to="/farmer/my-crops" className="fd-footer-link">
-                  {lang === 'gu' ? 'તમામ પાક ઈતિહાસ જુઓ (View All) →' : 'View Full Crop History →'}
+                  {lang === 'gu' ? 'તમામ પાક જુઓ →' : 'View All My Crops →'}
                 </Link>
               </div>
             </div>
@@ -342,86 +401,61 @@ const FarmerDashboard = () => {
 
           {/* RIGHT: Live APMC Mandi Ticker + Advisor Tip */}
           <div className="fd-sidebar-col">
-            
-            {/* Live APMC Rates Card */}
             <div className="fd-card fd-mandi-card">
               <div className="fd-mandi-header">
                 <div className="fd-mh-left">
                   <span className="fd-live-radar">●</span>
                   <span className="fd-mh-title">{lang === 'gu' ? 'નજીકની APMC ના લાઈવ ભાવ' : 'Live Nearby APMC Rates'}</span>
                 </div>
-                <span className="fd-today-badge">{lang === 'gu' ? 'આજનો દિવસ' : 'Today'}</span>
+                <span className="fd-today-badge">{lang === 'gu' ? 'લાઈવ ડેટા' : 'Live DB'}</span>
               </div>
-              <div className="fd-mandi-district">{lang === 'gu' ? 'તમારા જિલ્લા માટે: રાજકોટ / ગોંડલ (Rajkot & Gondal)' : 'Your District: Rajkot / Gondal'}</div>
-
-              {/* Highlight Market Alert */}
-              <div className="fd-mandi-alert">
-                <span className="alert-star">⭐</span>
-                <span>{lang === 'gu' ? 'કપાસમાં આજે +₹૨૬ નો સુધારો - યાર્ડમાં લેવાલી વધતાં ભાવ મજબૂત રહેવાની સંભાવના' : 'Cotton surged +₹26 today - strong ginner buying expected'}</span>
+              <div className="fd-mandi-district">
+                {lang === 'gu' ? `તમારા જિલ્લા મુજબ: ${farmerDistrictLabel}` : `District Focus: ${farmerDistrictLabel}`}
               </div>
 
-              {/* Rates Table */}
+              {topApmc && (
+                <div className="fd-mandi-alert">
+                  <span className="alert-star">⭐</span>
+                  <span>
+                    {getApmcYardLabel(topApmc.apmc, farmerDistrict, lang)} • {translateCropName(topApmc.commodity, lang)}:{' '}
+                    {formatPrice(Math.round((topApmc.modalPrice || 0) / 5), lang === 'gu')}/{lang === 'gu' ? 'મણ' : '20kg'}{' '}
+                    ({topApmc.trend === 'up' ? (lang === 'gu' ? '▲ તેજી' : '▲ Up') : (lang === 'gu' ? '● સ્થિર' : '● Steady')})
+                  </span>
+                </div>
+              )}
+
               <div className="fd-mandi-table">
                 <div className="fd-mt-head">
-                  <span>{lang === 'gu' ? 'પાક (Commodity)' : 'Commodity'}</span>
-                  <span>{lang === 'gu' ? 'નીચો-ઊંચો ભાવ (૨૦ કિલો/મણ)' : 'Min-Max (20kg)'}</span>
+                  <span>{lang === 'gu' ? 'પાક / યાર્ડ' : 'Commodity / APMC'}</span>
+                  <span>{lang === 'gu' ? 'ભાવ (૨૦ કિલો / મણ)' : 'Min-Max (20kg)'}</span>
                 </div>
 
-                <div className="fd-mt-row">
-                  <div className="fd-mt-item">
-                    <span className="crop-dot green"></span>
-                    <div>
-                      <strong>{lang === 'gu' ? 'કપાસ (Cotton)' : 'Cotton'}</strong>
-                      <span className="crop-mandi-sub">{lang === 'gu' ? 'ગોંડલ યાર્ડ • આવક ૪૫,૦૦૦ બોરી' : 'Gondal Yard • 45k bags'}</span>
+                {apmcRates.slice(0, 5).map((rate, i) => {
+                  const min20 = Math.round((rate.minPrice || rate.modalPrice || 0) / 5);
+                  const max20 = Math.round((rate.maxPrice || rate.modalPrice || 0) / 5);
+                  const dots = ['green', 'orange', 'yellow', 'purple'];
+                  return (
+                    <div key={rate._id || i} className="fd-mt-row">
+                      <div className="fd-mt-item">
+                        <span className={`crop-dot ${dots[i % dots.length]}`}></span>
+                        <div>
+                          <strong>{translateCropName(rate.commodity, lang)}</strong>
+                          <span className="crop-mandi-sub">{getApmcYardLabel(rate.apmc, farmerDistrict, lang)}</span>
+                        </div>
+                      </div>
+                      <div className="fd-mt-price">
+                        <strong>{formatPrice(min20, lang === 'gu')} - {formatPrice(max20, lang === 'gu')}</strong>
+                        <span className={rate.trend === 'down' ? 'rate-down' : rate.trend === 'up' ? 'rate-up' : 'rate-steady'}>
+                          {rate.trend === 'up'
+                            ? `▲ +${formatDigits(rate.trendPercent || 1.5, lang === 'gu')}%`
+                            : rate.trend === 'down'
+                            ? `▼ -${formatDigits(rate.trendPercent || 1, lang === 'gu')}%`
+                            : (lang === 'gu' ? 'સ્થિર' : 'Steady')}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="fd-mt-price">
-                    <strong>{lang === 'gu' ? '₹૧,૫૨૦ - ₹૧,૭૪૫' : '₹1,520 - ₹1,745'}</strong>
-                    <span className="rate-up">▲ {lang === 'gu' ? '+₹૨૫' : '+₹25'}</span>
-                  </div>
-                </div>
-
-                <div className="fd-mt-row">
-                  <div className="fd-mt-item">
-                    <span className="crop-dot orange"></span>
-                    <div>
-                      <strong>{lang === 'gu' ? 'જીરૂ (Cumin)' : 'Cumin'}</strong>
-                      <span className="crop-mandi-sub">{lang === 'gu' ? 'રાજકોટ યાર્ડ • આવક ૮,૨૦૦ બોરી' : 'Rajkot Yard • 8.2k bags'}</span>
-                    </div>
-                  </div>
-                  <div className="fd-mt-price">
-                    <strong>{lang === 'gu' ? '₹૫,૩૦૦ - ₹૫,૪૨૦' : '₹5,300 - ₹5,420'}</strong>
-                    <span className="rate-up">▲ {lang === 'gu' ? '+₹૬૦' : '+₹60'}</span>
-                  </div>
-                </div>
-
-                <div className="fd-mt-row">
-                  <div className="fd-mt-item">
-                    <span className="crop-dot yellow"></span>
-                    <div>
-                      <strong>{lang === 'gu' ? 'મગફળી (Groundnut)' : 'Groundnut'}</strong>
-                      <span className="crop-mandi-sub">{lang === 'gu' ? 'ગોંડલ યાર્ડ • આવક ૨૮,૦૦૦ ગુણી' : 'Gondal Yard • 28k bags'}</span>
-                    </div>
-                  </div>
-                  <div className="fd-mt-price">
-                    <strong>{lang === 'gu' ? '₹૧,૩૦૦ - ₹૧,૪૮૦' : '₹1,300 - ₹1,480'}</strong>
-                    <span className="rate-down">▼ {lang === 'gu' ? '-₹૧૦' : '-₹10'}</span>
-                  </div>
-                </div>
-
-                <div className="fd-mt-row">
-                  <div className="fd-mt-item">
-                    <span className="crop-dot purple"></span>
-                    <div>
-                      <strong>{lang === 'gu' ? 'તલ સફેદ (Sesame)' : 'White Sesame'}</strong>
-                      <span className="crop-mandi-sub">{lang === 'gu' ? 'રાજકોટ યાર્ડ • સામાન્ય આવક' : 'Rajkot Yard • Steady'}</span>
-                    </div>
-                  </div>
-                  <div className="fd-mt-price">
-                    <strong>{lang === 'gu' ? '₹૨,૪૦૦ - ₹૨,૬૫૦' : '₹2,400 - ₹2,650'}</strong>
-                    <span className="rate-steady">{lang === 'gu' ? 'સ્થિર' : 'Steady'}</span>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
 
               <Link to="/prices" className="fd-mandi-more-link">
@@ -429,169 +463,219 @@ const FarmerDashboard = () => {
               </Link>
             </div>
 
-            {/* Farmer Advisor Tip Card */}
+            {/* Dynamic Advisor Tip Card */}
             <div className="fd-card fd-advisor-card">
               <div className="fd-advisor-top">
                 <span className="adv-icon">💡</span>
-                <span className="adv-title">{lang === 'gu' ? 'કિસાન સલાહકાર ટીપ (ADVISOR)' : 'Agri Advisor Tip'}</span>
+                <span className="adv-title">{lang === 'gu' ? 'કિસાન સલાહકાર ટિપ' : 'Agri Advisor Tip'}</span>
               </div>
               <p className="fd-advisor-body">
-                {lang === 'gu'
-                  ? 'કપાસના વેચાણ અંગે: જીનિંગ મિલો તરફથી સારી ગુણવત્તાવાળા શંકર-૬ કપાસની માગમાં વધારો થયો છે. તમારી પાસે હાલ ₹૧,૭૨૦ ની ઓફર છે, જે સરેરાશ મંડી ભાવથી ૨.૩% વધુ છે.'
-                  : 'Cotton Market Advice: Demand for high staple Shankar-6 cotton from spinning mills is strong. Your current offer of ₹1,720 is 2.3% above the local mandi average.'}
+                {recentCrops[0] && stats.highestBidPer20kg > 0
+                  ? (lang === 'gu'
+                      ? `તમારા પાક પર હાલમાં ${formatPrice(stats.highestBidPer20kg, true)}/મણ સુધીની બોલી મળી છે. ચકાસાયેલ વેપારીઓ સાથે RTGS એસ્ક્રો દ્વારા સુરક્ષિત સોદો કરી શકો છો.`
+                      : `You have active trader bids up to ${formatPrice(stats.highestBidPer20kg, false)}/20kg. Review offers and finalize safely via 24-hour RTGS escrow.`)
+                  : (lang === 'gu'
+                      ? 'વધુ વેપારીઓ સુધી પહોંચવા પાકના ઓછામાં ઓછા ૩-૪ સ્પષ્ટ ફોટા અપલોડ કરો અને નજીકના APMC ભાવ મુજબ દર રાખો.'
+                      : 'Upload 3-4 clear crop photos and benchmark rates with nearby APMC yards to receive faster trader bids.')}
               </p>
               <a href="tel:1800543388" className="fd-advisor-cta">
-                📞 {lang === 'gu' ? 'કૃષિ નિષ્ણાત સાથે વાત કરો (Toll-Free)' : 'Talk to Agri Specialist (Toll-Free)'}
+                📞 {lang === 'gu' ? 'કૃષિ નિષ્ણાત સાથે વાત કરો (૧૮૦૦-૫૪૩-૩૮૮)' : 'Talk to Agri Specialist (1800-543-388)'}
               </a>
             </div>
-
           </div>
-
         </div>
 
-        {/* 4. Bottom Full-Width Section: Recent Deals & Inquiries (3 Pending) */}
+        {/* 4. Bottom Full-Width Section: Real Pending Offers & Inquiries */}
         <div className="fd-card fd-deals-card">
           <div className="fd-deals-header">
             <div className="fd-dh-left">
               <span className="fd-dh-icon">🤝</span>
               <div>
                 <div className="fd-dh-title-row">
-                  <h2 className="fd-dh-title">{lang === 'gu' ? 'તાજેતરની વેપારી પૂછપરછ અને ડીલ્સ (Recent Deals & Inquiries)' : 'Recent Trader Inquiries & Deals'}</h2>
-                  <span className="fd-dh-badge orange">{lang === 'gu' ? '૩ નિર્ણયાધીન' : '3 Decisions Pending'}</span>
+                  <h2 className="fd-dh-title">{lang === 'gu' ? 'તાજેતરની વેપારી ઓફર્સ અને ડીલ્સ' : 'Recent Trader Offers & Deals'}</h2>
+                  <span className="fd-dh-badge orange">
+                    {formatDigits(stats.pendingOffersCount, lang === 'gu')} {lang === 'gu' ? 'નિર્ણયાધીન' : 'Pending'}
+                  </span>
                 </div>
                 <p className="fd-dh-sub">
                   {lang === 'gu'
-                    ? 'ચકાસાયેલ જીનર્સ અને વેપારીઓ તરફથી મળેલી નવી ઓફર્સ પર તાત્કાલિક સ્વીકાર, કાઉન્ટર અથવા ચેટ કરો.'
-                    : 'Instant accept, counter or chat on fresh offers from verified APMC millers and traders.'}
+                    ? 'ચકાસાયેલ વેપારીઓ તરફથી મળેલી ઓફર્સ પર સીધો સ્વીકાર, કાઉન્ટર અથવા ડીલ રૂમમાં ચેટ કરો.'
+                    : 'Accept, counter or negotiate directly on real buyer offers stored in MongoDB.'}
                 </p>
               </div>
             </div>
+          </div>
 
-            <div className="fd-dh-rule-notice">
-              ⏱️ {lang === 'gu' ? 'નિયમ: સ્વીકાર પછી ૨૪ કલાકમાં વજન અને ડિલિવરી પેકિંગ' : 'Rule: Weighment & vehicle pickup within 24 hours of accept'}
+          {deals.length === 0 ? (
+            <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
+              <p style={{ marginBottom: '1rem' }}>
+                {lang === 'gu'
+                  ? 'હજી સુધી કોઈ ઑફર આવી નથી. તમે નજીકના વેપારીઓને સીધી ડીલ પ્રપોઝલ પણ મોકલી શકો છો.'
+                  : 'No trader offers yet. You can directly propose deals to verified traders in the directory.'}
+              </p>
+              <Link to="/farmer/traders" className="deal-btn-accept" style={{ textDecoration: 'none', display: 'inline-block' }}>
+                🏭 {lang === 'gu' ? 'વેપારીઓ જુઓ' : 'Browse Verified Traders'}
+              </Link>
             </div>
-          </div>
+          ) : (
+            <div className="fd-deals-grid">
+              {deals.map((deal) => {
+                const traderFirm = lang === 'gu'
+                  ? (deal.trader?.companyName || deal.trader?.name || 'વેપારી')
+                  : (deal.trader?.companyNameEn || deal.trader?.nameEn || deal.trader?.name || 'Trader');
+                const tag = traderFirm.slice(0, 2).toUpperCase();
+                const isAccepted = deal.status === 'Accepted' || deal.status === 'Completed';
+                const isRejected = deal.status === 'Rejected';
 
-          {/* 3 Deals Cards Grid */}
-          <div className="fd-deals-grid">
-            {deals.map((deal) => (
-              <div key={deal.id} className={`fd-deal-box ${deal.status === 'accepted' ? 'accepted' : ''}`}>
-                <div className="deal-box-header">
-                  <div className="deal-trader-meta">
-                    <span className="trader-avatar-tag">{deal.tag}</span>
-                    <div>
-                      <strong className="trader-name">
-                        {lang === 'gu' ? deal.traderGu : deal.traderEn}{' '}
-                        <span className="v-tick">✓</span>
-                      </strong>
-                      <span className="trader-addr">{deal.addressGu}</span>
+                return (
+                  <div key={deal._id} className={`fd-deal-box ${isAccepted ? 'accepted' : ''}`}>
+                    <div className="deal-box-header">
+                      <div className="deal-trader-meta">
+                        <span className="trader-avatar-tag">{tag}</span>
+                        <div>
+                          <strong className="trader-name">
+                            {traderFirm} <span className="v-tick">✓</span>
+                          </strong>
+                          <span className="trader-addr">
+                            {getDistrictLabel(deal.trader?.district || 'Gujarat', lang)} • {deal.trader?.apmcLicense || 'APMC'}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="deal-time">
+                        {formatDigits(new Date(deal.createdAt).toLocaleDateString(lang === 'gu' ? 'gu-IN' : 'en-IN'), lang === 'gu')}
+                      </span>
+                    </div>
+
+                    <div className="deal-metrics-block">
+                      <div className="dm-row">
+                        <span className="dm-label">{lang === 'gu' ? 'લક્ષિત પાક:' : 'Crop & Qty:'}</span>
+                        <strong className="dm-val">
+                          {lang === 'gu' ? (deal.cropNameGu || translateCropName(deal.cropName, 'gu')) : translateCropName(deal.cropName, 'en')} (
+                          {formatDigits(deal.quantity, lang === 'gu')} {getWeightUnitLabel(deal.quantityUnit || 'quintal', lang)})
+                        </strong>
+                      </div>
+                      <div className="dm-row">
+                        <span className="dm-label">{lang === 'gu' ? 'વેપારીની ઓફર:' : 'Offer Rate:'}</span>
+                        <strong className="dm-val text-green-bold">
+                          {formatPrice(deal.counterPricePer20kg || deal.bidPer20kg, lang === 'gu')} / {lang === 'gu' ? 'મણ' : '20kg'}
+                        </strong>
+                      </div>
+                      <div className="dm-row">
+                        <span className="dm-label">{lang === 'gu' ? 'કુલ રકમ:' : 'Total Amount:'}</span>
+                        <strong className="dm-val">{formatPrice(deal.totalAmount || 0, lang === 'gu')}</strong>
+                      </div>
+                    </div>
+
+                    {deal.message && (
+                      <div className="deal-msg-box">
+                        <span className="quote-sym">💬</span>
+                        <p className="deal-msg-text">"{deal.message}"</p>
+                      </div>
+                    )}
+
+                    <div className="deal-actions-row">
+                      {isAccepted ? (
+                        <div className="deal-accepted-pill">
+                          ✓ {lang === 'gu' ? 'ડીલ સ્વીકારાઈ • કોન્ટ્રાક્ટ સક્રિય' : 'Deal Accepted • In Progress'}
+                        </div>
+                      ) : isRejected ? (
+                        <div className="deal-accepted-pill" style={{ background: '#fee2e2', color: '#991b1b' }}>
+                          ✕ {lang === 'gu' ? 'નામંજૂર કરાયેલ' : 'Declined'}
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="deal-btn-accept"
+                            disabled={respondingId === deal._id}
+                            onClick={() => handleAcceptDeal(deal)}
+                          >
+                            {respondingId === deal._id ? '...' : `✓ ${lang === 'gu' ? 'સ્વીકારો' : 'Accept Deal'}`}
+                          </button>
+                          <button
+                            type="button"
+                            className="deal-btn-counter"
+                            onClick={() => navigate(deal.conversation ? `/farmer/messages?conv=${deal.conversation}` : '/farmer/messages')}
+                          >
+                            ⇄ {lang === 'gu' ? 'કાઉન્ટર' : 'Counter'}
+                          </button>
+                          <button
+                            type="button"
+                            className="deal-btn-chat"
+                            onClick={() => navigate(deal.conversation ? `/farmer/messages?conv=${deal.conversation}` : '/farmer/messages')}
+                            title="Open Deal Room"
+                          >
+                            💬
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
-                  <span className="deal-time">{lang === 'gu' ? deal.timeGu : deal.timeEn}</span>
-                </div>
+                );
+              })}
+            </div>
+          )}
 
-                <div className="deal-metrics-block">
-                  <div className="dm-row">
-                    <span className="dm-label">{lang === 'gu' ? 'લક્ષિત પાક:' : 'Target Crop:'}</span>
-                    <strong className="dm-val">{lang === 'gu' ? deal.cropGu : deal.cropEn}</strong>
-                  </div>
-                  <div className="dm-row">
-                    <span className="dm-label">{lang === 'gu' ? 'વેપારીની ઓફર:' : 'Trader Offer:'}</span>
-                    <strong className="dm-val text-green-bold">{lang === 'gu' ? deal.offerRateGu : deal.offerRateEn}</strong>
-                  </div>
-                  <div className="dm-row">
-                    <span className="dm-label">{lang === 'gu' ? 'કુલ રકમ:' : 'Total Amount:'}</span>
-                    <strong className="dm-val">{lang === 'gu' ? deal.totalValGu : deal.totalValEn}</strong>
-                  </div>
-                  {(deal.targetRateGu || deal.targetRateEn) && (
-                    <div className="dm-row target-row">
-                      <span className="dm-label">{lang === 'gu' ? deal.targetRateGu : deal.targetRateEn}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="deal-msg-box">
-                  <span className="quote-sym">💬</span>
-                  <p className="deal-msg-text">"{lang === 'gu' ? deal.messageGu : deal.messageEn}"</p>
-                </div>
-
-                <div className="deal-actions-row">
-                  {deal.status === 'accepted' ? (
-                    <div className="deal-accepted-pill">
-                      ✓ {lang === 'gu' ? 'ડીલ સ્વીકારાઈ • કોન્ટ્રાક્ટ સક્રિય' : 'Deal Accepted • In Progress'}
-                    </div>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        className="deal-btn-accept"
-                        onClick={() => handleAcceptDeal(deal.id, deal.traderGu)}
-                      >
-                        ✓ {lang === 'gu' ? 'સ્વીકારો (Accept)' : 'Accept Deal'}
-                      </button>
-                      <button
-                        type="button"
-                        className="deal-btn-counter"
-                        onClick={() => handleCounterDeal(deal.id)}
-                      >
-                        ⇄ {lang === 'gu' ? 'કાઉન્ટર' : 'Counter'}
-                      </button>
-                      <button
-                        type="button"
-                        className="deal-btn-chat"
-                        onClick={() => navigate('/farmer/messages')}
-                        title="Chat"
-                      >
-                        💬
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Bottom Security Footer */}
           <div className="fd-deals-footer">
             <span className="df-secure-text">
-              🛡️ {lang === 'gu' ? 'તમામ વ્યવહાર ગુજરાત APMC કાયદા હેઠળ સુરક્ષિત છે. મધ્યસ્થી વિના સીધા ખેડૂત ખાતામાં નાણાં જમા.' : 'All transactions protected under Gujarat APMC Mandi regulations with direct bank escrow.'}
+              🛡️ {lang === 'gu' ? 'તમામ વ્યવહાર ગુજરાત APMC કાયદા હેઠળ સુરક્ષિત છે.' : 'All deals protected under Gujarat APMC escrow guidelines.'}
             </span>
             <Link to="/farmer/messages" className="df-all-deals-link">
-              {lang === 'gu' ? 'બધી જૂની ડીલ્સ જુઓ →' : 'View All Deals & Messages →'}
+              {lang === 'gu' ? 'ડીલ રૂમમાં બધી ચેટ્સ જુઓ →' : 'Open Full Deal Room →'}
             </Link>
           </div>
         </div>
 
       </div>
 
-      {/* Offer Modal Drawer if opened */}
+      {/* Real Offers Modal Drawer for Selected Crop */}
       {selectedOfferCrop && (
         <div className="fd-modal-overlay" onClick={() => setSelectedOfferCrop(null)}>
           <div className="fd-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="fd-mc-header">
-              <h3>{lang === 'gu' ? `${selectedOfferCrop.nameGu} - મળેલી ઑફર્સ` : `Offers for ${selectedOfferCrop.nameEn}`}</h3>
+              <h3>{lang === 'gu' ? `${selectedOfferCrop.titleGu || selectedOfferCrop.title} - મળેલી ઑફર્સ` : `Offers for ${selectedOfferCrop.title}`}</h3>
               <button type="button" className="fd-mc-close" onClick={() => setSelectedOfferCrop(null)}>✕</button>
             </div>
             <div className="fd-mc-body">
-              <p>{lang === 'gu' ? `આ પાક માટે હાલમાં ${selectedOfferCrop.offersCount} વેપારીઓએ બોલી લગાવી છે.` : `${selectedOfferCrop.offersCount} buyers have placed offers on this crop.`}</p>
-              <div className="fd-modal-offer-item">
-                <div>
-                  <strong>{lang === 'gu' ? 'શ્રીજી જીનિંગ ઇન્ડસ્ટ્રીઝ (રાજકોટ)' : 'Shriji Ginning Industries (Rajkot)'}</strong>
-                  <div>{lang === 'gu' ? 'બોલી: ₹૧,૭૨૦/મણ • RTGS પેમેન્ટ' : 'Bid: ₹1,720/Mann • RTGS Payment'}</div>
-                </div>
-                <button
-                  type="button"
-                  className="deal-btn-accept"
-                  onClick={() => { setSelectedOfferCrop(null); navigate('/farmer/messages'); }}
-                >
-                  {lang === 'gu' ? 'ડીલ રૂમમાં જુઓ' : 'Open Deal Room'}
-                </button>
-              </div>
+              {(selectedOfferCrop.offersList || []).length === 0 ? (
+                <p style={{ color: '#64748b' }}>
+                  {lang === 'gu'
+                    ? 'આ પાક પર હજી સુધી કોઈ વેપારીની બોલી આવી નથી. નજીકના વેપારીઓને સીધી ઑફર મોકલી શકો છો.'
+                    : 'No trader bids received on this crop yet. You can propose a deal directly to verified traders.'}
+                </p>
+              ) : (
+                selectedOfferCrop.offersList.map((o) => {
+                  const tName = lang === 'gu'
+                    ? (o.trader?.companyName || o.trader?.name || 'વેપારી')
+                    : (o.trader?.companyNameEn || o.trader?.nameEn || o.trader?.name || 'Trader');
+                  return (
+                    <div key={o._id} className="fd-modal-offer-item" style={{ marginBottom: '10px' }}>
+                      <div>
+                        <strong>{tName} ({getDistrictLabel(o.trader?.district || 'Gujarat', lang)})</strong>
+                        <div>
+                          {formatPrice(o.counterPricePer20kg || o.bidPer20kg, lang === 'gu')}/{lang === 'gu' ? 'મણ' : '20kg'} •{' '}
+                          {formatDigits(o.quantity, lang === 'gu')} {getWeightUnitLabel(o.quantityUnit || 'quintal', lang)} •{' '}
+                          <strong>{translateStatus(o.status, lang)}</strong>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="deal-btn-accept"
+                        onClick={() => {
+                          setSelectedOfferCrop(null);
+                          navigate(o.conversation ? `/farmer/messages?conv=${o.conversation}` : '/farmer/messages');
+                        }}
+                      >
+                        {lang === 'gu' ? 'ડીલ રૂમ ખોલો' : 'Open Deal Room'}
+                      </button>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 };

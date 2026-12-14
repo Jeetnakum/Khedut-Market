@@ -26,7 +26,7 @@ const ApmcTicker = () => {
         {/* Fixed Left Badge */}
         <div className="apmc-ticker__badge">
           <span className="ticker-dot"></span>
-          <span>{isGu ? 'લાઈવ મંડી ભાવ (APMC)' : 'LIVE MANDI RATES (APMC)'}</span>
+          <span>{isGu ? 'લાઈવ APMC મંડી ભાવ' : 'LIVE APMC MANDI RATES'}</span>
         </div>
 
         {/* Scrolling Items */}
@@ -58,12 +58,12 @@ const ApmcTicker = () => {
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const { lang, toggleLang, setLanguage } = useLanguage();
-  const [navSearch, setNavSearch] = useState('');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  const dropdownRef = useRef(null);
 
   // Seamlessly identify role context based on path or authenticated user role
   const isTrader = location.pathname.startsWith('/buyer') || (isAuthenticated && user?.role === 'trader' && !location.pathname.startsWith('/farmer') && !location.pathname.startsWith('/public-buyer'));
@@ -82,11 +82,12 @@ const Navbar = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Close dropdown on route change
-  useEffect(() => {
+  // Close dropdowns when route changes without effect cascading
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname);
     setProfileDropdownOpen(false);
     setMenuOpen(false);
-  }, [location.pathname]);
+  }
 
   const handleVoiceSearch = () => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
@@ -96,7 +97,6 @@ const Navbar = () => {
       recognition.start();
       recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
-        setNavSearch(transcript);
         navigate(`/listings?search=${encodeURIComponent(transcript)}`);
       };
     } else {
@@ -143,10 +143,10 @@ const Navbar = () => {
                 {isFarmer
                   ? (lang === 'gu' ? 'ગુજરાત ઈ-મંડી - ખેડૂત પોર્ટલ' : 'Gujarat E-Mandi - Farmer Portal')
                   : isTrader
-                  ? (lang === 'gu' ? 'ગુજરાત ઈ-મંડી - વેપારી પોર્ટલ' : 'Gujarat E-Mandi - Trader Portal')
-                  : isPublicBuyer
-                  ? (lang === 'gu' ? 'ગુજરાત ઈ-મંડી - ગ્રાહક પોર્ટલ' : 'Gujarat E-Mandi - Citizen Buyer Portal')
-                  : (lang === 'gu' ? 'ગુજરાત ઓનલાઇન કૃષિ મંડી મંચ' : 'Gujarat Online Agri Mandi Platform')}
+                    ? (lang === 'gu' ? 'ગુજરાત ઈ-મંડી - વેપારી પોર્ટલ' : 'Gujarat E-Mandi - Trader Portal')
+                    : isPublicBuyer
+                      ? (lang === 'gu' ? 'ગુજરાત ઈ-મંડી - ગ્રાહક પોર્ટલ' : 'Gujarat E-Mandi - Citizen Buyer Portal')
+                      : (lang === 'gu' ? 'ગુજરાત ઓનલાઇન કૃષિ મંડી મંચ' : 'Gujarat Online Agri Mandi Platform')}
               </span>
             </div>
           </Link>
@@ -246,7 +246,7 @@ const Navbar = () => {
 
           {/* Right Action Tools */}
           <div className="navbar__actions">
-            
+
             {/* Language Toggle Dropdown Pill */}
             <button className="navbar__lang-pill" onClick={toggleLang} title={lang === 'gu' ? 'Switch to English' : 'ગુજરાતીમાં બદલો'}>
               <span className="lang-icon">🌐</span>
@@ -309,10 +309,10 @@ const Navbar = () => {
                       {isTrader
                         ? (lang === 'gu' ? 'વેપારી ખાતું' : 'Licensed Trader')
                         : isPublicBuyer
-                        ? (lang === 'gu' ? 'ખરીદદાર' : 'Public Buyer')
-                        : user?.verified712 
-                        ? (lang === 'gu' ? '૭/૧૨ પ્રમાણિત' : '7/12 Verified') 
-                        : (lang === 'gu' ? 'ખેડૂત ખાતું' : 'Farmer')}
+                          ? (lang === 'gu' ? 'ખરીદદાર' : 'Public Buyer')
+                          : user?.verified712
+                            ? (lang === 'gu' ? '૭/૧૨ પ્રમાણિત' : '7/12 Verified')
+                            : (lang === 'gu' ? 'ખેડૂત ખાતું' : 'Farmer')}
                     </span>
                   </div>
                   <span className="btn-dropdown-arrow">▾</span>
@@ -335,13 +335,16 @@ const Navbar = () => {
                     <div className="npd-header">
                       <div className="npd-avatar">{isTrader ? '🏭' : isPublicBuyer ? '🛒' : '👨‍🌾'}</div>
                       <div className="npd-user-info">
-                        <strong className="npd-name">{user?.name || (isTrader ? (lang === 'gu' ? 'શ્રી જીનિંગ ઇન્ડસ્ટ્રીઝ' : 'Shree Ginning Industries') : isPublicBuyer ? (lang === 'gu' ? 'રમેશભાઈ શાહ' : 'Rameshbhai Shah') : (lang === 'gu' ? 'રમેશભાઈ પટેલ' : 'Rameshbhai Patel'))}</strong>
+                        <strong className="npd-name">
+                          {(lang === 'en' ? (user?.nameEn || user?.name) : (user?.name || user?.nameEn)) ||
+                            (isTrader ? (lang === 'gu' ? 'શ્રી જીનિંગ ઇન્ડસ્ટ્રીઝ' : 'Shree Ginning Industries') : isPublicBuyer ? (lang === 'gu' ? 'રમેશભાઈ શાહ' : 'Rameshbhai Shah') : (lang === 'gu' ? 'રમેશભાઈ પટેલ' : 'Rameshbhai Patel'))}
+                        </strong>
                         <span className="npd-badge">
                           🛡️ {isTrader
                             ? (lang === 'gu' ? 'APMC લાઇસન્સ પ્રાપ્ત વેપારી' : 'APMC Licensed Trader')
                             : isPublicBuyer
-                            ? (lang === 'gu' ? 'પ્રમાણિત ગ્રાહક (Public Buyer)' : 'Verified Citizen Buyer')
-                            : (lang === 'gu' ? '૭/૧૨ વેરિફાઇડ ખેડૂત' : '7/12 Verified Farmer')}
+                              ? (lang === 'gu' ? 'પ્રમાણિત જાહેર ગ્રાહક' : 'Verified Citizen Buyer')
+                              : (lang === 'gu' ? '૭/૧૨ વેરિફાઇડ ખેડૂત' : '7/12 Verified Farmer')}
                         </span>
                       </div>
                     </div>
@@ -402,7 +405,7 @@ const Navbar = () => {
                           </Link>
                         </>
                       )}
-                      
+
                       <div className="npd-divider"></div>
                       <button type="button" className="npd-item npd-logout" onClick={handleLogout}>
                         <span>🚪</span> {lang === 'gu' ? 'લૉગઆઉટ કરો' : 'Logout'}
@@ -460,134 +463,135 @@ const Navbar = () => {
                   <div className="drawer__ub-avatar">{isTrader ? '🏢' : isPublicBuyer ? '🛒' : '👨‍🌾'}</div>
                   <div className="drawer__ub-info">
                     <strong className="drawer__ub-name">
-                      {user?.name || (isTrader ? 'Ganesh Trading' : isPublicBuyer ? 'Rameshbhai Shah' : 'Rameshbhai Patel')}
+                      {(lang === 'en' ? (user?.nameEn || user?.name) : (user?.name || user?.nameEn)) ||
+                        (isTrader ? (lang === 'gu' ? 'ગણેશ ટ્રેડિંગ' : 'Ganesh Trading') : isPublicBuyer ? (lang === 'gu' ? 'રમેશભાઈ શાહ' : 'Rameshbhai Shah') : (lang === 'gu' ? 'રમેશભાઈ પટેલ' : 'Rameshbhai Patel'))}
                     </strong>
                     <span className="drawer__ub-role">
                       {isTrader
                         ? (lang === 'gu' ? '🛡️ APMC લાયસન્સ વેપારી' : '🛡️ APMC Licensed Trader')
                         : isPublicBuyer
-                        ? (lang === 'gu' ? '🛡️ પ્રમાણિત ગ્રાહક' : '🛡️ Verified Buyer')
-                        : (lang === 'gu' ? '🛡️ ૭/૧૨ પ્રમાણિત ખેડૂત' : '🛡️ 7/12 Verified Farmer')}
+                          ? (lang === 'gu' ? '🛡️ પ્રમાણિત ગ્રાહક' : '🛡️ Verified Buyer')
+                          : (lang === 'gu' ? '🛡️ ૭/૧૨ પ્રમાણિત ખેડૂત' : '🛡️ 7/12 Verified Farmer')}
                     </span>
                   </div>
                 </div>
               )}
 
               <nav className="drawer__links">
-              {isFarmer ? (
-                <>
-                  <Link to="/farmer/dashboard" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    📊 {lang === 'gu' ? 'મુખ્ય પેજ / ડેશબોર્ડ' : 'Home / Dashboard'}
-                  </Link>
-                  <Link to="/farmer/my-crops" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    🌾 {lang === 'gu' ? 'મારા પાક સ્ટોક' : 'My Crops'}
-                  </Link>
-                  <Link to="/prices" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    📈 {lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}
-                  </Link>
-                  <Link to="/farmer/traders" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    🏪 {lang === 'gu' ? 'વેપારીઓ' : 'Traders'}
-                  </Link>
-                  <Link to="/farmer/messages" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    💬 {lang === 'gu' ? 'ડીલ રૂમ' : 'Deal Room'}
-                  </Link>
-                  <Link to="/farmer/profile" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    👤 {lang === 'gu' ? 'પ્રોફાઇલ' : 'Profile'}
-                  </Link>
-                </>
-              ) : isTrader ? (
-                <>
-                  <Link to="/buyer/dashboard" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    📊 {lang === 'gu' ? 'મુખ્ય પેજ' : 'Home'}
-                  </Link>
-                  <Link to="/buyer/browse" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    🛒 {lang === 'gu' ? 'બજાર પાક' : 'Market'}
-                  </Link>
-                  <Link to="/buyer/saved" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    🔖 {lang === 'gu' ? 'સેવ કરેલ' : 'Saved'}
-                  </Link>
-                  <Link to="/buyer/messages" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    💬 {lang === 'gu' ? 'ડીલ રૂમ' : 'Deal Room'}
-                  </Link>
-                  <Link to="/prices" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    📈 {lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}
-                  </Link>
-                  <Link to="/buyer/profile" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    ⚙️ {lang === 'gu' ? 'વેપારી પ્રોફાઇલ' : 'Trader Profile'}
-                  </Link>
-                </>
-              ) : isPublicBuyer ? (
-                <>
-                  <Link to="/public-buyer/dashboard" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    📊 {lang === 'gu' ? 'મુખ્ય પેજ / ડેશબોર્ડ' : 'Home / Dashboard'}
-                  </Link>
-                  <Link to="/public-buyer/browse" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    🌾 {lang === 'gu' ? 'પાક ખરીદો (બજાર)' : 'Buy Crops Market'}
-                  </Link>
-                  <Link to="/public-buyer/orders" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    📦 {lang === 'gu' ? 'મારા ઓર્ડર & ટ્રેકિંગ' : 'My Orders & Tracking'}
-                  </Link>
-                  <Link to="/public-buyer/profile" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    👤 {lang === 'gu' ? 'પ્રોફાઇલ & સરનામાં' : 'Profile & Addresses'}
-                  </Link>
-                  <Link to="/prices" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    📈 {lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link to="/" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    🏠 {lang === 'gu' ? 'મુખ્ય પેજ' : 'Home'}
-                  </Link>
-                  <Link to="/listings" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    🌾 {lang === 'gu' ? 'બજાર પાક' : 'Marketplace'}
-                  </Link>
-                  <Link to="/prices" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    📈 {lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}
-                  </Link>
-                  <Link to="/about" className="drawer__link" onClick={() => setMenuOpen(false)}>
-                    ℹ️ {lang === 'gu' ? 'અમારા વિશે' : 'About'}
-                  </Link>
-                </>
-              )}
+                {isFarmer ? (
+                  <>
+                    <Link to="/farmer/dashboard" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      📊 {lang === 'gu' ? 'મુખ્ય પેજ / ડેશબોર્ડ' : 'Home / Dashboard'}
+                    </Link>
+                    <Link to="/farmer/my-crops" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      🌾 {lang === 'gu' ? 'મારા પાક સ્ટોક' : 'My Crops'}
+                    </Link>
+                    <Link to="/prices" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      📈 {lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}
+                    </Link>
+                    <Link to="/farmer/traders" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      🏪 {lang === 'gu' ? 'વેપારીઓ' : 'Traders'}
+                    </Link>
+                    <Link to="/farmer/messages" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      💬 {lang === 'gu' ? 'ડીલ રૂમ' : 'Deal Room'}
+                    </Link>
+                    <Link to="/farmer/profile" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      👤 {lang === 'gu' ? 'પ્રોફાઇલ' : 'Profile'}
+                    </Link>
+                  </>
+                ) : isTrader ? (
+                  <>
+                    <Link to="/buyer/dashboard" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      📊 {lang === 'gu' ? 'મુખ્ય પેજ' : 'Home'}
+                    </Link>
+                    <Link to="/buyer/browse" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      🛒 {lang === 'gu' ? 'બજાર પાક' : 'Market'}
+                    </Link>
+                    <Link to="/buyer/saved" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      🔖 {lang === 'gu' ? 'સેવ કરેલ' : 'Saved'}
+                    </Link>
+                    <Link to="/buyer/messages" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      💬 {lang === 'gu' ? 'ડીલ રૂમ' : 'Deal Room'}
+                    </Link>
+                    <Link to="/prices" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      📈 {lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}
+                    </Link>
+                    <Link to="/buyer/profile" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      ⚙️ {lang === 'gu' ? 'વેપારી પ્રોફાઇલ' : 'Trader Profile'}
+                    </Link>
+                  </>
+                ) : isPublicBuyer ? (
+                  <>
+                    <Link to="/public-buyer/dashboard" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      📊 {lang === 'gu' ? 'મુખ્ય પેજ / ડેશબોર્ડ' : 'Home / Dashboard'}
+                    </Link>
+                    <Link to="/public-buyer/browse" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      🌾 {lang === 'gu' ? 'પાક ખરીદો (બજાર)' : 'Buy Crops Market'}
+                    </Link>
+                    <Link to="/public-buyer/orders" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      📦 {lang === 'gu' ? 'મારા ઓર્ડર & ટ્રેકિંગ' : 'My Orders & Tracking'}
+                    </Link>
+                    <Link to="/public-buyer/profile" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      👤 {lang === 'gu' ? 'પ્રોફાઇલ & સરનામાં' : 'Profile & Addresses'}
+                    </Link>
+                    <Link to="/prices" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      📈 {lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      🏠 {lang === 'gu' ? 'મુખ્ય પેજ' : 'Home'}
+                    </Link>
+                    <Link to="/listings" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      🌾 {lang === 'gu' ? 'બજાર પાક' : 'Marketplace'}
+                    </Link>
+                    <Link to="/prices" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      📈 {lang === 'gu' ? 'મંડી ભાવ' : 'APMC Rates'}
+                    </Link>
+                    <Link to="/about" className="drawer__link" onClick={() => setMenuOpen(false)}>
+                      ℹ️ {lang === 'gu' ? 'અમારા વિશે' : 'About'}
+                    </Link>
+                  </>
+                )}
 
-              <div className="drawer__divider"></div>
+                <div className="drawer__divider"></div>
 
-              {/* Language Switch inside Mobile Drawer */}
-              <div className="drawer__lang-toggle">
-                <span>🌐 {lang === 'gu' ? 'ભાષા પસંદ કરો:' : 'Select Language:'}</span>
-                <div className="drawer__lang-btns">
-                  <button
-                    type="button"
-                    className={`lang-btn ${lang === 'gu' ? 'active' : ''}`}
-                    onClick={() => { setLanguage('gu'); setMenuOpen(false); }}
-                  >
-                    ગુજરાતી
-                  </button>
-                  <button
-                    type="button"
-                    className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
-                    onClick={() => { setLanguage('en'); setMenuOpen(false); }}
-                  >
-                    English
-                  </button>
+                {/* Language Switch inside Mobile Drawer */}
+                <div className="drawer__lang-toggle">
+                  <span>🌐 {lang === 'gu' ? 'ભાષા પસંદ કરો:' : 'Select Language:'}</span>
+                  <div className="drawer__lang-btns">
+                    <button
+                      type="button"
+                      className={`lang-btn ${lang === 'gu' ? 'active' : ''}`}
+                      onClick={() => { setLanguage('gu'); setMenuOpen(false); }}
+                    >
+                      ગુજરાતી
+                    </button>
+                    <button
+                      type="button"
+                      className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
+                      onClick={() => { setLanguage('en'); setMenuOpen(false); }}
+                    >
+                      English
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              {isAuthenticated ? (
-                <button type="button" className="drawer__link drawer__logout" onClick={handleLogout}>
-                  🚪 {lang === 'gu' ? 'લૉગઆઉટ' : 'Logout'}
-                </button>
-              ) : (
-                <Link to="/login" className="drawer__link drawer__login-btn" onClick={() => setMenuOpen(false)}>
-                  👤 {lang === 'gu' ? 'લૉગ ઇન / નોંધણી' : 'Login / Register'}
-                </Link>
-              )}
-            </nav>
+                {isAuthenticated ? (
+                  <button type="button" className="drawer__link drawer__logout" onClick={handleLogout}>
+                    🚪 {lang === 'gu' ? 'લૉગઆઉટ' : 'Logout'}
+                  </button>
+                ) : (
+                  <Link to="/login" className="drawer__link drawer__login-btn" onClick={() => setMenuOpen(false)}>
+                    👤 {lang === 'gu' ? 'લૉગ ઇન / નોંધણી' : 'Login / Register'}
+                  </Link>
+                )}
+              </nav>
+            </div>
           </div>
-        </div>
-      )}
-    </header>
+        )}
+      </header>
     </>
   );
 };

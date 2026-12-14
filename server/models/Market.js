@@ -24,13 +24,25 @@ const apmcPriceSchema = new mongoose.Schema(
 const demandSchema = new mongoose.Schema(
   {
     trader: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    cropId: { type: String, default: '' },
     cropType: { type: String, required: true },
-    variety: { type: String },
+    cropTypeGu: { type: String, default: '' },
+    variety: { type: String, default: '' },
+    varietyGu: { type: String, default: '' },
     quantity: { type: Number, required: true },
+    quantityUnit: { type: String, default: 'quintal' },
+    allowSmallLots: { type: Boolean, default: true },
+    targetPricePer20kg: { type: Number },
     targetPricePerQuintal: { type: Number },
     targetLocations: [String],
-    paymentType: { type: String, enum: ['Immediate', 'On Delivery', 'Credit'] },
-    additionalNotes: { type: String },
+    logisticsType: {
+      type: String,
+      enum: ['mill_delivery', 'farm_pickup', 'farm_gate', 'mandi_yard'],
+      default: 'mill_delivery',
+    },
+    paymentType: { type: String, default: 'Immediate RTGS (24 Hours)' },
+    additionalNotes: { type: String, default: '' },
+    validityDays: { type: Number, default: 5 },
     isActive: { type: Boolean, default: true },
     expiresAt: { type: Date },
   },
@@ -40,13 +52,15 @@ const demandSchema = new mongoose.Schema(
 // Saved/Bookmarked Crops (by trader)
 const savedCropSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    crop: { type: mongoose.Schema.Types.ObjectId, ref: 'Crop', required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    crop: { type: mongoose.Schema.Types.ObjectId, ref: 'Crop', required: true, index: true },
     priceAtSave: { type: Number },
     alertOnPriceChange: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
+
+savedCropSchema.index({ user: 1, crop: 1 }, { unique: true });
 
 const ApmcPrice = mongoose.model('ApmcPrice', apmcPriceSchema);
 const Demand = mongoose.model('Demand', demandSchema);

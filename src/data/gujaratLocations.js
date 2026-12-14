@@ -2028,7 +2028,84 @@ export function getTalukasForDistrict(districtName) {
 }
 
 export function getDistrictLabel(districtName, lang = 'en') {
-  const item = GUJARAT_DISTRICT_MAP[districtName];
-  if (!item) return districtName || '';
-  return lang === 'gu' ? `${item.gu} (${item.district})` : item.district;
+  if (!districtName) return '';
+  const clean = String(districtName).split('(')[0].trim();
+  if (clean.toLowerCase() === 'gujarat') return lang === 'gu' ? 'ગુજરાત' : 'Gujarat';
+  const item =
+    GUJARAT_DISTRICT_MAP[clean] ||
+    GUJARAT_DISTRICTS.find(
+      (d) =>
+        d.district.toLowerCase() === clean.toLowerCase() ||
+        d.gu === clean ||
+        d.gu === String(districtName).trim()
+    );
+  if (!item) return districtName;
+  return lang === 'gu' ? item.gu : item.district;
+}
+
+export function getTalukaLabel(talukaName, districtName = '', lang = 'en') {
+  if (!talukaName) return '';
+  const clean = String(talukaName).split('(')[0].trim().toLowerCase();
+  const distClean = String(districtName || '').split('(')[0].trim().toLowerCase();
+  const distItem = distClean
+    ? GUJARAT_DISTRICTS.find(
+        (d) => d.district.toLowerCase() === distClean || d.gu === String(districtName).trim()
+      )
+    : null;
+  const searchPool = distItem ? distItem.talukas : GUJARAT_DISTRICTS.flatMap((d) => d.talukas);
+  const found = searchPool.find(
+    (t) =>
+      t.val.toLowerCase() === clean ||
+      (t.en || '').toLowerCase() === clean ||
+      t.shortGu === String(talukaName).trim() ||
+      t.gu === String(talukaName).trim()
+  );
+  if (!found) return talukaName;
+  return lang === 'gu' ? (found.shortGu || found.gu.split('(')[0].trim()) : (found.en || found.val);
+}
+
+export function getApmcYardLabel(rawApmc, districtName = '', lang = 'en') {
+  const src = String(rawApmc || '').trim();
+  const baseDist = districtName ? getDistrictLabel(districtName, lang) : '';
+  if (!src) {
+    if (!baseDist) return lang === 'gu' ? 'ગુજરાત APMC યાર્ડ' : 'Gujarat APMC Yard';
+    return lang === 'gu' ? `${baseDist} APMC યાર્ડ` : `${baseDist} APMC Yard`;
+  }
+  const lower = src.toLowerCase();
+  const stripped = src
+    .replace(/\b(apmc|mandi|yard|market)\b/gi, '')
+    .replace(/(યાર્ડ|માર્કેટ|ગંજબજાર)/g, '')
+    .trim();
+  const distMatch = GUJARAT_DISTRICTS.find(
+    (d) =>
+      d.district.toLowerCase() === stripped.toLowerCase() ||
+      d.gu === stripped ||
+      lower.includes(d.district.toLowerCase())
+  );
+  if (distMatch) {
+    if (lang === 'gu') {
+      if (src.includes('(') && src.includes(')') && distMatch.apmcGu) return distMatch.apmcGu;
+      return `${distMatch.gu} APMC યાર્ડ`;
+    }
+    return `${distMatch.district} APMC Yard`;
+  }
+  const talMatch = GUJARAT_DISTRICTS.flatMap((d) => d.talukas).find(
+    (t) =>
+      t.val.toLowerCase() === stripped.toLowerCase() ||
+      t.shortGu === stripped ||
+      lower.includes(t.val.toLowerCase())
+  );
+  if (talMatch) {
+    return lang === 'gu'
+      ? `${talMatch.shortGu || talMatch.gu.split('(')[0].trim()} APMC યાર્ડ`
+      : `${talMatch.en || talMatch.val} APMC Yard`;
+  }
+  if (lang === 'gu') {
+    return src
+      .replace(/\bAPMC Yard\b/gi, 'APMC યાર્ડ')
+      .replace(/\bYard\b/gi, 'યાર્ડ')
+      .replace(/\bMandi\b/gi, 'મંડી')
+      .replace(/\bMarket\b/gi, 'માર્કેટ');
+  }
+  return src;
 }

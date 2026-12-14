@@ -92,7 +92,7 @@
   align-items: flex-start;
   gap: 22px;
   flex: 1;
-  min-width: 320px;
+  min-width: 0;
 }
 
 .farmer-trader-profile-page .tp-factory-avatar {
@@ -495,7 +495,7 @@
 
 .farmer-trader-profile-page .oa-info {
   flex: 1;
-  min-width: 250px;
+  min-width: 0;
 }
 
 .farmer-trader-profile-page .oa-info strong {
@@ -629,7 +629,7 @@
   align-items: flex-start;
   gap: 16px;
   flex: 1;
-  min-width: 280px;
+  min-width: 0;
 }
 
 .farmer-trader-profile-page .comm-icon-box {
@@ -1089,30 +1089,103 @@
   font-weight: 700;
 }
 
+.farmer-trader-profile-page .tp-qty-unit-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.farmer-trader-profile-page .tp-unit-select {
+  width: 165px;
+  flex-shrink: 0;
+}
+
 /* ---- Responsive Styles ---- */
 @media (max-width: 1080px) {
   .farmer-trader-profile-page .tp-content-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .farmer-trader-profile-page .tp-stats-metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .farmer-trader-profile-page .tp-facilities-grid {
     grid-template-columns: 1fr;
   }
 }
 
+@media (max-width: 768px) {
+  .farmer-trader-profile-page {
+    padding: 12px 0 72px 0;
+    overflow-x: hidden;
+  }
+  .farmer-trader-profile-page .tp-container {
+    padding: 0 12px;
+  }
+  .farmer-trader-profile-page .tp-top-nav-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .farmer-trader-profile-page .tp-header-card {
+    padding: 18px 16px;
+  }
+  .farmer-trader-profile-page .tp-hc-top-row {
+    gap: 16px;
+  }
+  .farmer-trader-profile-page .tp-hc-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .farmer-trader-profile-page .tp-btn-direct-call,
+  .farmer-trader-profile-page .tp-btn-send-deal {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+  .farmer-trader-profile-page .tp-card-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .farmer-trader-profile-page .tp-card-body {
+    padding: 16px;
+  }
+  .farmer-trader-profile-page .tp-comm-card {
+    padding: 14px;
+    gap: 12px;
+  }
+  .farmer-trader-profile-page .btn-offer-commodity {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 @media (max-width: 640px) {
   .farmer-trader-profile-page .tp-hc-identity {
     flex-direction: column;
+    gap: 14px;
   }
   .farmer-trader-profile-page .tp-stats-metrics-grid {
     grid-template-columns: 1fr;
   }
-  .farmer-trader-profile-page .tp-hc-actions {
+}
+
+@media (max-width: 480px) {
+  .farmer-trader-profile-page .tp-container {
+    padding: 0 10px;
+  }
+  .farmer-trader-profile-page .tp-trader-name {
+    font-size: 19px;
+  }
+  .farmer-trader-profile-page .tp-qty-unit-row {
+    flex-direction: column;
+  }
+  .farmer-trader-profile-page .tp-unit-select {
     width: 100%;
   }
-  .farmer-trader-profile-page .tp-header-card {
-    padding: 20px 16px;
+  .farmer-trader-profile-page .tp-deal-form-header,
+  .farmer-trader-profile-page .tp-deal-form-body {
+    padding: 14px;
   }
 }

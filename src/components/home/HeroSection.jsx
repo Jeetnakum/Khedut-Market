@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
+import { formatNumber, formatDigits } from '../../utils/numberUtils';
 import './HeroSection.css';
 
 const POPULAR_CROPS = [
@@ -21,8 +22,9 @@ const DISTRICT_OPTIONS = [
   })),
 ];
 
-const HeroSection = () => {
+const HeroSection = ({ stats = null, loading = false }) => {
   const { lang } = useLanguage();
+  const isGu = lang === 'gu';
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [searchText, setSearchText] = useState('');
   const navigate = useNavigate();
@@ -166,21 +168,27 @@ const HeroSection = () => {
           </div>
         </div>
 
-        {/* 5. 3-Stat Boxes */}
+        {/* 5. 3-Stat Boxes (Real MongoDB Counts) */}
         <div className="hero-pdf1__stats-grid">
           <div className="hero-pdf1__stat-box">
-            <div className="stat-number">{lang === 'gu' ? '૫૫,૦૦૦+' : '55,000+'}</div>
-            <div className="stat-desc">{lang === 'gu' ? 'નોંધાયેલ ખેડૂતો' : 'Registered Farmers'}</div>
+            <div className="stat-number">
+              {loading && !stats ? '...' : formatNumber(stats?.farmersCount ?? 0, isGu)}
+            </div>
+            <div className="stat-desc">{isGu ? 'નોંધાયેલ ખેડૂતો' : 'Registered Farmers'}</div>
           </div>
 
           <div className="hero-pdf1__stat-box">
-            <div className="stat-number">{lang === 'gu' ? '૪૫૦+' : '450+'}</div>
-            <div className="stat-desc">{lang === 'gu' ? 'APMC દૈનિક ભાવ' : 'Daily APMC Rates'}</div>
+            <div className="stat-number">
+              {loading && !stats ? '...' : formatNumber(stats?.apmcRatesCount ?? 0, isGu)}
+            </div>
+            <div className="stat-desc">{isGu ? 'APMC દૈનિક ભાવ' : 'Daily APMC Rates'}</div>
           </div>
 
           <div className="hero-pdf1__stat-box">
-            <div className="stat-number">{lang === 'gu' ? '૦% કમિશન' : '0% Commission'}</div>
-            <div className="stat-desc">{lang === 'gu' ? 'ખેડૂત માટે કોઈ ચાર્જ નહિ' : 'Zero Commission for Farmers'}</div>
+            <div className="stat-number">
+              {isGu ? `${formatDigits('0', true)}% કમિશન` : '0% Commission'}
+            </div>
+            <div className="stat-desc">{isGu ? 'ખેડૂત માટે કોઈ ચાર્જ નહિ' : 'Zero Commission for Farmers'}</div>
           </div>
         </div>
 

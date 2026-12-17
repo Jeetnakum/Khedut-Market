@@ -2071,41 +2071,218 @@ export function getApmcYardLabel(rawApmc, districtName = '', lang = 'en') {
     if (!baseDist) return lang === 'gu' ? 'ગુજરાત APMC યાર્ડ' : 'Gujarat APMC Yard';
     return lang === 'gu' ? `${baseDist} APMC યાર્ડ` : `${baseDist} APMC Yard`;
   }
-  const lower = src.toLowerCase();
-  const stripped = src
+  const coreRaw = src
+    .split('(')[0]
     .replace(/\b(apmc|mandi|yard|market)\b/gi, '')
-    .replace(/(યાર્ડ|માર્કેટ|ગંજબજાર)/g, '')
+    .replace(/(યાર્ડ|માર્કેટ|ગંજબજાર|એપીએમસી)/g, '')
     .trim();
-  const distMatch = GUJARAT_DISTRICTS.find(
-    (d) =>
-      d.district.toLowerCase() === stripped.toLowerCase() ||
-      d.gu === stripped ||
-      lower.includes(d.district.toLowerCase())
-  );
-  if (distMatch) {
-    if (lang === 'gu') {
-      if (src.includes('(') && src.includes(')') && distMatch.apmcGu) return distMatch.apmcGu;
-      return `${distMatch.gu} APMC યાર્ડ`;
+  const coreLower = coreRaw.toLowerCase();
+
+  if (lang !== 'gu') {
+    return src.replace(/\s+/g, ' ').trim();
+  }
+
+  // Match explicit AGMARKNET center/taluka names BEFORE checking district to avoid collapsing "Jetpur(Dist.Rajkot)" into "Rajkot"
+  const SUBYARD_REPLACEMENTS = [
+    [/\(\s*veg\.?\s*,?\s*sub\s*yard[^)]*\)/gi, ' (શાકભાજી સબ-યાર્ડ)'],
+    [/\(\s*veg\.?\s*,?\s*market[^)]*\)/gi, ' (શાકભાજી માર્કેટ)'],
+    [/\(\s*veg\.?\s*,?\s*yard[^)]*\)/gi, ' (શાકભાજી યાર્ડ)'],
+    [/\(\s*mehsana\s*veg\s*\)/gi, ' (શાકભાજી માર્કેટ)'],
+    [/\(\s*deesa\s*veg\s*yard\s*\)/gi, ' (શાકભાજી યાર્ડ)'],
+    [/\(\s*manas\s*veg\s*yard\s*\)/gi, ' (શાકભાજી યાર્ડ)'],
+    [/\(\s*kadi\s*cotton\s*yard\s*\)/gi, ' (કપાસ યાર્ડ)'],
+    [/\(\s*grain\s*market\s*\)/gi, ' (અનાજ માર્કેટ)'],
+    [/\(\s*station\s*road\s*\)/gi, ' (સ્ટેશન રોડ)'],
+    [/\(\s*dist\.\s*rajkot\s*\)/gi, ''],
+    [/\(\s*piplod\s*\)/gi, ' (પીપલોદ)'],
+    [/\(\s*bhildi\s*\)/gi, ' (ભીલડી)'],
+    [/\(\s*rekhiyal\s*\)/gi, ' (રખિયાલ)'],
+    [/\(\s*kadod\s*\)/gi, ' (કડોદ)'],
+    [/\(\s*vichhiya\s*\)/gi, ' (વિંછીયા)'],
+    [/\(\s*rellavada\s*\)/gi, ' (રેલ્લાવાડા)'],
+    [/\(\s*tintoi\s*\)/gi, ' (ટીંટોઈ)'],
+    [/\(\s*salala\s*\)/gi, ' (સલાલ)'],
+    [/\(\s*badarpada\s*\)/gi, ' (બદરપાડા)'],
+    [/\(\s*umrada\s*\)/gi, ' (ઉમરાડા)'],
+    [/\(\s*khorgam\s*\)/gi, ' (ખોરગામ)'],
+    [/\(\s*motavagachiya\s*\)/gi, ' (મોટાવાઘછીપા)'],
+    [/\(\s*rohinee\s*\)/gi, ' (રોહિણી)'],
+    [/\(\s*ugvada\s*\)/gi, ' (ઉગવાડા)'],
+    [/\(\s*vapi\s*\)/gi, ' (વાપી)'],
+  ];
+
+  const EXTRA_APMC_TOWN_GU = {
+    anjar: 'અંજાર',
+    ankleshwar: 'અંકલેશ્વર',
+    bagasara: 'બગસરા',
+    bardoli: 'બારડોલી',
+    bhabhar: 'ભાભર',
+    bhesan: 'ભેંસાણ',
+    bhuj: 'ભુજ',
+    bilimora: 'બિલીમોરા',
+    bodeliu: 'બોડેલી',
+    bodeli: 'બોડેલી',
+    chansama: 'ચાણસ્મા',
+    chikli: 'ચીખલી',
+    chikhli: 'ચીખલી',
+    chotila: 'ચોટીલા',
+    dahod: 'દાહોદ',
+    damnagar: 'દામનગર',
+    'dasada patadi': 'દસાડા-પાટડી',
+    davgadbaria: 'દેવગઢ બારિયા',
+    devgadhbaria: 'દેવગઢ બારિયા',
+    deesa: 'ડીસા',
+    dehgam: 'દહેગામ',
+    dhandhuka: 'ધંધુકા',
+    dhanera: 'ધાનેરા',
+    dhoraji: 'ધોરાજી',
+    dhragradhra: 'ધ્રાંગધ્રા',
+    dhrol: 'ધ્રોલ',
+    gogamba: 'ઘોઘંબા',
+    gondal: 'ગોંડલ',
+    hadad: 'હડદ',
+    halvad: 'હળવદ',
+    harij: 'હારીજ',
+    himatnagar: 'હિંમતનગર',
+    'jam jodhpur': 'જામજોધપુર',
+    jamjodhpur: 'જામજોધપુર',
+    'jam khambalia': 'જામ ખંભાળિયા',
+    khambhalia: 'જામ ખંભાળિયા',
+    jamnagar: 'જામનગર',
+    jasdan: 'જસદણ',
+    jetpur: 'જેતપુર',
+    kadi: 'કડી',
+    kalawad: 'કાલાવડ',
+    kalediya: 'કલેડિયા',
+    kalol: 'કલોલ',
+    kapadvanj: 'કપડવંજ',
+    khambhat: 'ખંભાત',
+    limdi: 'લીંબડી',
+    mahuva: 'મહુવા',
+    manavdar: 'માણાવદર',
+    mandal: 'માંડલ',
+    mansa: 'માણસા',
+    matar: 'માતર',
+    meghraj: 'મેઘરજ',
+    mehsana: 'મહેસાણા',
+    modasa: 'મોડાસા',
+    modasar: 'મોડાસર',
+    morbi: 'મોરબી',
+    'morva hafad': 'મોરવા હડફ',
+    navsari: 'નવસારી',
+    palanpur: 'પાલનપુર',
+    palitana: 'પાલીતાણા',
+    pardi: 'પારડી',
+    porbandar: 'પોરબંદર',
+    prantij: 'પ્રાંતિજ',
+    radhanpur: 'રાધનપુર',
+    rajkot: 'રાજકોટ',
+    rajpipla: 'રાજપીપળા',
+    rajula: 'રાજુલા',
+    rapar: 'રાપર',
+    sami: 'સમી',
+    sanad: 'સાણંદ',
+    sanand: 'સાણંદ',
+    sayala: 'સાયલા',
+    siddhpur: 'સિદ્ધપુર',
+    songadh: 'સોનગઢ',
+    surat: 'સુરત',
+    talalagir: 'તાલાળા ગીર',
+    taleja: 'તળાજા',
+    talod: 'તલોદ',
+    umreth: 'ઉમરેઠ',
+    unava: 'ઉનાવા',
+    unjha: 'ઊંઝા',
+    vadgam: 'વડગામ',
+    vadhvan: 'વઢવાણ',
+    valsad: 'વલસાડ',
+    vankaner: 'વાંકાનેર',
+    veraval: 'વેરાવળ',
+    viramgam: 'વિરમગામ',
+    visavadar: 'વિસાવદર',
+    visnagar: 'વિસનગર',
+    vyra: 'વ્યારા',
+    vyara: 'વ્યારા',
+    botad: 'બોટાદ',
+    amreli: 'અમરેલી',
+  };
+
+  let baseGu = EXTRA_APMC_TOWN_GU[coreLower];
+  if (!baseGu) {
+    const talMatch = GUJARAT_DISTRICTS.flatMap((d) => d.talukas).find(
+      (t) => t.val.toLowerCase() === coreLower || (t.en || '').toLowerCase() === coreLower || t.shortGu === coreRaw
+    );
+    if (talMatch) {
+      baseGu = talMatch.shortGu || talMatch.gu.split('(')[0].trim();
     }
-    return `${distMatch.district} APMC Yard`;
   }
-  const talMatch = GUJARAT_DISTRICTS.flatMap((d) => d.talukas).find(
-    (t) =>
-      t.val.toLowerCase() === stripped.toLowerCase() ||
-      t.shortGu === stripped ||
-      lower.includes(t.val.toLowerCase())
-  );
-  if (talMatch) {
-    return lang === 'gu'
-      ? `${talMatch.shortGu || talMatch.gu.split('(')[0].trim()} APMC યાર્ડ`
-      : `${talMatch.en || talMatch.val} APMC Yard`;
+  if (!baseGu) {
+    const distExact = GUJARAT_DISTRICTS.find(
+      (d) => d.district.toLowerCase() === coreLower || d.gu === coreRaw
+    );
+    if (distExact) baseGu = distExact.gu;
   }
-  if (lang === 'gu') {
-    return src
-      .replace(/\bAPMC Yard\b/gi, 'APMC યાર્ડ')
-      .replace(/\bYard\b/gi, 'યાર્ડ')
-      .replace(/\bMandi\b/gi, 'મંડી')
-      .replace(/\bMarket\b/gi, 'માર્કેટ');
+
+  let subPart = '';
+  const parenMatch = src.match(/\([^)]+\)/);
+  if (parenMatch) {
+    subPart = parenMatch[0];
+    for (const [re, guSub] of SUBYARD_REPLACEMENTS) {
+      subPart = subPart.replace(re, guSub.trim());
+    }
+    subPart = subPart.trim();
   }
-  return src;
+
+  if (baseGu) {
+    return subPart ? `${baseGu} ${subPart} યાર્ડ` : `${baseGu} યાર્ડ`;
+  }
+
+  return src
+    .replace(/\bAPMC Yard\b/gi, 'યાર્ડ')
+    .replace(/\bAPMC\b/gi, 'યાર્ડ')
+    .replace(/\bYard\b/gi, 'યાર્ડ')
+    .replace(/\bMandi\b/gi, 'મંડી')
+    .replace(/\bMarket\b/gi, 'માર્કેટ');
+}
+
+const APMC_KEY_ALIASES = {
+  sanad: 'sanand',
+  taleja: 'talaja',
+  limdi: 'limbdi',
+  vadhvan: 'wadhwan',
+  dhragradhra: 'dhrangadhra',
+  vankaner: 'wankaner',
+  kalawad: 'kalavad',
+  bodeliu: 'bodeli',
+  chikli: 'chikhli',
+  jamkhambalia: 'khambhalia',
+  jamjodhpur: 'jamjodhpur',
+  gogamba: 'ghoghamba',
+  morvahafad: 'morva',
+  talalagir: 'talala',
+  vyra: 'vyara',
+  sayala: 'sayla',
+  davgadbaria: 'devgadhbaria',
+};
+
+export function normalizeApmcKey(name) {
+  const core = String(name || '')
+    .split('(')[0]
+    .replace(/\b(apmc|mandi|yard|market|taluka|city|rural)\b/gi, '')
+    .replace(/[^a-z0-9]/gi, '')
+    .toLowerCase();
+  return APMC_KEY_ALIASES[core] || core;
+}
+
+export function getDistrictApmcCatalog(districtName) {
+  if (!districtName || districtName === 'all') return [];
+  const item = GUJARAT_DISTRICT_MAP[districtName];
+  if (!item || !Array.isArray(item.talukas)) return [];
+  return item.talukas.map((t) => {
+    const cleanEn = String(t.en || t.val || '').trim();
+    return {
+      key: normalizeApmcKey(cleanEn),
+      apmc: `${cleanEn} APMC`,
+    };
+  });
 }

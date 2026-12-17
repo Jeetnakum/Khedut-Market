@@ -80,12 +80,27 @@ app.use((err, req, res, next) => {
 // MongoDB connection + Server start
 const PORT = process.env.PORT || 5000;
 
+const { syncGujaratApmcPrices } = require('./utils/apmcSyncService');
+
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
     console.log('✅ MongoDB Connected');
     server.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`);
+      // Sync official data.gov.in Gujarat daily APMC rates on boot and every 15 minutes
+      syncGujaratApmcPrices({ force: false })
+        .then((r) => {
+          if (r?.synced) {
+            console.log(`📈 Synced ${r.count} live Gujarat APMC prices (data.gov.in)`);
+          }
+        })
+        .catch(() => {});
+
+      const bgSyncTimer = setInterval(() => {
+        syncGujaratApmcPrices({ force: true }).catch(() => {});
+      }, 15 * 60 * 1000);
+      if (bgSyncTimer.unref) bgSyncTimer.unref();
     });
   })
   .catch((err) => {

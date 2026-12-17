@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const {
+  getPublicPlatformStats,
   getCrops,
   getMyCrops,
   getFarmerDashboard,
@@ -13,7 +14,8 @@ const {
 } = require('../controllers/cropController');
 const { protect, optionalProtect, authorize } = require('../middleware/authMiddleware');
 
-// Farmer specific list & analytics routes MUST come before /:id
+// Public stats & farmer specific routes MUST come before /:id
+router.get('/public-stats', getPublicPlatformStats);
 router.get('/my', protect, authorize('farmer'), getMyCrops);
 router.get('/farmer/dashboard', protect, authorize('farmer'), getFarmerDashboard);
 

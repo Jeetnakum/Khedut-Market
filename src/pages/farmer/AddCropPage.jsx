@@ -10,7 +10,6 @@ import {
   getPrices,
   uploadMultipleFiles,
   locateFarmBySurvey,
-  saveFarmParcel,
   reverseGeocodeFarm,
 } from '../../services/api';
 import FarmSurveyMap from '../../components/FarmSurveyMap';
@@ -80,14 +79,10 @@ const AddCropPage = () => {
     initialTaluka: (user?.taluka || 'Jetpur').split('(')[0].trim(),
     initialVillage: user?.village || '',
   });
-  const [surveyNo, setSurveyNo] = useState('');
-  const [parcelNote, setParcelNote] = useState('');
   const [farmLandmark, setFarmLandmark] = useState('');
   const [coordinates, setCoordinates] = useState(null);
   const [farmLocInfo, setFarmLocInfo] = useState(null);
-  const [locatingFarm, setLocatingFarm] = useState(false);
-  const [savingParcel, setSavingParcel] = useState(false);
-  const [gpsLocked, setGpsLocked] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
   const [declarationChecked, setDeclarationChecked] = useState(true);
   const [isPublishing, setIsPublishing] = useState(false);
   const skipNextAutoLocateRef = useRef(false);
@@ -99,13 +94,13 @@ const AddCropPage = () => {
     const q = cropSearch.trim().toLowerCase();
     const crops = q
       ? g.crops.filter(
-          (c) =>
-            c.id === selectedCropId ||
-            c.nameEn.toLowerCase().includes(q) ||
-            c.nameGu.includes(cropSearch.trim()) ||
-            c.category.toLowerCase().includes(q) ||
-            (c.aliases || '').toLowerCase().includes(q)
-        )
+        (c) =>
+          c.id === selectedCropId ||
+          c.nameEn.toLowerCase().includes(q) ||
+          c.nameGu.includes(cropSearch.trim()) ||
+          c.category.toLowerCase().includes(q) ||
+          (c.aliases || '').toLowerCase().includes(q)
+      )
       : g.crops;
     return { ...g, crops };
   }).filter((g) => g.crops.length > 0);
@@ -211,12 +206,6 @@ const AddCropPage = () => {
     try {
       setIsPublishing(true);
       const photoUrls = photos.length > 0 ? photos.map((p) => p.img) : [selectedCrop.img];
-      const cleanSurvey = surveyNo.trim();
-      const formattedSurvey = cleanSurvey
-        ? /^(સર્વે|બ્લોક|survey|block)/i.test(cleanSurvey)
-          ? cleanSurvey
-          : `સર્વે નં. ${cleanSurvey}`
-        : '';
       const payload = {
         title: selectedCrop.nameEn,
         titleGu: selectedCrop.nameGu,
@@ -240,9 +229,8 @@ const AddCropPage = () => {
         apmcSuggestedPrice: liveModal20kg * 5,
         moisture,
         photos: photoUrls,
-        surveyNo: cleanSurvey,
         farmLandmark: farmLandmark.trim(),
-        stockLocation: [formattedSurvey, farmLandmark.trim(), village || taluka, district].filter(Boolean).join(', '),
+        stockLocation: [farmLandmark.trim(), village || taluka, district].filter(Boolean).join(', '),
         district,
         taluka,
         village: village || taluka,
@@ -273,89 +261,41 @@ const AddCropPage = () => {
     submitCrop('Draft');
   };
 
-  // Auto-locate farm whenever District/Taluka/Village or Survey Number changes (so Map is always ready even without 7/12)
+  // Automatically open Real Google Maps centered on selected District / Taluka / Village
   useEffect(() => {
     if (skipNextAutoLocateRef.current) {
       skipNextAutoLocateRef.current = false;
       return undefined;
     }
-    const cleanSurvey = surveyNo.trim();
-    if (!cleanSurvey && !district && !taluka && !village) return undefined;
+    if (!district && !taluka && !village) return undefined;
 
     let active = true;
     const timer = setTimeout(() => {
-      setLocatingFarm(true);
       locateFarmBySurvey({
         district,
         taluka,
         village,
-        surveyNo: cleanSurvey,
         landmark: farmLandmark.trim(),
       })
         .then((res) => {
           if (!active || !res.data?.success) return;
           setCoordinates({ lat: res.data.lat, lng: res.data.lng });
           setFarmLocInfo(res.data);
-          if (res.data.exactParcel) {
-            setGpsLocked(true);
-          }
+          setIsPinned(false);
         })
-        .catch(() => {})
-        .finally(() => {
-          if (active) setLocatingFarm(false);
-        });
-    }, 550);
+        .catch(() => { });
+    }, 250);
 
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [surveyNo, district, taluka, village, farmLandmark]);
-
-  const handleLocateBySurvey = async () => {
-    const cleanSurvey = surveyNo.trim();
-    if (!cleanSurvey && !village) {
-      toast.error(
-        lang === 'gu'
-          ? 'કૃપા કરીને પહેલા ગામ પસંદ કરો અથવા ૭/૧૨ સર્વે નંબર દાખલ કરો'
-          : 'Please select village or enter 7/12 Survey Number first'
-      );
-      return;
-    }
-    try {
-      setLocatingFarm(true);
-      const res = await locateFarmBySurvey({
-        district,
-        taluka,
-        village,
-        surveyNo: cleanSurvey,
-        landmark: farmLandmark.trim(),
-      });
-      if (res.data?.success) {
-        setCoordinates({ lat: res.data.lat, lng: res.data.lng });
-        setFarmLocInfo(res.data);
-        setGpsLocked(Boolean(res.data.exactParcel));
-        toast.success(
-          res.data.exactParcel
-            ? lang === 'gu'
-              ? `✓ સેવ થયેલ ખેતર પ્લોટ મળી ગયો: ${res.data.mojeGu}`
-              : `✓ Verified Farm Plot Found: ${res.data.mojeEn}`
-            : lang === 'gu'
-            ? `🛰️ ${res.data.mojeGu} નકશા પર લોકેટ થયું!`
-            : `🛰️ Located ${res.data.mojeEn} on satellite map!`
-        );
-      }
-    } catch {
-      toast.error(lang === 'gu' ? 'ખેતરનું સ્થાન શોધવામાં ભૂલ થઈ' : 'Unable to locate farm');
-    } finally {
-      setLocatingFarm(false);
-    }
-  };
+  }, [district, taluka, village, farmLandmark]);
 
   const handlePinMove = async ({ lat, lng }) => {
     skipNextAutoLocateRef.current = true;
     setCoordinates({ lat, lng });
-    setGpsLocked(true);
+    setIsPinned(true);
     try {
       const rev = await reverseGeocodeFarm({
         lat,
@@ -363,7 +303,6 @@ const AddCropPage = () => {
         district,
         taluka,
         village,
-        surveyNo: surveyNo.trim(),
       });
       if (rev.data?.success) {
         const d = rev.data;
@@ -374,31 +313,6 @@ const AddCropPage = () => {
         if (nextDist !== district || nextTal !== taluka || nextVil !== village) {
           skipNextAutoLocateRef.current = true;
           syncLocation(nextDist, nextTal, nextVil);
-        }
-
-        const resolvedSurvey = surveyNo.trim() || d.nearbyParcel?.surveyNoRaw || '';
-        if (!surveyNo.trim() && d.nearbyParcel?.surveyNoRaw) {
-          skipNextAutoLocateRef.current = true;
-          setSurveyNo(d.nearbyParcel.surveyNoRaw);
-          setParcelNote('matched_registered');
-        } else if (!resolvedSurvey) {
-          setParcelNote('no_cadastral_api');
-        } else {
-          setParcelNote('');
-        }
-
-        // Auto-save confirmed pin in MongoDB FarmParcel if a survey number is set
-        if (resolvedSurvey && nextDist && (nextVil || nextTal)) {
-          saveFarmParcel({
-            district: nextDist,
-            taluka: nextTal,
-            village: nextVil || nextTal,
-            surveyNo: resolvedSurvey,
-            landmark: farmLandmark.trim(),
-            lat,
-            lng,
-            source: 'pin_confirmed',
-          }).catch(() => {});
         }
 
         setFarmLocInfo((prev) => ({
@@ -412,8 +326,7 @@ const AddCropPage = () => {
           mojeGu:
             d.mojeGu ||
             [
-              resolvedSurvey ? `સર્વે નં. ${resolvedSurvey}` : '',
-              d.villageGu ? `મોજે ${d.villageGu} સીમ` : '',
+              d.villageGu ? `મોજે ${d.villageGu}` : '',
               d.talukaGu ? `તા. ${d.talukaGu}` : '',
               d.districtGu ? `જિ. ${d.districtGu}` : '',
             ]
@@ -422,8 +335,7 @@ const AddCropPage = () => {
           mojeEn:
             d.mojeEn ||
             [
-              resolvedSurvey ? `Survey No. ${resolvedSurvey}` : '',
-              nextVil ? `Moje ${nextVil} Sim` : '',
+              nextVil ? `${nextVil}` : '',
               nextTal ? `Ta. ${nextTal}` : '',
               `Dist. ${nextDist}`,
             ]
@@ -433,8 +345,8 @@ const AddCropPage = () => {
 
         toast.success(
           lang === 'gu'
-            ? `✓ નકશા પિન મુજબ ૭/૧૨ લોકેશન સુધરીને વેરિફાઇડ થઈ ગયું (${d.villageGu || nextVil || nextTal}, ${d.districtGu || nextDist})!`
-            : `✓ 7/12 & Farm Location verified by map pin (${nextVil || nextTal}, ${nextDist})!`
+            ? `✅ ખેતર / પાકનું સ્થાન Google Maps પર પિન થઈ ગયું (${d.villageGu || nextVil || nextTal}, ${d.districtGu || nextDist})!`
+            : `✅ Crop pickup location pinned on Google Maps (${nextVil || nextTal}, ${nextDist})!`
         );
       }
     } catch {
@@ -446,120 +358,6 @@ const AddCropPage = () => {
         source: 'pin_confirmed',
       }));
     }
-  };
-
-  const handleConfirmFarmParcel = async () => {
-    if (!coordinates?.lat || !coordinates?.lng) return;
-    if (!surveyNo.trim()) {
-      toast.error(
-        lang === 'gu'
-          ? 'પિન સેવ કરવા માટે કૃપા કરીને સર્વે નંબર લખો'
-          : 'Please enter Survey Number to save this farm plot'
-      );
-      return;
-    }
-    try {
-      setSavingParcel(true);
-      const res = await saveFarmParcel({
-        district,
-        taluka,
-        village: village || taluka,
-        surveyNo: surveyNo.trim(),
-        landmark: farmLandmark.trim(),
-        lat: coordinates.lat,
-        lng: coordinates.lng,
-        source: 'pin_confirmed',
-      });
-      if (res.data?.success) {
-        setGpsLocked(true);
-        setFarmLocInfo((prev) => ({
-          ...(prev || {}),
-          exactParcel: true,
-          source: 'saved_parcel',
-          googleMapsUrl: res.data.googleMapsUrl,
-        }));
-        toast.success(
-          lang === 'gu'
-            ? `✓ સર્વે નં. ${surveyNo.trim()} નું સચોટ ખેતર લોકેશન MongoDB માં સેવ થઈ ગયું!`
-            : `✓ Exact farm location for Survey No. ${surveyNo.trim()} saved!`
-        );
-      }
-    } catch (err) {
-      toast.error(err.response?.data?.message || (lang === 'gu' ? 'લોકેશન સેવ કરવામાં ભૂલ' : 'Failed to save plot'));
-    } finally {
-      setSavingParcel(false);
-    }
-  };
-
-  const handleGpsToggle = () => {
-    if (!navigator.geolocation) {
-      handleLocateBySurvey();
-      return;
-    }
-    setLocatingFarm(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = Number(pos.coords.latitude.toFixed(6));
-        const lng = Number(pos.coords.longitude.toFixed(6));
-        skipNextAutoLocateRef.current = true;
-        setCoordinates({ lat, lng });
-        setGpsLocked(true);
-        try {
-          const rev = await reverseGeocodeFarm({
-            lat,
-            lng,
-            district,
-            taluka,
-            village,
-            surveyNo: surveyNo.trim(),
-          });
-          const d = rev.data || {};
-          const nextDist = d.district || district;
-          const nextTal = d.taluka || taluka;
-          const nextVil = d.village || village;
-          if (nextDist !== district || nextTal !== taluka || nextVil !== village) {
-            skipNextAutoLocateRef.current = true;
-            syncLocation(nextDist, nextTal, nextVil);
-          }
-          setFarmLocInfo((prev) => ({
-            ...(prev || {}),
-            ...d,
-            lat,
-            lng,
-            zoom: 18,
-            exactParcel: true,
-            source: 'gps_verified',
-            googleMapsUrl: `https://www.google.com/maps?q=${lat},${lng}`,
-          }));
-          if (surveyNo.trim()) {
-            await saveFarmParcel({
-              district: nextDist,
-              taluka: nextTal,
-              village: nextVil || nextTal,
-              surveyNo: surveyNo.trim(),
-              landmark: farmLandmark.trim(),
-              lat,
-              lng,
-              source: 'gps_verified',
-            }).catch(() => {});
-          }
-        } catch {
-          // ignore reverse lookup failure
-        } finally {
-          setLocatingFarm(false);
-        }
-        toast.success(
-          lang === 'gu'
-            ? `📡 લાઈવ GPS ખેતર સ્થાન લૉક થયું (${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E)`
-            : `📡 Live Farm GPS Locked (${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E)`
-        );
-      },
-      () => {
-        setLocatingFarm(false);
-        handleLocateBySurvey();
-      },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-    );
   };
 
   return (
@@ -588,7 +386,7 @@ const AddCropPage = () => {
 
       {/* Main Container */}
       <div className="ac-main-container">
-        
+
         {/* Header Hero Banner */}
         <div className="ac-header-hero">
           <div className="ac-header-left">
@@ -658,7 +456,7 @@ const AddCropPage = () => {
 
         {/* 2-Column Content Grid: Form + Sticky Buyer Preview */}
         <div className="ac-content-grid">
-          
+
           {/* LEFT: 4 Steps Form Cards */}
           <div className="ac-form-steps-col">
 
@@ -948,22 +746,22 @@ const AddCropPage = () => {
                         )}
                       </div>
 
-                    <div className="ac-moisture-notes-grid">
-                      <div className="ac-input-group">
-                        <label>{lang === 'gu' ? 'ભેજની માત્રા (%)' : 'Moisture Content'}</label>
-                        <input type="text" value={moisture} onChange={(e) => setMoisture(e.target.value)} className="ac-input" placeholder={lang === 'gu' ? '૭.૫%' : '7.5%'} />
+                      <div className="ac-moisture-notes-grid">
+                        <div className="ac-input-group">
+                          <label>{lang === 'gu' ? 'ભેજની માત્રા (%)' : 'Moisture Content'}</label>
+                          <input type="text" value={moisture} onChange={(e) => setMoisture(e.target.value)} className="ac-input" placeholder={lang === 'gu' ? '૭.૫%' : '7.5%'} />
+                        </div>
+                        <div className="ac-input-group">
+                          <label>{lang === 'gu' ? 'ખાસ નોંધ / ક્વોલિટી વિગત (વૈકલ્પિક)' : 'Quality Notes (Optional)'}</label>
+                          <input
+                            type="text"
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                            className="ac-input"
+                            placeholder={lang === 'gu' ? 'દા.ત. સૂકો અને મશીન ક્લીન માલ' : 'e.g. Clean, sortex dry stock'}
+                          />
+                        </div>
                       </div>
-                      <div className="ac-input-group">
-                        <label>{lang === 'gu' ? 'ખાસ નોંધ / ક્વોલિટી વિગત (વૈકલ્પિક)' : 'Quality Notes (Optional)'}</label>
-                        <input
-                          type="text"
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                          className="ac-input"
-                          placeholder={lang === 'gu' ? 'દા.ત. સૂકો અને મશીન ક્લીન માલ' : 'e.g. Clean, sortex dry stock'}
-                        />
-                      </div>
-                    </div>
                     </div>
                   </div>
 
@@ -1014,7 +812,7 @@ const AddCropPage = () => {
               </div>
 
               <div className="ac-step-body open">
-                
+
                 {/* Photo Guide Callout */}
                 <div className="ac-photo-guidance-pill">
                   <span className="p-guide-icon">💡</span>
@@ -1204,162 +1002,52 @@ const AddCropPage = () => {
                   </div>
                 </div>
 
-                <div className="ac-survey-grid mt-12">
-                  <div className="ac-input-group">
-                    <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <span>
-                        {lang === 'gu'
-                          ? '૭/૧૨ લેન્ડ સર્વે નંબર (નકશામાં પિન કરવાથી રજિસ્ટર્ડ નંબર આપમેળે આવશે)'
-                          : '7/12 Farm Survey No. (Auto-fills from Registered Parcels on Pin)'}
-                      </span>
-                      {user?.surveyNo && !surveyNo.trim() && (
-                        <button
-                          type="button"
-                          onClick={() => setSurveyNo(user.surveyNo)}
-                          style={{
-                            background: '#ecfdf5',
-                            border: '1px solid #86efac',
-                            color: '#15803d',
-                            borderRadius: '6px',
-                            fontSize: '11.5px',
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          📄 {lang === 'gu' ? 'પ્રોફાઇલ ૭/૧૨ લાવો' : 'Use Profile 7/12'}
-                        </button>
-                      )}
-                    </label>
-                    <div className="ac-survey-wrap">
-                      <div className="ac-survey-input-box">
-                        <span className="ac-survey-prefix">{lang === 'gu' ? '૭/૧૨ સર્વે નં.' : 'Survey No.'}</span>
-                        <input
-                          type="text"
-                          value={surveyNo}
-                          onChange={(e) => setSurveyNo(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleLocateBySurvey();
-                            }
-                          }}
-                          placeholder={lang === 'gu' ? 'દા.ત. 142/2 અથવા ૧૪૨/૨ પૈકી' : 'e.g. 142/2 or Block 85'}
-                          className="ac-input"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        className="ac-locate-btn"
-                        disabled={locatingFarm}
-                        onClick={handleLocateBySurvey}
-                      >
-                        {locatingFarm
-                          ? (lang === 'gu' ? '⏳ શોધાય છે...' : '⏳ Locating...')
-                          : (lang === 'gu' ? '🔍 ખેતર શોધો' : '🔍 Locate Farm')}
-                      </button>
-                      <button
-                        type="button"
-                        className={`ac-gps-btn ${gpsLocked ? 'locked' : ''}`}
-                        disabled={locatingFarm}
-                        onClick={handleGpsToggle}
-                      >
-                        📍 {gpsLocked ? (lang === 'gu' ? 'લાઈવ GPS ✓' : 'GPS Locked ✓') : (lang === 'gu' ? 'GPS સ્થાન જોડો' : 'Live GPS')}
-                      </button>
-                    </div>
-                    <span className="ac-input-hint">
-                      {parcelNote === 'matched_registered' ? (
-                        <span style={{ color: '#15803d', fontWeight: 700 }}>
-                          ✓{' '}
-                          {lang === 'gu'
-                            ? 'પિન કરેલ જગ્યાનો રજિસ્ટર્ડ સર્વે નંબર મળી ગયો!'
-                            : 'Matched registered Farm Parcel Survey Number from pinned location!'}
-                        </span>
-                      ) : parcelNote === 'no_cadastral_api' ? (
-                        <span>
-                          ℹ️{' '}
-                          {lang === 'gu'
-                            ? 'સરકારી 7/12 સર્વે સીમા NIC AnyROR/Bhu-Naksha પર સુરક્ષિત છે (મેપ પિન પરથી ઓટો-સર્વે ઉપલબ્ધ નથી). '
-                            : 'Official 7/12 boundaries are restricted to NIC AnyROR/Bhu-Naksha. '}
-                          <a
-                            href="https://bhunaksha.gujarat.gov.in/"
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ color: '#15803d', fontWeight: 700, textDecoration: 'underline' }}
-                          >
-                            Bhu-Naksha ↗
-                          </a>{' '}
-                          {lang === 'gu' ? 'અથવા વગર સર્વે નંબરે પણ પિન સાથે પબ્લિશ કરી શકો છો.' : 'or publish using Map Pin directly.'}
-                        </span>
-                      ) : (
-                        lang === 'gu'
-                          ? 'સર્વે નંબર ખાલી રાખીને પણ નકશા પર ક્લિક કરીને તમારું ખેતર પિન કરી શકો છો.'
-                          : 'Leave blank to pin on map directly, or type Survey No. to locate.'
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="ac-input-group">
-                    <label>
-                      {lang === 'gu'
-                        ? 'ખેતરનું નામ / નજીકની નિશાની'
-                        : 'Farm Name / Nearby Road Landmark'}
-                    </label>
-                    <input
-                      type="text"
-                      value={farmLandmark}
-                      onChange={(e) => setFarmLandmark(e.target.value)}
-                      placeholder={
-                        lang === 'gu'
-                          ? 'દા.ત. કેનાલ રોડ, હનુમાન મંદિર પાસે, ગોડાઉન શેઢે'
-                          : 'e.g. Near Canal Road, Hanuman Temple, Main Highway'
-                      }
-                      className="ac-input"
-                    />
-                    <span className="ac-input-hint">
-                      {lang === 'gu'
-                        ? 'વેપારીની ગાડી/ટ્રક સીધી ખેતરના ઝાંપે પહોંચી શકે તે માટે નિશાની લખો.'
-                        : 'Helps buyer transport trucks navigate directly to your farm gate.'}
-                    </span>
-                  </div>
+                <div className="ac-input-group mt-12">
+                  <label>
+                    {lang === 'gu'
+                      ? 'ખેતરનું નામ / નજીકની નિશાની'
+                      : 'Farm Name / Nearby Road Landmark'}
+                  </label>
+                  <input
+                    type="text"
+                    value={farmLandmark}
+                    onChange={(e) => setFarmLandmark(e.target.value)}
+                    placeholder={
+                      lang === 'gu'
+                        ? 'દા.ત. કેનાલ રોડ, હનુમાન મંદિર પાસે, ગોડાઉન શેઢે'
+                        : 'e.g. Near Canal Road, Hanuman Temple, Main Highway'
+                    }
+                    className="ac-input"
+                  />
+                  <span className="ac-input-hint">
+                    {lang === 'gu'
+                      ? 'વેપારીની ગાડી/ટ્રક સીધી ખેતરના ઝાંપે પહોંચી શકે તે માટે નિશાની લખો, અને નીચે નકશામાં તમારું ખેતર પિન કરો.'
+                      : 'Helps buyer transport trucks navigate directly to your farm gate — pin your exact spot on the Google Map below.'}
+                  </span>
                 </div>
 
-                {/* Live Satellite Farm GIS Locator Card */}
+                {/* Live Real Google Maps Satellite & Pin Card */}
                 {coordinates && (
                   <div className="ac-farm-gis-card">
                     <div className="fgis-header">
                       <div className="fgis-title-left">
-                        <span className={`fgis-status-pill ${farmLocInfo?.exactParcel ? 'verified' : 'live'}`}>
-                          {farmLocInfo?.exactParcel
+                        <span className={`fgis-status-pill ${isPinned ? 'verified' : 'live'}`}>
+                          {isPinned
                             ? (lang === 'gu'
-                                ? '✓ નકશા પિન / ૭/૧૨ વેરિફાઇડ ખેતર સ્થળ'
-                                : '✓ Map Pin / 7/12 Verified Farm Plot')
-                            : farmLocInfo?.source === 'gps_verified'
-                            ? (lang === 'gu' ? '📡 લાઈવ GPS ખેતર લોકેશન' : '📡 Live Device Farm GPS')
-                            : (lang === 'gu' ? '🛰️ મોજે ગામ સીમ સેટેલાઇટ લોકેશન' : '🛰️ Village Sim Satellite Location')}
+                              ? '✓ Google Maps પર પિન કરેલ ખેતર સ્થળ'
+                              : '✓ Pinned on Google Maps')
+                            : (lang === 'gu'
+                              ? '🛰️ પસંદ કરેલ ગામ Google Maps પર'
+                              : '🛰️ Village Google Maps Satellite View')}
                         </span>
                         <strong className="fgis-moje-text">
                           {lang === 'gu'
-                            ? farmLocInfo?.mojeGu || `${surveyNo ? `સર્વે નં. ${surveyNo}, ` : ''}${village || taluka}, ${district}`
-                            : farmLocInfo?.mojeEn || `${surveyNo ? `Survey No. ${surveyNo}, ` : ''}${village || taluka}, ${district}`}
+                            ? farmLocInfo?.mojeGu || `${village || taluka}, ${district}`
+                            : farmLocInfo?.mojeEn || `${village || taluka}, ${district}`}
                         </strong>
                       </div>
 
                       <div className="fgis-header-actions">
-                        {surveyNo.trim() && (
-                          <button
-                            type="button"
-                            className="fgis-confirm-btn"
-                            disabled={savingParcel}
-                            onClick={handleConfirmFarmParcel}
-                          >
-                            {savingParcel
-                              ? (lang === 'gu' ? 'સેવ થાય છે...' : 'Saving...')
-                              : farmLocInfo?.exactParcel
-                              ? (lang === 'gu' ? '✓ પ્લોટ સેવ થયેલ છે (અપડેટ)' : '✓ Plot Saved (Update)')
-                              : (lang === 'gu' ? '📌 આ શેઢો / પિન કન્ફર્મ કરો' : '📌 Confirm Exact Farm Plot')}
-                          </button>
-                        )}
                         <a
                           href={farmLocInfo?.googleMapsUrl || `https://www.google.com/maps?q=${coordinates.lat},${coordinates.lng}`}
                           target="_blank"
@@ -1374,7 +1062,7 @@ const AddCropPage = () => {
                     <FarmSurveyMap
                       lat={coordinates.lat}
                       lng={coordinates.lng}
-                      zoom={farmLocInfo?.zoom || 16}
+                      zoom={village ? (farmLocInfo?.zoom || 16) : 13}
                       lang={lang}
                       locationLabel={
                         lang === 'gu'
@@ -1382,42 +1070,12 @@ const AddCropPage = () => {
                           : farmLocInfo?.mojeEn || `${village || taluka}, ${district}`
                       }
                       surveyBadge={
-                        surveyNo.trim()
-                          ? lang === 'gu'
-                            ? `સર્વે નં. ${surveyNo.trim().replace(/^સર્વે\s*નં\.?\s*/i, '')}`
-                            : `Survey ${surveyNo.trim()}`
-                          : lang === 'gu'
+                        lang === 'gu'
                           ? `મોજે ${village || taluka}`
                           : `${village || taluka} Farm`
                       }
                       onPinMove={handlePinMove}
                     />
-
-                    <div className="fgis-meta-strip">
-                      <div className="fgis-meta-item">
-                        <span className="fgis-m-lbl">🧭 {lang === 'gu' ? 'અક્ષાંશ / રેખાંશ:' : 'GPS Coordinates:'}</span>
-                        <strong>
-                          {formatDigits(coordinates.lat.toFixed(5), lang === 'gu')}° N, {formatDigits(coordinates.lng.toFixed(5), lang === 'gu')}° E
-                        </strong>
-                      </div>
-
-                      {farmLocInfo?.distanceToApmcKm !== undefined && (
-                        <div className="fgis-meta-item">
-                          <span className="fgis-m-lbl">🏛️ {lang === 'gu' ? 'નજીકનું APMC યાર્ડ:' : 'Nearest APMC Yard:'}</span>
-                          <strong>
-                            {lang === 'gu' ? farmLocInfo.nearestApmcGu : farmLocInfo.nearestApmcEn} (~
-                            {formatDigits(farmLocInfo.distanceToApmcKm, lang === 'gu')} {lang === 'gu' ? 'કિમી' : 'km'})
-                          </strong>
-                        </div>
-                      )}
-
-                      {farmLocInfo?.placeLabel && (
-                        <div className="fgis-meta-item">
-                          <span className="fgis-m-lbl">🛣️ {lang === 'gu' ? 'નજીકનો રસ્તો / વિસ્તાર:' : 'Detected Area:'}</span>
-                          <strong>{farmLocInfo.placeLabel}</strong>
-                        </div>
-                      )}
-                    </div>
                   </div>
                 )}
 
@@ -1467,7 +1125,7 @@ const AddCropPage = () => {
           {/* RIGHT: Sticky Live Buyer Preview Card */}
           <div className="ac-preview-col">
             <div className="ac-sticky-preview-card">
-              
+
               <div className="ac-preview-header">
                 <span className="pv-header-title">{lang === 'gu' ? 'ખરીદદારને આવું દેખાશે' : 'Buyer Preview'}</span>
                 <span className="pv-live-pill">● {lang === 'gu' ? 'લાઈવ પ્રીવ્યૂ' : 'Live Preview'}</span>
@@ -1483,7 +1141,7 @@ const AddCropPage = () => {
               {/* Crop Main Info */}
               <div className="pv-body">
                 <h3 className="pv-crop-title">{lang === 'gu' ? selectedCrop.nameGu : selectedCrop.nameEn}</h3>
-                
+
                 <div className="pv-price-stock-grid">
                   <div className="pv-price-box">
                     <span className="pv-sub-label">{lang === 'gu' ? 'અપેક્ષિત ભાવ' : 'Expected Rate'}</span>
@@ -1502,13 +1160,6 @@ const AddCropPage = () => {
                     <span>📍 {lang === 'gu' ? 'સ્થળ:' : 'Location:'}</span>
                     <strong>
                       {[
-                        surveyNo.trim()
-                          ? /^(સર્વે|survey)/i.test(surveyNo.trim())
-                            ? formatDigits(surveyNo.trim(), lang === 'gu')
-                            : lang === 'gu'
-                            ? `સર્વે નં. ${formatDigits(surveyNo.trim(), true)}`
-                            : `Survey ${surveyNo.trim()}`
-                          : '',
                         lang === 'gu'
                           ? (villageOptions.find((v) => v.en === village)?.gu || village || talukaOptions.find((t) => t.val === taluka)?.shortGu || taluka)
                           : (village || taluka),

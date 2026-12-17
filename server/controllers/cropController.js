@@ -1,5 +1,6 @@
 const Crop = require('../models/Crop');
 const Offer = require('../models/Offer');
+const User = require('../models/User');
 const FarmParcel = require('../models/FarmParcel');
 const { ApmcPrice } = require('../models/Market');
 const { normalizeSurveyKey, findVillageGu } = require('./locationController');
@@ -48,6 +49,91 @@ function normalizePricePair(body) {
   return out;
 }
 
+// @route   GET /api/crops/public-stats
+// @desc    Live real-world MongoDB statistics, counts by district/category, and featured active crops
+// @access  Public
+exports.getPublicPlatformStats = async (req, res) => {
+  try {
+    const [
+      farmersCount,
+      verifiedFarmersCount,
+      tradersCount,
+      publicBuyersCount,
+      activeCropsCount,
+      apmcRatesCount,
+      completedDealsAgg,
+      allActiveMeta,
+      featuredRaw,
+    ] = await Promise.all([
+      User.countDocuments({ role: 'farmer' }),
+      User.countDocuments({ role: 'farmer', $or: [{ verified712: true }, { isVerified: true }] }),
+      User.countDocuments({ role: 'trader' }),
+      User.countDocuments({ role: 'publicBuyer' }),
+      Crop.countDocuments({ status: 'Active' }),
+      ApmcPrice.countDocuments(),
+      Offer.aggregate([
+        { $match: { status: { $in: ['Accepted', 'Completed'] } } },
+        {
+          $group: {
+            _id: null,
+            dealsCount: { $sum: 1 },
+            totalVolumeRs: { $sum: { $ifNull: ['$totalAmount', 0] } },
+          },
+        },
+      ]),
+      Crop.find({ status: 'Active' }).select('district category').lean(),
+      Crop.find({ status: 'Active' })
+        .populate(
+          'farmer',
+          'name nameEn district taluka village villageGu mobile isVerified verified712 blueTick profilePhoto rating dealsCount'
+        )
+        .sort({ createdAt: -1 })
+        .limit(4)
+        .lean(),
+    ]);
+
+    const districtCounts = {};
+    const categoryCounts = {};
+    for (const row of allActiveMeta) {
+      const dist = String(row.district || '').split('(')[0].trim();
+      const cat = String(row.category || '').trim();
+      if (dist) districtCounts[dist] = (districtCounts[dist] || 0) + 1;
+      if (cat) categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+    }
+
+    const featuredCrops = featuredRaw.map((c) => {
+      const vGu = c.villageGu || findVillageGu(c.district, c.taluka, c.village);
+      return {
+        ...c,
+        villageGu: vGu,
+        pricePer20kg: c.pricePer20kg || Math.round((c.pricePerQuintal || 0) / 5),
+        farmer: c.farmer ? { ...c.farmer, villageGu: c.farmer.villageGu || vGu } : null,
+      };
+    });
+
+    const aggStats = completedDealsAgg[0] || { dealsCount: 0, totalVolumeRs: 0 };
+
+    res.json({
+      success: true,
+      stats: {
+        farmersCount,
+        verifiedFarmersCount,
+        tradersCount,
+        publicBuyersCount,
+        activeCropsCount,
+        apmcRatesCount,
+        completedDealsCount: aggStats.dealsCount || 0,
+        tradeVolumeRs: aggStats.totalVolumeRs || 0,
+      },
+      districtCounts,
+      categoryCounts,
+      featuredCrops,
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // @route   GET /api/crops
 // @desc    Get all public Active crops (with filters)
 // @access  Public
@@ -62,6 +148,8 @@ exports.getCrops = async (req, res) => {
       verified712,
       minPrice,
       maxPrice,
+      minPrice20kg,
+      maxPrice20kg,
       minQty,
       search,
       sort = 'latest',
@@ -93,7 +181,11 @@ exports.getCrops = async (req, res) => {
         query.district = { $in: distList.map((d) => new RegExp(d, 'i')) };
       }
     }
-    if (minPrice || maxPrice) {
+    if (minPrice20kg || maxPrice20kg) {
+      query.pricePer20kg = {};
+      if (minPrice20kg) query.pricePer20kg.$gte = Number(minPrice20kg);
+      if (maxPrice20kg) query.pricePer20kg.$lte = Number(maxPrice20kg);
+    } else if (minPrice || maxPrice) {
       query.pricePerQuintal = {};
       if (minPrice) query.pricePerQuintal.$gte = Number(minPrice);
       if (maxPrice) query.pricePerQuintal.$lte = Number(maxPrice);
@@ -103,6 +195,7 @@ exports.getCrops = async (req, res) => {
       query.$or = [
         { title: { $regex: search, $options: 'i' } },
         { titleGu: { $regex: search, $options: 'i' } },
+        { category: { $regex: search, $options: 'i' } },
         { variety: { $regex: search, $options: 'i' } },
         { lotId: { $regex: search, $options: 'i' } },
         { district: { $regex: search, $options: 'i' } },

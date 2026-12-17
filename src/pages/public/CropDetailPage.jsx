@@ -1,149 +1,348 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
+import {
+  getCropById,
+  createOffer,
+  toggleSavedCrop,
+  createConversation,
+  sendOtp,
+  verifyOtp,
+} from '../../services/api';
+import { formatNumber, formatPrice, formatDigits, cleanNumericInput } from '../../utils/numberUtils';
+import { getDistrictLabel, getTalukaLabel } from '../../data/gujaratLocations';
+import {
+  translateCropName,
+  translateGrade,
+  WEIGHT_UNITS,
+  getWeightUnitLabel,
+  getPackagingLabel,
+  convertToQuintals,
+  convertToMaunds,
+  formatEquivalentWeights,
+  resolveMediaUrl,
+  getCropCategoryFallbackImg,
+  getCropDisplayTitle,
+  getPersonDisplayName,
+} from '../../utils/cropConstants';
 import toast from 'react-hot-toast';
 import './CropDetailPage.css';
 
 const CropDetailPage = () => {
   const { id } = useParams();
   const { lang } = useLanguage();
-  const { isAuthenticated, login } = useAuth();
+  const isGu = lang === 'gu';
+  const { user, isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
 
-  // State
+  const [crop, setCrop] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+
+  // Calculator & Offer State
+  const [volumeQty, setVolumeQty] = useState(50);
+  const [volumeUnit, setVolumeUnit] = useState('quintal');
+  const [offerPrice, setOfferPrice] = useState(1000);
+  const [deliveryDate, setDeliveryDate] = useState(() => {
+    const d = new Date(Date.now() + 3 * 86400000);
+    return d.toISOString().split('T')[0];
+  });
+  const [deliveryTerm, setDeliveryTerm] = useState('farm-gate');
+  const [submittingOffer, setSubmittingOffer] = useState(false);
+
+  // Real OTP Modal State for guests
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [modalMobile, setModalMobile] = useState('');
   const [modalOtpSent, setModalOtpSent] = useState(false);
   const [modalOtp, setModalOtp] = useState(['', '', '', '', '', '']);
-  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+  const [otpBusy, setOtpBusy] = useState(false);
 
-  // Calculator State
-  const [volumeQtl, setVolumeQtl] = useState(350);
-  const ratePerMan = 1710; // 20kg
-  const ratePerQtl = ratePerMan * 5; // 8550
+  useEffect(() => {
+    let active = true;
+    const loadCrop = async () => {
+      try {
+        setLoading(true);
+        setErrorMsg('');
+        const res = await getCropById(id);
+        const c = res.data?.crop;
+        if (!active) return;
+        if (!c) {
+          setErrorMsg(isGu ? 'પાક લોટ મળ્યો નથી' : 'Crop lot not found');
+          return;
+        }
+        setCrop(c);
+        const rawQty = Number(c.remainingQuantity ?? c.quantity ?? 10);
+        const rawUnit = c.quantityUnit || 'quintal';
+        const ask20 = c.pricePer20kg || Math.round((c.pricePerQuintal || 0) / 5) || 1000;
+        setVolumeQty(rawQty);
+        setVolumeUnit(rawUnit);
+        setOfferPrice(ask20);
+      } catch (err) {
+        if (active) {
+          setErrorMsg(
+            err.response?.data?.message ||
+              (isGu ? 'પાકની વિગતો લોડ થઈ શકી નથી' : 'Failed to load crop details')
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    if (id) loadCrop();
+    return () => {
+      active = false;
+    };
+  }, [id, isGu]);
 
-  // Offer State
-  const [offerPrice, setOfferPrice] = useState(1710);
-  const [deliveryDate, setDeliveryDate] = useState('2025-03-20');
-  const [deliveryTerm, setDeliveryTerm] = useState('farm-gate');
+  const ratePerMan = crop ? crop.pricePer20kg || Math.round((crop.pricePerQuintal || 0) / 5) || 0 : 0;
+  const ratePerQtl = crop?.pricePerQuintal || ratePerMan * 5;
 
-  // Calculations
-  const baseCost = useMemo(() => volumeQtl * ratePerQtl, [volumeQtl, ratePerQtl]);
-  const truckFreight = 12500;
-  const mandiWeighing = 5250;
-  const escrowFee = Math.round(baseCost * 0.0015);
-  const totalLandedCost = baseCost + truckFreight + mandiWeighing + escrowFee;
-  const costPerMan = Math.round(totalLandedCost / (volumeQtl * 5));
+  const { volumeQtl, volumeMan, baseCost, truckFreight, mandiWeighing, escrowFee, totalLandedCost, costPerMan } =
+    useMemo(() => {
+      const qtl = convertToQuintals(volumeQty, volumeUnit);
+      const man = convertToMaunds(volumeQty, volumeUnit);
+      const base = Math.round(man * (Number(offerPrice) || ratePerMan));
+      const freight = deliveryTerm === 'farm-gate' ? Math.round(qtl * 35) : 0;
+      const weighing = Math.round(qtl * 15);
+      const fee = Math.round(base * 0.0015);
+      const total = base + freight + weighing + fee;
+      return {
+        volumeQtl: qtl,
+        volumeMan: man,
+        baseCost: base,
+        truckFreight: freight,
+        mandiWeighing: weighing,
+        escrowFee: fee,
+        totalLandedCost: total,
+        costPerMan: man > 0 ? Math.round(total / man) : 0,
+      };
+    }, [volumeQty, volumeUnit, offerPrice, ratePerMan, deliveryTerm]);
 
-  const photos = [
-    {
-      labelGu: '૧. કપાસનો ઢગલો (Raw Cotton Heap) • 1080p HD',
-      labelEn: '1. Raw Cotton Heap • 1080p HD',
-      src: '/crops/cotton.jpg',
-    },
-    {
-      labelGu: '૨. ફાઈબર ક્લોઝ-અપ (Fiber Microscopic)',
-      labelEn: '2. Fiber Close-up (Microscopic View)',
-      src: '/crops/cotton.jpg',
-    },
-    {
-      labelGu: '૩. વજન કાંટો (Weigh Scale & Verification)',
-      labelEn: '3. Digital Weigh Scale & Verification',
-      src: '/crops/cotton.jpg',
-    },
-    {
-      labelGu: '૪. લેબ ટેસ્ટ પરિણામ (Lab Report)',
-      labelEn: '4. Lab Quality Certificate',
-      src: '/crops/cotton.jpg',
-    },
-  ];
+  if (loading) {
+    return (
+      <div className="crop-detail-wrapper" style={{ textAlign: 'center', padding: '72px 16px' }}>
+        <p style={{ fontSize: 16, fontWeight: 700, color: '#15803d' }}>
+          {isGu ? 'પાકની સંપૂર્ણ વિગતો લોડ થઈ રહી છે...' : 'Loading crop specifications from MongoDB...'}
+        </p>
+      </div>
+    );
+  }
 
-  const handleSendOffer = (e) => {
+  if (errorMsg || !crop) {
+    return (
+      <div className="crop-detail-wrapper" style={{ textAlign: 'center', padding: '72px 16px' }}>
+        <div style={{ maxWidth: 480, margin: '0 auto', background: '#fff', padding: 32, borderRadius: 16, border: '1px solid #e2e8f0' }}>
+          <p style={{ fontSize: 18, fontWeight: 700, color: '#dc2626', marginBottom: 14 }}>
+            ⚠️ {errorMsg || (isGu ? 'પાક મળ્યો નથી' : 'Crop not found')}
+          </p>
+          <Link to="/listings" className="cd-submit-offer-btn" style={{ display: 'inline-flex', textDecoration: 'none' }}>
+            ← {isGu ? 'પાક બજારમાં પાછા જાઓ' : 'Back to Crop Marketplace'}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const fallbackImg = getCropCategoryFallbackImg(crop.category);
+  const rawPhotos = Array.isArray(crop.photos) && crop.photos.length > 0 ? crop.photos : [fallbackImg];
+  const photos = rawPhotos.map((src, i) => ({
+    src: resolveMediaUrl(src, fallbackImg),
+    label: isGu ? `ફોટો ${formatDigits(i + 1, true)}` : `Photo ${i + 1}`,
+  }));
+
+  const cropTitle = getCropDisplayTitle(crop, lang);
+  const farmerName = getPersonDisplayName(crop.farmer, lang, 'Farmer', 'ખેડૂત');
+  const vil = isGu ? crop.villageGu || crop.village : crop.village;
+  const tal = getTalukaLabel(crop.taluka, crop.district, lang);
+  const dist = getDistrictLabel(crop.district, lang);
+  const locationLine = [vil, tal, dist].filter(Boolean).join(', ') || (isGu ? 'ગુજરાત' : 'Gujarat');
+  const unitLabel = getWeightUnitLabel(crop.quantityUnit || 'quintal', lang);
+
+  const handleSendOffer = async (e) => {
     e.preventDefault();
     if (!isAuthenticated) {
       setShowLoginModal(true);
       return;
     }
-    toast.success(
-      lang === 'gu'
-        ? `₹${offerPrice}/મણ નો ભાવ પ્રસ્તાવ ખેડૂતને મોકલાઈ ગયો છે!`
-        : `Formal offer of ₹${offerPrice}/20kg sent to farmer!`
-    );
+    if (user?.role === 'farmer') {
+      toast.error(isGu ? 'ફક્ત વેપારી અથવા ખરીદદાર ખાતાથી ઓફર મોકલી શકાય છે' : 'Switch to a buyer/trader account to make an offer');
+      return;
+    }
+    if (Number(offerPrice) <= 0 || Number(volumeQty) <= 0) {
+      toast.error(isGu ? 'કૃપા કરીને માન્ય ભાવ અને જથ્થો દાખલ કરો' : 'Enter valid offer price and quantity');
+      return;
+    }
+    try {
+      setSubmittingOffer(true);
+      const unitGu = getWeightUnitLabel(volumeUnit, 'gu');
+      const unitEn = getWeightUnitLabel(volumeUnit, 'en');
+      const deliveryTxt =
+        deliveryTerm === 'farm-gate'
+          ? isGu
+            ? `ફાર્મ ગેટ ઉપાડ (${deliveryDate})`
+            : `Farm Gate Pickup (${deliveryDate})`
+          : isGu
+          ? `મિલ / યાર્ડ પહોંચ (${deliveryDate})`
+          : `Mill Gate Delivery (${deliveryDate})`;
+
+      const res = await createOffer({
+        cropId: crop._id,
+        cropName: crop.title || translateCropName(crop.category, 'en'),
+        cropNameGu: crop.titleGu || translateCropName(crop.category, 'gu'),
+        quantity: Number(volumeQty),
+        quantityUnit: volumeUnit,
+        bidPer20kg: Number(offerPrice),
+        deliveryTerms: deliveryTxt,
+        message: isGu
+          ? `${cropTitle} (${formatNumber(volumeQty, true)} ${unitGu}) માટે ${formatPrice(offerPrice, true)}/મણ નો ઓફર પ્રસ્તાવ • ${deliveryTxt}`
+          : `Formal Offer for ${cropTitle} (${volumeQty} ${unitEn}) at ${formatPrice(offerPrice, false)}/20kg • ${deliveryTxt}`,
+      });
+      toast.success(
+        isGu
+          ? `✅ ${formatPrice(offerPrice, true)}/મણ નો ઓફર પ્રસ્તાવ ખેડૂતને મોકલાઈ ગયો!`
+          : `✅ Formal offer of ${formatPrice(offerPrice, false)}/20kg sent to farmer!`
+      );
+      const convId = res.data?.conversation?._id || res.data?.offer?.conversation;
+      if (user?.role === 'trader') {
+        navigate(convId ? `/buyer/messages?conv=${convId}` : '/buyer/messages');
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'ઓફર મોકલવામાં ભૂલ થઈ' : 'Failed to send offer'));
+    } finally {
+      setSubmittingOffer(false);
+    }
   };
 
-  const handleOpenContact = () => {
+  const handleOpenContact = async () => {
     if (!isAuthenticated) {
       setShowLoginModal(true);
-    } else {
+      return;
+    }
+    if (user?.role === 'trader' && crop.farmer?._id) {
+      try {
+        const res = await createConversation({ recipientId: crop.farmer._id, cropId: crop._id });
+        const convId = res.data?.conversation?._id;
+        navigate(convId ? `/buyer/messages?conv=${convId}` : '/buyer/messages');
+        return;
+      } catch {
+        // fallback to mobile toast below
+      }
+    }
+    if (crop.farmer?.mobile) {
       toast.success(
-        lang === 'gu'
-          ? 'ખેડૂતનો મોબાઇલ નંબર: +91 98251 44520'
-          : 'Farmer Contact Number: +91 98251 44520'
+        isGu
+          ? `ખેડૂતનો મોબાઇલ નંબર: ${formatDigits(crop.farmer.mobile, true)}`
+          : `Farmer Contact: ${crop.farmer.mobile}`
       );
     }
   };
 
-  const handleModalSendOtp = () => {
+  const handleSaveWatchlist = async () => {
+    if (!isAuthenticated) {
+      setShowLoginModal(true);
+      return;
+    }
+    try {
+      const res = await toggleSavedCrop(crop._id);
+      const saved = Boolean(res.data?.saved);
+      toast.success(
+        saved
+          ? isGu
+            ? '⭐ પાક વોચલિસ્ટમાં સેવ થયો'
+            : '⭐ Saved to Watchlist'
+          : isGu
+          ? 'વોચલિસ્ટમાંથી દૂર કર્યો'
+          : 'Removed from Watchlist'
+      );
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'વોચલિસ્ટ અપડેટ નિષ્ફળ' : 'Watchlist update failed'));
+    }
+  };
+
+  const handleModalSendOtp = async () => {
     if (modalMobile.length !== 10) {
       toast.error(
-        lang === 'gu'
-          ? 'કૃપા કરીને ૧૦ અંકનો સાચો મોબાઇલ નંબર દાખલ કરો'
-          : 'Please enter a valid 10-digit mobile number'
+        isGu ? 'કૃપા કરીને ૧૦ અંકનો સાચો મોબાઇલ નંબર દાખલ કરો' : 'Enter a valid 10-digit mobile number'
       );
       return;
     }
-    setModalOtpSent(true);
-    toast.success(
-      lang === 'gu' ? 'OTP તમારા નંબર પર મોકલાઈ ગયો છે' : 'OTP sent successfully to your mobile'
-    );
+    try {
+      setOtpBusy(true);
+      await sendOtp(modalMobile);
+      setModalOtpSent(true);
+      toast.success(isGu ? 'OTP તમારા મોબાઇલ પર મોકલાઈ ગયો છે' : 'OTP sent to your mobile');
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'OTP મોકલવામાં ભૂલ થઈ' : 'Failed to send OTP'));
+    } finally {
+      setOtpBusy(false);
+    }
   };
 
-  const handleModalVerifyOtp = () => {
-    const mockToken = 'mock_jwt_token_123';
-    const mockUser = { _id: 'u1', name: 'પરેશભાઈ પટેલ', mobile: modalMobile, role: 'trader' };
-    login(mockToken, mockUser);
-    setShowLoginModal(false);
-    toast.success(lang === 'gu' ? 'સફળતાપૂર્વક લૉગિન થયું! 🎉' : 'Logged in successfully! 🎉');
+  const handleModalVerifyOtp = async () => {
+    const code = modalOtp.join('');
+    if (code.length < 6) {
+      toast.error(isGu ? '૬ અંકનો OTP દાખલ કરો' : 'Enter 6-digit OTP');
+      return;
+    }
+    try {
+      setOtpBusy(true);
+      const res = await verifyOtp(modalMobile, code);
+      if (res.data?.isNewUser) {
+        setShowLoginModal(false);
+        navigate(`/login?mobile=${modalMobile}`);
+        return;
+      }
+      if (res.data?.token && res.data?.user) {
+        login(res.data.token, res.data.user);
+        setShowLoginModal(false);
+        toast.success(isGu ? 'સફળતાપૂર્વક લૉગિન થયું! 🎉' : 'Logged in successfully! 🎉');
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || (isGu ? 'ખોટો OTP' : 'Invalid OTP'));
+    } finally {
+      setOtpBusy(false);
+    }
   };
 
   const handleShareWhatsApp = () => {
     const url = window.location.href;
     const text = encodeURIComponent(
-      lang === 'gu'
-        ? `કિસાન બજાર પર જુઓ: સૌરાષ્ટ્ર શંકર કપાસ (૩૫૦ ક્વિન્ટલ) ભાવ ₹૧,૭૧૦/મણ: ${url}`
-        : `View on KisanBazaar: Shankar-6 Cotton (350 Quintal) at ₹1,710/20kg: ${url}`
+      isGu
+        ? `કિસાન બજાર પર જુઓ: ${cropTitle} (${formatNumber(crop.remainingQuantity ?? crop.quantity, true)} ${unitLabel}) ભાવ ${formatPrice(ratePerMan, true)}/મણ: ${url}`
+        : `View on KisanBazaar: ${cropTitle} (${crop.remainingQuantity ?? crop.quantity} ${unitLabel}) at ${formatPrice(ratePerMan, false)}/20kg: ${url}`
     );
-    window.open(`https://wa.me/?text=${text}`, '_blank');
+    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
     <div className="crop-detail-wrapper">
-      
-      {/* 1. Subheader: Breadcrumbs & Verification */}
+      {/* 1. Subheader */}
       <div className="cd-subheader">
         <div className="cd-subheader__inner">
           <div className="cd-breadcrumbs">
             <Link to="/" className="cd-bread-link">
-              🏠 {lang === 'gu' ? 'મુખ્ય પેજ' : 'Home'}
+              🏠 {isGu ? 'મુખ્ય પેજ' : 'Home'}
             </Link>
             <span className="cd-sep">›</span>
             <Link to="/listings" className="cd-bread-link">
-              {lang === 'gu' ? 'પાક બજાર' : 'Crop Marketplace'}
+              {isGu ? 'પાક બજાર' : 'Crop Marketplace'}
             </Link>
             <span className="cd-sep">›</span>
             <span className="cd-current">
-              {lang === 'gu' ? 'સૌરાષ્ટ્ર શંકર કપાસ (#LOT-KB-9042)' : 'Shankar-6 Cotton (#LOT-KB-9042)'}
+              {cropTitle} {crop.lotId ? `(${formatDigits(crop.lotId, isGu)})` : ''}
             </span>
           </div>
 
           <div className="cd-trust-tags">
-            <span className="cd-trust-tag green">
-              🛡️ {lang === 'gu' ? '૭/૧૨ ચકાસાયેલ ખેડૂત' : '7/12 Land Record Verified'}
-            </span>
+            {crop.farmer?.verified712 && (
+              <span className="cd-trust-tag green">
+                🛡️ {isGu ? '૭/૧૨ ચકાસાયેલ ખેડૂત' : '7/12 Land Record Verified'}
+              </span>
+            )}
             <span className="cd-trust-tag orange">
-              ⚡ {lang === 'gu' ? 'તાત્કાલિક લોડિંગ ઉપલબ્ધ' : 'Immediate Loading Ready'}
+              ⚡ {isGu ? 'તાત્કાલિક લોડિંગ ઉપલબ્ધ' : 'Immediate Loading Ready'}
             </span>
           </div>
         </div>
@@ -151,24 +350,18 @@ const CropDetailPage = () => {
 
       {/* 2. Main 2-Column Content */}
       <div className="cd-container">
-        
-        {/* LEFT COLUMN: Gallery, Specs & Farmer Info */}
+        {/* LEFT COLUMN */}
         <div className="cd-left-col">
-          
-          {/* Title Area */}
           <div className="cd-title-box">
             <div className="cd-title-row">
-              <h1 className="cd-main-title">
-                {lang === 'gu' ? 'સૌરાષ્ટ્ર શંકર કપાસ' : 'Shankar-6 Cotton (Long Staple)'}
-              </h1>
-              <span className="cd-grade-badge">
-                {lang === 'gu' ? 'GRADE A (ઉત્તમ)' : 'GRADE A (Premium)'}
-              </span>
+              <h1 className="cd-main-title">{cropTitle}</h1>
+              <span className="cd-grade-badge">{translateGrade(crop.grade, lang)}</span>
             </div>
             <div className="cd-lot-id">
-              {lang === 'gu'
-                ? 'લોટ આઈડી: #LOT-KB-9042 • નમૂનો સંગ્રહ: ગોંડલ યાર્ડ માન્યતા'
-                : 'Lot ID: #LOT-KB-9042 • Sample Inspection: Gondal Yard Certified'}
+              {crop.lotId
+                ? `${isGu ? 'લોટ નં.' : 'Lot ID:'} ${formatDigits(crop.lotId, isGu)} • `
+                : ''}
+              📍 {locationLine}
             </div>
           </div>
 
@@ -176,389 +369,293 @@ const CropDetailPage = () => {
           <div className="cd-gallery">
             <div className="cd-gallery__main">
               <img
-                src={photos[activePhotoIdx].src}
-                alt="Crop"
+                src={photos[activePhotoIdx]?.src || fallbackImg}
+                alt={cropTitle}
                 className="cd-gallery__img"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/crops/cotton.jpg';
+                  e.currentTarget.src = fallbackImg;
                 }}
               />
-              <div className="cd-gallery__label">
-                {lang === 'gu' ? photos[activePhotoIdx].labelGu : photos[activePhotoIdx].labelEn}
-              </div>
+              <div className="cd-gallery__label">{photos[activePhotoIdx]?.label}</div>
               <span className="cd-gallery__counter">
-                {activePhotoIdx + 1}/{photos.length} {lang === 'gu' ? 'ફોટા ઉપલબ્ધ' : 'Photos Available'}
+                {formatDigits(`${activePhotoIdx + 1}/${photos.length}`, isGu)}{' '}
+                {isGu ? 'ફોટા' : 'Photos'}
               </span>
             </div>
 
-            <div className="cd-gallery__thumbs">
-              {photos.map((p, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className={`cd-thumb-btn ${activePhotoIdx === idx ? 'active' : ''}`}
-                  onClick={() => setActivePhotoIdx(idx)}
-                >
-                  <img
-                    src={p.src}
-                    alt=""
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/crops/cotton.jpg';
-                    }}
-                  />
-                  <span className="thumb-idx">{idx + 1}</span>
-                </button>
-              ))}
-            </div>
+            {photos.length > 1 && (
+              <div className="cd-gallery__thumbs">
+                {photos.map((p, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`cd-thumb-btn ${activePhotoIdx === idx ? 'active' : ''}`}
+                    onClick={() => setActivePhotoIdx(idx)}
+                  >
+                    <img
+                      src={p.src}
+                      alt=""
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = fallbackImg;
+                      }}
+                    />
+                    <span className="thumb-idx">{formatDigits(idx + 1, isGu)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Technical Specifications (Quality & Lab Report) */}
+          {/* Crop Specifications (Real MongoDB Fields) */}
           <div className="cd-card-section">
             <div className="cd-section-header">
               <div className="cd-section-title">
-                🔬 {lang === 'gu' ? 'ટેકનિકલ સ્પષ્ટીકરણો (Quality & Lab Report)' : 'Quality & Lab Report'}
+                🌾 {isGu ? 'પાકની ગુણવત્તા અને સ્ટોક વિગતો' : 'Crop Quality & Lot Details'}
               </div>
-              <button
-                type="button"
-                className="cd-download-btn"
-                onClick={() => toast.success(lang === 'gu' ? 'લેબ રિપોર્ટ PDF ડાઉનલોડ શરૂ થઈ' : 'Lab report PDF downloaded')}
-              >
-                ⬇ {lang === 'gu' ? 'લેબ રિપોર્ટ PDF' : 'Download Lab PDF'}
-              </button>
             </div>
 
             <div className="cd-specs-grid">
               <div className="cd-spec-tile">
-                <span className="spec-tile-label">{lang === 'gu' ? 'ગ્રેડ રેટિંગ / Grade' : 'Grade Rating'}</span>
-                <span className="spec-tile-val text-green">{lang === 'gu' ? 'Grade A પ્રીમિયમ' : 'Grade A Premium'}</span>
-                <span className="spec-tile-sub">{lang === 'gu' ? 'સુપર વ્હાઇટ કલર' : 'Super White Fiber'}</span>
+                <span className="spec-tile-label">{isGu ? 'ગ્રેડ / Grade' : 'Grade'}</span>
+                <span className="spec-tile-val text-green">{translateGrade(crop.grade, lang)}</span>
+                <span className="spec-tile-sub">
+                  {crop.isOrganic
+                    ? isGu
+                      ? 'ઓર્ગેનિક પદ્ધતિ'
+                      : 'Organic Method'
+                    : isGu
+                    ? 'પ્રમાણિત ગુણવત્તા'
+                    : 'Verified Quality'}
+                </span>
               </div>
 
               <div className="cd-spec-tile">
-                <span className="spec-tile-label">{lang === 'gu' ? 'સ્ટેપલ લંબાઈ / Staple' : 'Staple Length'}</span>
-                <span className="spec-tile-val">{formatDigits('29.5', lang === 'gu')} mm</span>
-                <span className="spec-tile-sub">{lang === 'gu' ? 'સ્પિનિંગ માટે ઉત્તમ' : 'Ideal for High Count Spinning'}</span>
+                <span className="spec-tile-label">{isGu ? 'ઉપલબ્ધ જથ્થો' : 'Available Stock'}</span>
+                <span className="spec-tile-val">
+                  {formatNumber(crop.remainingQuantity ?? crop.quantity ?? 0, isGu)} {unitLabel}
+                </span>
+                <span className="spec-tile-sub">
+                  {formatEquivalentWeights(crop.remainingQuantity ?? crop.quantity ?? 0, crop.quantityUnit || 'quintal', isGu)}
+                </span>
               </div>
 
               <div className="cd-spec-tile">
-                <span className="spec-tile-label">{lang === 'gu' ? 'માઇક્રોનેયર / Micronaire' : 'Micronaire'}</span>
-                <span className="spec-tile-val">{formatDigits('3.8', lang === 'gu')} MIC</span>
-                <span className="spec-tile-sub">{lang === 'gu' ? 'પરફેક્ટ ફાઈબર પરિપક્વતા' : 'Perfect Maturity'}</span>
+                <span className="spec-tile-label">{isGu ? 'ભેજ / Moisture' : 'Moisture'}</span>
+                <span className="spec-tile-val">{formatDigits(crop.moisture || '8%', isGu)}</span>
+                <span className="spec-tile-sub">{isGu ? 'સૂકવણી કરેલ માલ' : 'Field Tested'}</span>
               </div>
 
               <div className="cd-spec-tile">
-                <span className="spec-tile-label">{lang === 'gu' ? 'ભેજ / Moisture' : 'Moisture Content'}</span>
-                <span className="spec-tile-val">{formatDigits('7.2', lang === 'gu')}%</span>
-                <span className="spec-tile-sub">{lang === 'gu' ? `સ્ટાન્ડર્ડ (<${formatDigits('8.5', lang === 'gu')}%) થી ઓછું` : 'Below Standard (<8.5%)'}</span>
-              </div>
-
-              <div className="cd-spec-tile">
-                <span className="spec-tile-label">{lang === 'gu' ? 'કચરો / Trash Content' : 'Trash Content'}</span>
-                <span className="spec-tile-val">&lt; {formatDigits('2.0', lang === 'gu')}%</span>
-                <span className="spec-tile-sub">{lang === 'gu' ? 'નહિવત પાન-ડાખળી' : 'Minimal Foreign Matter'}</span>
-              </div>
-
-              <div className="cd-spec-tile">
-                <span className="spec-tile-label">{lang === 'gu' ? 'તાકાત / Strength (GPT)' : 'Fiber Strength'}</span>
-                <span className="spec-tile-val">{formatDigits('29.2', lang === 'gu')} g/tex</span>
-                <span className="spec-tile-sub">{lang === 'gu' ? 'ઉચ્ચ ટેન્સાઈલ ક્ષમતા' : 'High Tensile Strength'}</span>
+                <span className="spec-tile-label">{isGu ? 'પેકિંગ પ્રકાર' : 'Packaging'}</span>
+                <span className="spec-tile-val">{getPackagingLabel(crop.packagingType, lang)}</span>
+                <span className="spec-tile-sub">{isGu ? 'લોડિંગ માટે તૈયાર' : 'Ready for Dispatch'}</span>
               </div>
             </div>
 
-            <div className="cd-lab-verification-note">
-              <span className="check-icon">✓</span>
-              <span>
-                <strong>{lang === 'gu' ? 'ગોંડલ APMC ટેસ્ટિંગ લેબ રિપોર્ટ જોડવામાં આવેલ:' : 'Gondal APMC Testing Lab Report Attached:'}</strong>{' '}
-                {lang === 'gu'
-                  ? 'નમૂનો તા. ૧૨ ફેબ્રુઆરી ૨૦૨૫ ના રોજ માન્ય APMC લેબોરેટરી નિરીક્ષક શ્રી મનોજભાઈ દ્વારા પ્રમાણિત કરાયેલ છે. ટેસ્ટ સ્લિપ સીરીયલ: #GND-LAB-2025-8841.'
-                  : 'Certified sample tested by approved APMC Lab Quality Inspector Mr. Manojbhai on 12-Feb-2025. Certificate #GND-LAB-2025-8841.'}
-              </span>
-            </div>
+            {(crop.descriptionGu || crop.description) && (
+              <div className="cd-lab-verification-note" style={{ marginTop: 12 }}>
+                <span className="check-icon">📝</span>
+                <span>{isGu ? crop.descriptionGu || crop.description : crop.description}</span>
+              </div>
+            )}
           </div>
 
           {/* Farmer Info & Location */}
           <div className="cd-card-section">
             <div className="cd-section-header">
               <div className="cd-section-title">
-                👨‍🌾 {lang === 'gu' ? 'ખેડૂત માહિતી અને લોકેશન (Farmer & Logistics)' : 'Farmer & Logistics Details'}
+                👨‍🌾 {isGu ? 'ખેડૂત માહિતી અને લોકેશન' : 'Farmer & Pickup Location'}
               </div>
               <span className="cd-verified-pill">
-                ✓ {lang === 'gu' ? 'વેરિફાઇડ પ્રોફાઇલ' : 'Verified Profile'}
+                ✓ {crop.farmer?.verified712 ? (isGu ? '૭/૧૨ વેરિફાઇડ' : '7/12 Verified') : isGu ? 'રજિસ્ટર્ડ' : 'Verified'}
               </span>
             </div>
 
             <div className="cd-farmer-box">
-              <div className="cd-farmer-avatar">{lang === 'gu' ? 'હપ' : 'HP'}</div>
+              <div className="cd-farmer-avatar">{farmerName.charAt(0).toUpperCase()}</div>
               <div className="cd-farmer-details">
-                <h3 className="farmer-name">
-                  {lang === 'gu' ? 'હરસુખભાઈ પટેલ' : 'Harsukhbhai Patel'}
-                </h3>
-                <p className="farmer-badge-text">
-                  ✓ {lang === 'gu' ? '7/12 અને 8-A જમીન વેરિફાઇડ ખેડૂત' : '7/12 & 8-A Land Record Verified Farmer'}
-                </p>
+                <h3 className="farmer-name">{farmerName}</h3>
                 <div className="farmer-location-meta">
+                  <div>📍 {locationLine}</div>
+                  {crop.farmLandmark && (
+                    <div>🏁 {isGu ? `નજીકની નિશાની: ${crop.farmLandmark}` : `Landmark: ${crop.farmLandmark}`}</div>
+                  )}
                   <div>
-                    📍 {lang === 'gu' ? 'ગામ: નવાગઢ, તાલુકો: જેતપુર (રાજકોટ જિલ્લો)' : 'Village: Navagadh, Taluka: Jetpur (Rajkot District)'}
-                  </div>
-                  <div>
-                    🚚 {lang === 'gu' ? 'ગોડાઉનથી હાઇવે અંતર: ૨.૫ કિમી (મોટા ૧૬-વ્હીલર ટ્રક આવી શકે તેવો પાકો રોડ)' : 'Highway Distance: 2.5 km (Paved asphalt road accessible for 16-wheeler trucks)'}
-                  </div>
-                  <div>
-                    ⏱ {lang === 'gu' ? 'પ્લેટફોર્મ સાથે જોડાયેલ: છેલ્લા ૩ વર્ષથી (૪૯ સફળ સોદા)' : 'Member Since: 3 Years (49 Successful Deals)'}
+                    🤝{' '}
+                    {isGu
+                      ? `સફળ સોદા: ${formatNumber(crop.farmer?.dealsCount || 0, true)}`
+                      : `Completed Deals: ${crop.farmer?.dealsCount || 0}`}
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Logistics Info */}
-          <div className="cd-card-section">
-            <div className="cd-section-title">
-              🚚 {lang === 'gu' ? 'લોજિસ્ટિક્સ અને ખેતર પરિવહન સુવિધા (Logistics Info)' : 'Logistics & Farm Transport Facility'}
-            </div>
-
-            <div className="cd-logistics-grid">
-              <div className="cd-logistic-card">
-                <div className="log-icon">🚜</div>
-                <div>
-                  <strong>{lang === 'gu' ? 'લોડિંગ સુવિધા ઉપલબ્ધ' : 'Loading Facility Available'}</strong>
-                  <p>
-                    {lang === 'gu'
-                      ? 'ખેતરના પાકા ગોડાઉન પર ટ્રક/આઇશર સીધા પહોંચવાની વ્યવસ્થા અને મજૂર ઉપલબ્ધ.'
-                      : 'Direct access for trucks/Eichers at farm warehouse with full loading labor available.'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="cd-logistic-card">
-                <div className="log-icon">🚚</div>
-                <div>
-                  <strong>{lang === 'gu' ? 'ટ્રાન્સપોર્ટ સહાયક વ્યવસ્થા' : 'Transport Assistance'}</strong>
-                  <p>
-                    {lang === 'gu'
-                      ? 'ગોંડલ/રાજકોટ યાર્ડ તથા મિલ સુધી ગાડી ભાડે કરવા ખેડૂત દ્વારા સીધો સહયોગ મળશે.'
-                      : 'Direct assistance by farmer to book freight to Gondal/Rajkot mandi or spinning mills.'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="cd-weigh-note">
-              ⚖️ {lang === 'gu'
-                ? 'ખેતર પર આવી રૂબરૂ માલ ચકાસીને તુરંત વજનકાંટો (Weighbridge) કરાવવાની સંપૂર્ણ છૂટ.'
-                : 'Full permission to inspect crop quality at farm and proceed with digital weighbridge weighing.'}
-            </div>
-          </div>
-
         </div>
 
-        {/* RIGHT COLUMN: Transport Calculator & Send Offer Form */}
+        {/* RIGHT COLUMN: Calculator & Offer Form */}
         <div className="cd-right-col">
-          
-          {/* Card 1: Transport & Landed Cost Calculator */}
+          {/* Card 1: Calculator */}
           <div className="cd-card-panel">
             <div className="panel-header-row">
               <div className="panel-title">
-                🧮 {lang === 'gu' ? 'ટ્રાન્સપોર્ટ અને કુલ ખર્ચ કેલ્ક્યુલેટર' : 'Transport & Landed Cost Calculator'}
+                🧮 {isGu ? 'ટ્રાન્સપોર્ટ અને કુલ ખર્ચ કેલ્ક્યુલેટર' : 'Transport & Landed Cost Calculator'}
               </div>
-              <span className="panel-tag">
-                {lang === 'gu' ? 'લાઈવ ગણતરી' : 'Live Calculator'}
-              </span>
+              <span className="panel-tag">{isGu ? 'લાઈવ ગણતરી' : 'Live Calculator'}</span>
             </div>
 
             <div className="panel-rate-box">
               <div>
-                <span className="rate-lbl">
-                  {lang === 'gu' ? 'ખેડૂતનો માંગેલ ભાવ:' : 'Farmer Listed Price:'}
-                </span>
+                <span className="rate-lbl">{isGu ? 'ખેડૂતનો માંગેલ ભાવ:' : 'Farmer Listed Price:'}</span>
                 <div className="rate-main">
-                  {formatPrice(ratePerMan, lang === 'gu')} <span className="rate-unit">{lang === 'gu' ? '/ મણ (૨૦ કિગ્રા)' : '/ 20 kg (Man)'}</span>
+                  {formatPrice(ratePerMan, isGu)}{' '}
+                  <span className="rate-unit">{isGu ? '/ મણ (૨૦ કિગ્રા)' : '/ 20kg'}</span>
                 </div>
               </div>
               <div className="text-right">
-                <span className="rate-lbl">
-                  {lang === 'gu' ? 'ક્વિન્ટલ ભાવ:' : 'Per Quintal:'}
-                </span>
+                <span className="rate-lbl">{isGu ? 'ક્વિન્ટલ ભાવ:' : 'Per Quintal:'}</span>
                 <div className="rate-qtl">
-                  {formatPrice(ratePerQtl, lang === 'gu')} {lang === 'gu' ? '/ ક્વિન્ટલ' : '/ Qtl'}
+                  {formatPrice(ratePerQtl, isGu)} {isGu ? '/ ક્વિન્ટલ' : '/ Qtl'}
                 </div>
               </div>
             </div>
 
-            {/* Volume Selector Slider */}
             <div className="cd-volume-block">
               <div className="volume-label-row">
-                <label>
-                  {lang === 'gu' ? 'ખરીદ જથ્થો (Purchase Volume):' : 'Purchase Quantity:'}
-                </label>
-                <div className="volume-display">
-                  <strong>{formatNumber(volumeQtl, lang === 'gu')}</strong> <span>{lang === 'gu' ? 'ક્વિન્ટલ' : 'Quintal'}</span>
+                <label>{isGu ? 'ખરીદ જથ્થો & એકમ:' : 'Purchase Quantity & Unit:'}</label>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={formatDigits(volumeQty, isGu)}
+                    onChange={(e) => setVolumeQty(cleanNumericInput(e.target.value, true))}
+                    style={{ width: 80, padding: '4px 8px', borderRadius: 6, border: '1px solid #cbd5e1', fontWeight: 700 }}
+                  />
+                  <select
+                    value={volumeUnit}
+                    onChange={(e) => setVolumeUnit(e.target.value)}
+                    style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid #cbd5e1', fontWeight: 600 }}
+                  >
+                    {WEIGHT_UNITS.map((u) => (
+                      <option key={u.value} value={u.value}>
+                        {isGu ? u.labelGu : u.labelEn}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
-
-              <input
-                type="range"
-                min="50"
-                max="1000"
-                step="25"
-                value={volumeQtl}
-                onChange={(e) => setVolumeQtl(Number(e.target.value))}
-                className="cd-slider"
-              />
-
-              <div className="slider-ticks">
-                <span>{formatNumber(50, lang === 'gu')} Qtl</span>
-                <span className="active">{formatNumber(volumeQtl * 5, lang === 'gu')} {lang === 'gu' ? 'મણ સમકક્ષ' : 'Man equiv.'}</span>
-                <span>{formatNumber(1000, lang === 'gu')} Qtl</span>
+              <div className="slider-ticks" style={{ marginTop: 6 }}>
+                <span className="active">
+                  {formatNumber(volumeQtl.toFixed(1), isGu)} {isGu ? 'ક્વિન્ટલ' : 'Qtl'} •{' '}
+                  {formatNumber(volumeMan.toFixed(1), isGu)} {isGu ? 'મણ સમકક્ષ' : '20kg Maunds'}
+                </span>
               </div>
             </div>
 
-            {/* Cost Breakdown Table */}
             <div className="cd-calc-breakdown">
               <div className="breakdown-row">
-                <span>{lang === 'gu' ? 'માલની મૂળ કિંમત (Base Crop Cost):' : 'Base Crop Cost:'}</span>
-                <strong>{formatPrice(baseCost, lang === 'gu')}</strong>
+                <span>{isGu ? 'માલની મૂળ કિંમત:' : 'Base Crop Cost:'}</span>
+                <strong>{formatPrice(baseCost, isGu)}</strong>
               </div>
               <div className="breakdown-row">
-                <span>{lang === 'gu' ? 'અંદાજિત ટ્રક ભાડું (જેતપુર થી ગોંડલ - ૩૫ કિમી):' : 'Estimated Freight (Jetpur to Gondal - 35km):'}</span>
-                <strong>{formatPrice(truckFreight, lang === 'gu')}</strong>
+                <span>{isGu ? 'અંદાજિત ટ્રક ભાડું:' : 'Estimated Freight:'}</span>
+                <strong>{formatPrice(truckFreight, isGu)}</strong>
               </div>
               <div className="breakdown-row">
-                <span>{lang === 'gu' ? 'તોલમાપ અને લેબર ચાર્જિસ (Mandi Weighing & Loading):' : 'Weighbridge & Loading Charges:'}</span>
-                <strong>{formatPrice(mandiWeighing, lang === 'gu')}</strong>
+                <span>{isGu ? 'તોલમાપ અને લેબર:' : 'Weighbridge & Loading:'}</span>
+                <strong>{formatPrice(mandiWeighing, isGu)}</strong>
               </div>
               <div className="breakdown-row">
-                <span>{lang === 'gu' ? 'કિસાનબજાર એસ્ક્રો ફી (0.15%):' : 'Escrow Platform Fee (0.15%):'}</span>
-                <strong>{formatPrice(escrowFee, lang === 'gu')}</strong>
+                <span>{isGu ? `એસ્ક્રો ફી (${formatDigits('0.15', true)}%):` : 'Escrow Fee (0.15%):'}</span>
+                <strong>{formatPrice(escrowFee, isGu)}</strong>
               </div>
 
               <div className="breakdown-total">
                 <div>
-                  <span className="total-lbl">
-                    {lang === 'gu' ? 'કુલ લેન્ડેડ ખર્ચ (TOTAL LANDED COST):' : 'TOTAL LANDED COST:'}
-                  </span>
-                  <div className="total-num">{formatPrice(totalLandedCost, lang === 'gu')}</div>
+                  <span className="total-lbl">{isGu ? 'કુલ અંદાજિત રકમ:' : 'TOTAL EST. VALUE:'}</span>
+                  <div className="total-num">{formatPrice(totalLandedCost, isGu)}</div>
                 </div>
                 <div className="text-right">
-                  <span className="total-lbl">
-                    {lang === 'gu' ? 'અંદાજિત પડતર ભાવ:' : 'Effective Landed Rate:'}
-                  </span>
-                  <div className="landed-rate">{formatPrice(costPerMan, lang === 'gu')} {lang === 'gu' ? '/ મણ' : '/ 20kg'}</div>
+                  <span className="total-lbl">{isGu ? 'પડતર દર:' : 'Effective Rate:'}</span>
+                  <div className="landed-rate">
+                    {formatPrice(costPerMan, isGu)} {isGu ? '/ મણ' : '/ 20kg'}
+                  </div>
                 </div>
               </div>
             </div>
-
-            <p className="cd-calc-note">
-              * {lang === 'gu'
-                ? 'ડિલિવરી સ્થળ અને વાસ્તવિક વજન અનુસાર આખરી રકમમાં નજીવો ફેરફાર થઈ શકે છે.'
-                : 'Final amount may vary slightly based on actual weighbridge slips and delivery destination.'}
-            </p>
           </div>
 
-          {/* Card 2: Send Formal Offer Form */}
+          {/* Card 2: Formal Offer Form */}
           <div className="cd-card-panel">
             <div className="panel-title">
-              💼 {lang === 'gu' ? 'ભાવ પ્રસ્તાવ મોકલો (Send Formal Offer)' : 'Send Formal Price Offer'}
+              💼 {isGu ? 'ભાવ પ્રસ્તાવ મોકલો' : 'Send Formal Price Offer'}
             </div>
             <p className="panel-subtitle">
-              {lang === 'gu' ? 'ખેડૂત સીધો તમારા ઓફરનો રિસ્પોન્સ આપશે' : 'Farmer will respond directly to your quote'}
+              {isGu ? 'ખેડૂત સીધો તમારા ઓફરનો રિસ્પોન્સ આપશે' : 'Farmer will respond directly to your quote'}
             </p>
 
             <form onSubmit={handleSendOffer} className="cd-offer-form">
-              
               <div className="form-group cd-offer-group">
                 <label className="cd-field-label">
-                  💰 {lang === 'gu' ? 'તમારો ઓફર ભાવ દાખલ કરો (Your Offer Price):' : 'Your Offer Price (per 20kg / Man):'}
+                  💰 {isGu ? 'તમારો ઓફર ભાવ (₹ / મણ):' : 'Your Offer Price (₹ / 20kg):'}
                 </label>
-                
-                {/* Modern Unified Offer Price Box */}
+
                 <div className="offer-input-box modern-offer-box">
                   <span className="offer-curr-tag">₹</span>
                   <input
                     type="text"
-                    inputMode="numeric"
-                    value={formatDigits(offerPrice, lang === 'gu')}
-                    onChange={(e) => {
-                      const raw = e.target.value.replace(/[^\d૦-૯]/g, '');
-                      const en = raw.replace(/[૦-૯]/g, (d) => '૦૧૨૩૪૫૬૭૮૯'.indexOf(d).toString());
-                      setOfferPrice(Number(en) || 0);
-                    }}
+                    inputMode="decimal"
+                    value={formatDigits(offerPrice, isGu)}
+                    onChange={(e) => setOfferPrice(cleanNumericInput(e.target.value, true))}
                     className="offer-input modern-offer-input"
-                    style={{
-                      border: 'none',
-                      outline: 'none',
-                      background: 'transparent',
-                      boxShadow: 'none',
-                      WebkitAppearance: 'none',
-                    }}
+                    style={{ border: 'none', outline: 'none', background: 'transparent', boxShadow: 'none' }}
                   />
-                  <span className="offer-unit-tag">
-                    {lang === 'gu' ? 'મણ (૨૦ કિગ્રા)' : '20 kg (Mann)'}
-                  </span>
+                  <span className="offer-unit-tag">{isGu ? 'મણ (૨૦ કિગ્રા)' : '20 kg'}</span>
                 </div>
 
-                {/* Quick 1-Click Adjust Preset Buttons */}
                 <div className="offer-quick-presets">
                   <button
                     type="button"
                     className="offer-preset-btn"
-                    onClick={() => setOfferPrice(p => Math.max(100, p - 20))}
+                    onClick={() => setOfferPrice((p) => Math.max(100, (Number(p) || 0) - 20))}
                   >
-                    - {formatPrice(20, lang === 'gu')}
+                    - {formatPrice(20, isGu)}
                   </button>
                   <button
                     type="button"
                     className="offer-preset-btn"
-                    onClick={() => setOfferPrice(p => Math.max(100, p - 10))}
+                    onClick={() => setOfferPrice((p) => Math.max(100, (Number(p) || 0) - 10))}
                   >
-                    - {formatPrice(10, lang === 'gu')}
+                    - {formatPrice(10, isGu)}
                   </button>
                   <button
                     type="button"
                     className="offer-preset-btn reset-ask"
                     onClick={() => setOfferPrice(ratePerMan)}
                   >
-                    {lang === 'gu' ? 'મૂળ ભાવ:' : 'Ask:'} {formatPrice(ratePerMan, lang === 'gu')}
+                    {isGu ? 'મૂળ ભાવ:' : 'Ask:'} {formatPrice(ratePerMan, isGu)}
                   </button>
                   <button
                     type="button"
                     className="offer-preset-btn"
-                    onClick={() => setOfferPrice(p => p + 10)}
+                    onClick={() => setOfferPrice((p) => (Number(p) || 0) + 10)}
                   >
-                    + {formatPrice(10, lang === 'gu')}
+                    + {formatPrice(10, isGu)}
                   </button>
                   <button
                     type="button"
                     className="offer-preset-btn"
-                    onClick={() => setOfferPrice(p => p + 20)}
+                    onClick={() => setOfferPrice((p) => (Number(p) || 0) + 20)}
                   >
-                    + {formatPrice(20, lang === 'gu')}
+                    + {formatPrice(20, isGu)}
                   </button>
-                </div>
-
-                {/* Diff Comparison Tag */}
-                <div className="offer-diff-row">
-                  <span className="offer-ask-label">
-                    {lang === 'gu' ? 'ખેડૂત માંગેલ દર:' : 'Farmer Listed Price:'}{' '}
-                    <strong>{formatPrice(ratePerMan, lang === 'gu')}</strong>
-                  </span>
-                  <span className={`offer-diff-pill ${offerPrice === ratePerMan ? 'neutral' : offerPrice > ratePerMan ? 'higher' : 'lower'}`}>
-                    {offerPrice === ratePerMan ? (
-                      lang === 'gu' ? '✓ ખેડૂત ભાવ સમકક્ષ' : '✓ Exact ask price'
-                    ) : offerPrice > ratePerMan ? (
-                      `▲ +${formatPrice(offerPrice - ratePerMan, lang === 'gu')} ${lang === 'gu' ? '(ખેડૂત ભાવથી વધુ)' : '(Above ask)'}`
-                    ) : (
-                      `▼ -${formatPrice(ratePerMan - offerPrice, lang === 'gu')} ${lang === 'gu' ? '(ખેડૂત ભાવથી ઓછું)' : '(Below ask)'}`
-                    )}
-                  </span>
                 </div>
               </div>
 
               <div className="form-group cd-date-group">
                 <label className="cd-field-label">
-                  📅 {lang === 'gu' ? 'અપેક્ષિત ડિલિવરી તારીખ (Expected Delivery Date):' : 'Expected Delivery Date:'}
+                  📅 {isGu ? 'અપેક્ષિત ડિલિવરી તારીખ:' : 'Expected Delivery Date:'}
                 </label>
                 <div className="cd-date-wrapper">
                   <input
@@ -566,20 +663,13 @@ const CropDetailPage = () => {
                     value={deliveryDate}
                     onChange={(e) => setDeliveryDate(e.target.value)}
                     className="cd-date-input"
-                    style={{
-                      backgroundColor: '#ffffff',
-                      background: '#ffffff',
-                      color: '#0F2018',
-                      colorScheme: 'light',
-                    }}
+                    style={{ backgroundColor: '#ffffff', color: '#0F2018', colorScheme: 'light' }}
                   />
                 </div>
               </div>
 
               <div className="form-group">
-                <label>
-                  {lang === 'gu' ? 'ડિલિવરી શરત (Delivery Terms):' : 'Delivery Terms:'}
-                </label>
+                <label>{isGu ? 'ડિલિવરી શરત:' : 'Delivery Terms:'}</label>
                 <div className="delivery-radio-group">
                   <label className={`radio-pill ${deliveryTerm === 'farm-gate' ? 'selected' : ''}`}>
                     <input
@@ -589,11 +679,10 @@ const CropDetailPage = () => {
                       onChange={() => setDeliveryTerm('farm-gate')}
                     />
                     <div>
-                      <strong>Farm Gate</strong>
-                      <span>{lang === 'gu' ? 'ખેતરથી સીધો ઉપાડ' : 'Pickup from farm'}</span>
+                      <strong>{isGu ? 'ફાર્મ ગેટ' : 'Farm Gate'}</strong>
+                      <span>{isGu ? 'ખેતરથી સીધો ઉપાડ' : 'Pickup from farm'}</span>
                     </div>
                   </label>
-
                   <label className={`radio-pill ${deliveryTerm === 'mill-gate' ? 'selected' : ''}`}>
                     <input
                       type="radio"
@@ -602,120 +691,75 @@ const CropDetailPage = () => {
                       onChange={() => setDeliveryTerm('mill-gate')}
                     />
                     <div>
-                      <strong>Mill Gate</strong>
-                      <span>{lang === 'gu' ? 'જીનિંગ મિલ પર પહોંચ' : 'Delivered to mill'}</span>
+                      <strong>{isGu ? 'મિલ ગેટ' : 'Mill Gate'}</strong>
+                      <span>{isGu ? 'મિલ પર પહોંચ' : 'Delivered to mill'}</span>
                     </div>
                   </label>
                 </div>
               </div>
 
-              <div className="escrow-terms-box">
-                <span className="escrow-badge">
-                  🛡️ {lang === 'gu' ? 'ચૂકવણી શરત (Escrow Payment Condition):' : 'Payment Terms (Escrow):'}
+              <button type="submit" className="cd-submit-offer-btn" disabled={submittingOffer}>
+                <span>
+                  {submittingOffer
+                    ? isGu
+                      ? 'ઓફર મોકલાય છે...'
+                      : 'Sending Offer...'
+                    : isGu
+                    ? 'ભાવ ઓફર મોકલો'
+                    : 'Make Offer / Submit Quote'}
                 </span>
-                <p>
-                  {lang === 'gu'
-                    ? 'ડિજિટલ વજન સ્લિપ બાદ ૨૪ કલાકમાં RTGS બેંક ટ્રાન્સફર'
-                    : '100% RTGS bank transfer within 24 hours of weighbridge receipt verification.'}
-                </p>
-              </div>
-
-              <button type="submit" className="cd-submit-offer-btn">
-                <span>{lang === 'gu' ? 'ભાવ ઓફર કરો (Make Offer / ભાવતાલ)' : 'Make Offer / Submit Quote'}</span>
                 <span>→</span>
               </button>
 
               <div className="cd-secondary-btns">
-                <button
-                  type="button"
-                  className="cd-sec-btn"
-                  onClick={handleOpenContact}
-                >
-                  💬 {lang === 'gu' ? 'ખેડૂત સાથે સંપર્ક કરો' : 'Contact Farmer'}
+                <button type="button" className="cd-sec-btn" onClick={handleOpenContact}>
+                  💬 {isGu ? 'ખેડૂત સાથે સંપર્ક કરો' : 'Contact Farmer'}
                 </button>
-                <button
-                  type="button"
-                  className="cd-sec-btn"
-                  onClick={() => toast.success(lang === 'gu' ? 'વોચલિસ્ટમાં સેવ થયો' : 'Saved to Watchlist')}
-                >
-                  🔖 {lang === 'gu' ? 'વોચલિસ્ટમાં સેવ' : 'Save Watchlist'}
+                <button type="button" className="cd-sec-btn" onClick={handleSaveWatchlist}>
+                  🔖 {isGu ? 'વોચલિસ્ટમાં સેવ' : 'Save Watchlist'}
                 </button>
               </div>
 
               <div className="cd-whatsapp-share-row">
-                <span>{lang === 'gu' ? 'આ પાક વેપારી મિત્રને મોકલો:' : 'Share listing with colleagues:'}</span>
-                <button
-                  type="button"
-                  className="whatsapp-share-btn"
-                  onClick={handleShareWhatsApp}
-                >
-                  {lang === 'gu' ? 'WhatsApp શેર' : 'WhatsApp Share'}
+                <span>{isGu ? 'આ પાક શેર કરો:' : 'Share listing:'}</span>
+                <button type="button" className="whatsapp-share-btn" onClick={handleShareWhatsApp}>
+                  {isGu ? 'WhatsApp શેર' : 'WhatsApp Share'}
                 </button>
               </div>
-
             </form>
           </div>
-
-        </div>
-
-      </div>
-
-      {/* 3. Bottom Buyer Protection Banner */}
-      <div className="cd-protection-banner">
-        <div className="cd-protection-inner">
-          <div className="prot-left">
-            🛡️ <strong>{lang === 'gu' ? 'કિસાનબજાર વેપારી સુરક્ષા કવચ (Trader Protection)' : 'Trader Buyer Protection Guarantee'}</strong>
-            <span>
-              {lang === 'gu'
-                ? 'ગુણવત્તા મેળ ખાતી ન હોય તો ૧૦૦% એસ્ક્રો રિફંડ ગેરંટી અને તુરંત મધ્યસ્થી સેવા.'
-                : '100% Escrow refund guarantee and immediate mediation if quality does not match certified lab specs.'}
-            </span>
-          </div>
-          <div className="prot-right">
-            <span>{lang === 'gu' ? 'હેલ્પલાઇન: 1800-543-388' : 'Helpline: 1800-543-388'}</span>
-            <Link to="/about" className="prot-link">
-              {lang === 'gu' ? 'નિયમો વાંચો (Terms)' : 'Read Terms'}
-            </Link>
-          </div>
         </div>
       </div>
 
-      {/* 4. Login Modal Overlay matching Page 3 Screenshot */}
+      {/* Real OTP Login Modal for Guests */}
       {showLoginModal && (
         <div className="login-modal-overlay" onClick={() => setShowLoginModal(false)}>
           <div className="login-modal-card" onClick={(e) => e.stopPropagation()}>
-            <button className="login-modal-close" onClick={() => setShowLoginModal(false)}>✕</button>
-
+            <button type="button" className="login-modal-close" onClick={() => setShowLoginModal(false)}>
+              ✕
+            </button>
             <div className="login-modal-icon">📞</div>
-            
             <h2 className="login-modal-title">
-              {lang === 'gu' ? 'ખેડૂતનો નંબર જોવા માટે લૉગિન કરો' : 'Login to Contact Farmer'}
+              {isGu ? 'ઓફર મોકલવા / સંપર્ક કરવા લૉગિન કરો' : 'Login to Send Offer & Contact Farmer'}
             </h2>
-            <p className="login-modal-en">
-              {lang === 'gu' ? '(Login to Contact Farmer)' : 'Direct Farmer Access'}
-            </p>
-
             <p className="login-modal-desc">
-              {lang === 'gu'
-                ? 'હરસુખભાઈ પટેલ સાથે સીધી વાતચીત કરવા આપનો મોબાઇલ નંબર દાખલ કરો.'
-                : 'Enter your mobile number to connect directly with Harsukhbhai Patel.'}
+              {isGu
+                ? `${farmerName} સાથે સીધો સોદો કરવા તમારો ૧૦ અંકનો મોબાઇલ નંબર દાખલ કરો.`
+                : `Enter your 10-digit mobile number to connect directly with ${farmerName}.`}
             </p>
-
             <div className="login-modal-crop-pill">
-              {lang === 'gu' ? 'સૌરાષ્ટ્ર શંકર કપાસ (૩૫૦ ક્વિન્ટલ)' : 'Shankar-6 Cotton (350 Quintal)'} &nbsp;•&nbsp; <strong>{formatPrice(1710, lang === 'gu')}{lang === 'gu' ? '/મણ' : '/20kg'}</strong>
+              {cropTitle} • <strong>{formatPrice(ratePerMan, isGu)}{isGu ? '/મણ' : '/20kg'}</strong>
             </div>
 
             <div className="login-modal-form">
-              <label className="modal-input-label">
-                {lang === 'gu' ? 'મોબાઈલ નંબર (Mobile Number)' : 'Mobile Number'}
-              </label>
+              <label className="modal-input-label">{isGu ? 'મોબાઇલ નંબર' : 'Mobile Number'}</label>
               <div className="modal-phone-input-row">
                 <span className="country-code">+91</span>
                 <input
                   type="tel"
                   maxLength={10}
                   className="modal-phone-input"
-                  placeholder={lang === 'gu' ? 'દસ આંકડાનો મોબાઇલ નંબર (દા.ત. 98765 43210)' : 'Enter 10-digit mobile number'}
+                  placeholder={isGu ? '૧૦ અંકનો નંબર' : '10-digit mobile number'}
                   value={modalMobile}
                   onChange={(e) => setModalMobile(e.target.value.replace(/\D/g, ''))}
                 />
@@ -725,9 +769,10 @@ const CropDetailPage = () => {
                 <button
                   type="button"
                   className="modal-otp-btn"
+                  disabled={otpBusy}
                   onClick={handleModalSendOtp}
                 >
-                  🔒 {lang === 'gu' ? 'OTP મેળવો (Get 6-Digit OTP)' : 'Get 6-Digit OTP'}
+                  🔒 {otpBusy ? '...' : isGu ? 'OTP મેળવો' : 'Get 6-Digit OTP'}
                 </button>
               ) : (
                 <div className="modal-otp-section">
@@ -740,13 +785,11 @@ const CropDetailPage = () => {
                         className="modal-otp-box"
                         value={digit}
                         onChange={(e) => {
-                          const val = e.target.value;
+                          const val = e.target.value.replace(/\D/g, '');
                           const next = [...modalOtp];
                           next[idx] = val;
                           setModalOtp(next);
-                          if (val && idx < 5) {
-                            e.target.nextElementSibling?.focus();
-                          }
+                          if (val && idx < 5) e.target.nextElementSibling?.focus();
                         }}
                       />
                     ))}
@@ -754,17 +797,13 @@ const CropDetailPage = () => {
                   <button
                     type="button"
                     className="modal-otp-btn"
+                    disabled={otpBusy}
                     onClick={handleModalVerifyOtp}
                   >
-                    ✓ {lang === 'gu' ? 'પ્રવેશ કરો (Login)' : 'Verify & Continue'}
+                    ✓ {otpBusy ? '...' : isGu ? 'પ્રવેશ કરો' : 'Verify & Continue'}
                   </button>
                 </div>
               )}
-
-              <div className="modal-trust-note">
-                <p>✓ {lang === 'gu' ? 'કોઈ પાસવર્ડની જરૂર નથી. માત્ર ૧૦ સેકન્ડમાં OTP થી પ્રવેશ કરો.' : 'No password needed. Instant login with 6-digit OTP in 10 seconds.'}</p>
-                <p>{lang === 'gu' ? 'તમારો નંબર સુરક્ષિત છે. માત્ર ચકાસાયેલ એપીએમસી સોદા માટે ઉપયોગ થશે.' : 'Your number is completely secure and verified for APMC trade.'}</p>
-              </div>
 
               <div className="modal-guest-row">
                 <button
@@ -772,15 +811,13 @@ const CropDetailPage = () => {
                   className="modal-guest-link"
                   onClick={() => setShowLoginModal(false)}
                 >
-                  {lang === 'gu' ? 'અત્યારે નહિ, માત્ર વિગતો જોવી છે (Continue browsing as guest)' : 'Continue browsing as guest'}
+                  {isGu ? 'બંધ કરો' : 'Continue browsing as guest'}
                 </button>
               </div>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 };

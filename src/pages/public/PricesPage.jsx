@@ -1,586 +1,1046 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 import { useLanguage } from '../../context/LanguageContext';
+import { getPrices, getPriceHighlights, syncLivePrices } from '../../services/api';
 import { formatNumber, formatPrice, formatDigits } from '../../utils/numberUtils';
-import { GUJARAT_DISTRICTS } from '../../data/gujaratLocations';
+import {
+  GUJARAT_DISTRICTS,
+  getDistrictLabel,
+  getApmcYardLabel,
+} from '../../data/gujaratLocations';
+import {
+  getOfficialDistrictApmcList,
+  normalizeOfficialApmcKey,
+} from '../../data/officialGujaratApmcs';
+import {
+  getApmcCommodityLabel,
+  getApmcVarietyLabel,
+  getApmcGradeLabel,
+} from '../../utils/apmcLocalization';
+import { CROP_GROUPS } from '../../utils/cropConstants';
 import toast from 'react-hot-toast';
 import './PricesPage.css';
 
-const CHART_HISTORY_GU = [
-  { day: '૬ માર્ચ', price: 1640 },
-  { day: '૭ માર્ચ', price: 1660 },
-  { day: '૮ માર્ચ', price: 1650 },
-  { day: '૯ માર્ચ', price: 1680 },
-  { day: '૧૦ માર્ચ', price: 1700 },
-  { day: '૧૧ માર્ચ', price: 1695 },
-  { day: '૧૨ માર્ચ (આજે)', price: 1720 },
-];
-
-const CHART_HISTORY_EN = [
-  { day: '06 Mar', price: 1640 },
-  { day: '07 Mar', price: 1660 },
-  { day: '08 Mar', price: 1650 },
-  { day: '09 Mar', price: 1680 },
-  { day: '10 Mar', price: 1700 },
-  { day: '11 Mar', price: 1695 },
-  { day: '12 Mar (Today)', price: 1720 },
-];
-
-const MANDI_HIGHLIGHTS = [
-  {
-    apmcGu: 'ઊંઝા APMC',
-    apmcEn: 'Unjha APMC',
-    tagGu: '+₹૮૫ તેજી',
-    tagEn: '+₹85 Bullish',
-    tagClass: 'tag-up',
-    titleGu: 'ઊંઝા દેશી જીરૂ',
-    titleEn: 'Unjha Cumin Seeds',
-    priceRangeGu: '₹૫,૪૦૦ - ₹૫,૮૫૦ / મણ',
-    priceRangeEn: '₹5,400 - ₹5,850 / 20kg',
-    arrivalGu: '૧૪,૫૦૦ બોરી',
-    arrivalEn: '14,500 Bags',
-  },
-  {
-    apmcGu: 'રાજકોટ APMC',
-    apmcEn: 'Rajkot APMC',
-    tagGu: '+₹૨૦ સુધારો',
-    tagEn: '+₹20 Gain',
-    tagClass: 'tag-up',
-    titleGu: 'રાજકોટ શંકર કપાસ',
-    titleEn: 'Rajkot Shankar-6 Cotton',
-    priceRangeGu: '₹૧,૬૫૦ - ₹૧,૭૪૦ / મણ',
-    priceRangeEn: '₹1,650 - ₹1,740 / 20kg',
-    arrivalGu: '૩૨,૦૦૦ મણ',
-    arrivalEn: '32,000 Man',
-  },
-  {
-    apmcGu: 'ગોંડલ APMC',
-    apmcEn: 'Gondal APMC',
-    tagGu: 'સ્થિર',
-    tagEn: 'Stable',
-    tagClass: 'tag-neutral',
-    titleGu: 'ગોંડલ મગફળી જી-૨૦',
-    titleEn: 'Gondal Groundnut G-20',
-    priceRangeGu: '₹૧,૩૨૦ - ₹૧,૪૧૦ / મણ',
-    priceRangeEn: '₹1,320 - ₹1,410 / 20kg',
-    arrivalGu: '૧૮,૨૦૦ ગુણી',
-    arrivalEn: '18,200 Bags',
-  },
-];
-
-const DAILY_RATES_DATA = [
-  {
-    id: 1,
-    apmcGu: 'રાજકોટ APMC',
-    apmcEn: 'Rajkot APMC',
-    cropGu: 'કપાસ શંકર-૬ (Shankar-6)',
-    cropEn: 'Cotton Shankar-6',
-    gradeGu: 'Grade A',
-    gradeEn: 'Grade A',
-    gradeClass: 'badge-a',
-    arrivalGu: '32,500 મણ',
-    arrivalEn: '32,500 Man',
-    min: 1550,
-    max: 1740,
-    modal: 1680,
-    trend: '+₹25 (1.5%)',
-    trendUp: true,
-  },
-  {
-    id: 2,
-    apmcGu: 'ઊંઝા APMC',
-    apmcEn: 'Unjha APMC',
-    cropGu: 'જીરૂ સ્પેશિયલ (Machine Clean)',
-    cropEn: 'Cumin (Machine Clean)',
-    gradeGu: 'Grade A+',
-    gradeEn: 'Grade A+',
-    gradeClass: 'badge-aplus',
-    arrivalGu: '14,200 બોરી',
-    arrivalEn: '14,200 Bags',
-    min: 4900,
-    max: 5850,
-    modal: 5450,
-    trend: '+₹70 (1.3%)',
-    trendUp: true,
-  },
-  {
-    id: 3,
-    apmcGu: 'ગોંડલ APMC',
-    apmcEn: 'Gondal APMC',
-    cropGu: 'મગફળી 37 નંબર / G-20',
-    cropEn: 'Groundnut 37 / G-20',
-    gradeGu: 'Grade B',
-    gradeEn: 'Grade B',
-    gradeClass: 'badge-b',
-    arrivalGu: '21,000 ગુણી',
-    arrivalEn: '21,000 Bags',
-    min: 1280,
-    max: 1415,
-    modal: 1340,
-    trend: '-₹10 (-0.7%)',
-    trendUp: false,
-  },
-  {
-    id: 4,
-    apmcGu: 'ડીસા APMC',
-    apmcEn: 'Deesa APMC',
-    cropGu: 'બટાકા દેશી/પુષ્કરાજ',
-    cropEn: 'Potato (Desi/Pushkaraj)',
-    gradeGu: 'Grade C',
-    gradeEn: 'Grade C',
-    gradeClass: 'badge-c',
-    arrivalGu: '45,000 કટ્ટા',
-    arrivalEn: '45,000 Bags',
-    min: 310,
-    max: 425,
-    modal: 380,
-    trend: '0.0%',
-    trendUp: null,
-  },
-  {
-    id: 5,
-    apmcGu: 'અમરેલી APMC',
-    apmcEn: 'Amreli APMC',
-    cropGu: 'સફેદ તલ (White Sesame)',
-    cropEn: 'White Sesame (Export)',
-    gradeGu: 'Grade A',
-    gradeEn: 'Grade A',
-    gradeClass: 'badge-a',
-    arrivalGu: '3,800 ગુણી',
-    arrivalEn: '3,800 Bags',
-    min: 2600,
-    max: 3050,
-    modal: 2900,
-    trend: '+₹45 (1.6%)',
-    trendUp: true,
-  },
-  {
-    id: 6,
-    apmcGu: 'પાટણ APMC',
-    apmcEn: 'Patan APMC',
-    cropGu: 'રાયડો (Mustard Seed)',
-    cropEn: 'Mustard Seeds',
-    gradeGu: 'Grade A',
-    gradeEn: 'Grade A',
-    gradeClass: 'badge-a',
-    arrivalGu: '8,900 બોરી',
-    arrivalEn: '8,900 Bags',
-    min: 1050,
-    max: 1180,
-    modal: 1125,
-    trend: '+₹15 (1.3%)',
-    trendUp: true,
-  },
-  {
-    id: 7,
-    apmcGu: 'જામજોધપુર APMC',
-    apmcEn: 'Jamjodhpur APMC',
-    cropGu: 'ચણા (Chickpeas)',
-    cropEn: 'Chickpeas (Desi Chana)',
-    gradeGu: 'Grade B',
-    gradeEn: 'Grade B',
-    gradeClass: 'badge-b',
-    arrivalGu: '6,500 ગુણી',
-    arrivalEn: '6,500 Bags',
-    min: 1080,
-    max: 1220,
-    modal: 1160,
-    trend: '0.0%',
-    trendUp: null,
-  },
-];
-
-const APMC_OPTIONS = [
-  { gu: 'બધા APMC માર્કેટ યાર્ડ (૩૩ જિલ્લા)', en: 'All APMC Market Yards (33 Districts)' },
-  { gu: 'રાજકોટ માર્કેટ યાર્ડ', en: 'Rajkot APMC' },
-  { gu: 'ઊંઝા ગંજબજાર', en: 'Unjha APMC' },
-  { gu: 'ગોંડલ માર્કેટ યાર્ડ', en: 'Gondal APMC' },
-  ...GUJARAT_DISTRICTS.filter((d) => !['Rajkot', 'Mehsana'].includes(d.district)).map((d) => ({
-    gu: d.apmcGu || `${d.gu} માર્કેટ યાર્ડ`,
-    en: d.apmcEn || `${d.district} APMC`,
-  })),
-  { gu: 'મહેસાણા APMC', en: 'Mehsana APMC' },
-];
-
-const COMMODITY_OPTIONS = [
-  { gu: 'બધા પાક', en: 'All Commodities' },
-  { gu: 'કપાસ (શંકર-૬)', en: 'Cotton (Shankar-6)' },
-  { gu: 'જીરૂ (આબુ રોડ)', en: 'Cumin Seed' },
-  { gu: 'મગફળી (જી-૨૦)', en: 'Groundnut G-20' },
-  { gu: 'બટાકા', en: 'Potato' },
-  { gu: 'સફેદ તલ', en: 'White Sesame' },
-  { gu: 'રાયડો', en: 'Mustard Seeds' },
-  { gu: 'ચણા', en: 'Chickpeas' },
-];
+function normalizeCommodityFilterKey(raw) {
+  const s = String(raw || '')
+    .toLowerCase()
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/[^a-z\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (/cummin|cumin|jeera/.test(s)) return 'cumin';
+  if (/ground\s*nut|groundnut/.test(s)) return 'groundnut';
+  if (/cotton\s*seed/.test(s)) return 'cottonseed';
+  if (/cotton/.test(s)) return 'cotton';
+  if (/bengal\s*gram|chickpea|gram\s*whole/.test(s)) return 'chickpea';
+  if (/green\s*gram|moong|mung/.test(s)) return 'greengram';
+  if (/black\s*gram|urd|urad/.test(s)) return 'blackgram';
+  if (/arhar|tur|red\s*gram|pegeon\s*pea|pigeon\s*pea/.test(s)) return 'tuver';
+  if (/sesamum|sesame|gingelly|til/.test(s)) return 'sesame';
+  if (/soyabean|soybean/.test(s)) return 'soybean';
+  if (/corri?ander\s*seed/.test(s)) return 'corianderseed';
+  if (/corri?ander/.test(s)) return 'corianderleaves';
+  if (/fennel|soanf|variyali/.test(s)) return 'fennel';
+  if (/bajra|pearl\s*millet/.test(s)) return 'bajra';
+  if (/jowar|sorghum/.test(s)) return 'jowar';
+  if (/paddy|rice/.test(s)) return 'rice';
+  if (/bhindi|okra|ladies\s*finger/.test(s)) return 'okra';
+  if (/brinjal/.test(s)) return 'brinjal';
+  if (/bottle\s*gourd/.test(s)) return 'bottlegourd';
+  if (/bitter\s*gourd/.test(s)) return 'bittergourd';
+  if (/ridge\s*guard|ridge\s*gourd/.test(s)) return 'ridgegourd';
+  if (/sponge\s*gourd/.test(s)) return 'spongegourd';
+  if (/snake\s*guard|snake\s*gourd/.test(s)) return 'snakegourd';
+  if (/pointed\s*gourd/.test(s)) return 'pointedgourd';
+  if (/little\s*gourd|ivy\s*gourd/.test(s)) return 'ivygourd';
+  if (/cucumbar|cucumber/.test(s)) return 'cucumber';
+  if (/water\s*melon|watermelon/.test(s)) return 'watermelon';
+  if (/sweet\s*potato/.test(s)) return 'sweetpotato';
+  if (/drumstick/.test(s)) return 'drumstick';
+  if (/dry\s*chilli|dry\s*red\s*chilli/.test(s)) return 'drychilli';
+  if (/green\s*chill?i/.test(s)) return 'greenchilli';
+  if (/ajwan|ajwain/.test(s)) return 'ajwain';
+  if (/garlic/.test(s)) return 'garlic';
+  if (/ginger/.test(s)) return 'ginger';
+  if (/turmeric/.test(s)) return 'turmeric';
+  if (/chikoos|sapota/.test(s)) return 'sapota';
+  if (/seetap[ah]l|custard\s*apple/.test(s)) return 'custardapple';
+  if (/ber\b|jujube/.test(s)) return 'ber';
+  if (/radd?ish/.test(s)) return 'radish';
+  if (/mataki|moth\s*bean/.test(s)) return 'mothbean';
+  if (/kulthi|horse\s*gram/.test(s)) return 'horsegram';
+  if (/cluster\s*beans/.test(s)) return 'guar';
+  if (/guar\s*seed/.test(s)) return 'guarseed';
+  return s.replace(/\s+/g, '');
+}
 
 const PricesPage = () => {
   const { lang } = useLanguage();
   const isGu = lang === 'gu';
-  const [selectedApmc, setSelectedApmc] = useState('રાજકોટ માર્કેટ યાર્ડ');
-  const [selectedCrop, setSelectedCrop] = useState('કપાસ (શંકર-૬)');
-  const [selectedDate, setSelectedDate] = useState('2025-03-12');
+
+  const [selectedDistrict, setSelectedDistrict] = useState('all');
+  const [selectedApmc, setSelectedApmc] = useState('all');
+  const [selectedCommodity, setSelectedCommodity] = useState('all');
+  const [searchText, setSearchText] = useState('');
+  const [selectedDate, setSelectedDate] = useState('');
+  const [unitMode, setUnitMode] = useState('20kg'); // '20kg' (મણ) | 'quintal'
   const [currentPage, setCurrentPage] = useState(1);
 
-  const filteredRates = useMemo(() => {
-    return DAILY_RATES_DATA;
+  const [prices, setPrices] = useState([]);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [availableDistricts, setAvailableDistricts] = useState([]);
+  const [districtCounts, setDistrictCounts] = useState({});
+  const [availableMarkets, setAvailableMarkets] = useState([]);
+  const [marketCounts, setMarketCounts] = useState({});
+  const [availableCommodities, setAvailableCommodities] = useState([]);
+  const [commodityCounts, setCommodityCounts] = useState({});
+  const [latestArrivalDate, setLatestArrivalDate] = useState('');
+  const [highlights, setHighlights] = useState([]);
+  const [chartRows, setChartRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+
+  const fetchRatesData = useCallback(() => {
+    return Promise.all([
+      getPrices({
+        district: selectedDistrict,
+        apmc: selectedApmc,
+        commodity: selectedCommodity,
+        date: selectedDate || undefined,
+        search: searchText.trim() || undefined,
+        page: currentPage,
+        limit: 15,
+      }),
+      getPriceHighlights({
+        district: selectedDistrict,
+        apmc: selectedApmc,
+        commodity: selectedCommodity,
+      }).catch(() => ({ data: {} })),
+    ]);
+  }, [selectedDistrict, selectedApmc, selectedCommodity, selectedDate, searchText, currentPage]);
+
+  const applyRatesPayload = useCallback((listRes, hlRes) => {
+    const d = listRes.data || {};
+    setPrices(Array.isArray(d.prices) ? d.prices : []);
+    setTotalRecords(Number(d.total || 0));
+    setTotalPages(Number(d.pages || 1));
+    if (Array.isArray(d.districts)) setAvailableDistricts(d.districts);
+    if (d.districtCounts && typeof d.districtCounts === 'object') setDistrictCounts(d.districtCounts);
+    if (Array.isArray(d.markets)) setAvailableMarkets(d.markets);
+    if (d.marketCounts && typeof d.marketCounts === 'object') setMarketCounts(d.marketCounts);
+    if (Array.isArray(d.commodities)) setAvailableCommodities(d.commodities);
+    if (d.commodityCounts && typeof d.commodityCounts === 'object') setCommodityCounts(d.commodityCounts);
+    if (d.latestArrivalDate) setLatestArrivalDate(d.latestArrivalDate);
+
+    if (hlRes?.data) {
+      if (Array.isArray(hlRes.data.highlights)) setHighlights(hlRes.data.highlights);
+      if (Array.isArray(hlRes.data.chartRows)) setChartRows(hlRes.data.chartRows);
+    }
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchRatesData()
+      .then(([listRes, hlRes]) => {
+        if (!cancelled) applyRatesPayload(listRes, hlRes);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          toast.error(isGu ? 'લાઈવ APMC ભાવ લોડ કરવામાં ભૂલ થઈ' : 'Failed to load live APMC rates');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchRatesData, applyRatesPayload, isGu]);
+
+  const handleRefreshLive = async () => {
+    try {
+      setSyncing(true);
+      const res = await syncLivePrices();
+      if (res.data?.synced) {
+        toast.success(
+          isGu
+            ? `✅ data.gov.in માંથી ગુજરાતના ${formatNumber(res.data.count, true)} લાઈવ ભાવ અપડેટ થયા!`
+            : `✅ Synced ${res.data.count} live Gujarat APMC records from data.gov.in!`
+        );
+        const [listRes, hlRes] = await fetchRatesData();
+        applyRatesPayload(listRes, hlRes);
+      }
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message || (isGu ? 'લાઈવ સિંક નિષ્ફળ ગયું' : 'Live API sync failed')
+      );
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const toDisplayRate = useCallback(
+    (qtlRate) => {
+      const n = Number(qtlRate || 0);
+      return unitMode === '20kg' ? Math.round(n / 5) : Math.round(n);
+    },
+    [unitMode]
+  );
+
+  const unitTag = unitMode === '20kg' ? (isGu ? '૨૦ કિગ્રા (મણ)' : '20 kg (Man)') : isGu ? '૧૦૦ કિગ્રા (ક્વિન્ટલ)' : '100 kg (Quintal)';
+
+  // Merge all 33 Gujarat districts + any live district returned from data.gov.in with live record count
+  const districtSelectOptions = useMemo(() => {
+    const base = GUJARAT_DISTRICTS.map((d) => {
+      const count = Number(districtCounts[d.district] || 0);
+      const name = isGu ? d.gu : d.district;
+      return {
+        val: d.district,
+        label: count > 0 ? `${name} (${formatNumber(count, isGu)})` : name,
+      };
+    });
+    const seen = new Set(base.map((b) => b.val.toLowerCase()));
+    for (const d of availableDistricts) {
+      if (d && !seen.has(d.toLowerCase())) {
+        seen.add(d.toLowerCase());
+        const count = Number(districtCounts[d] || 0);
+        const name = getDistrictLabel(d, lang);
+        base.push({
+          val: d,
+          label: count > 0 ? `${name} (${formatNumber(count, isGu)})` : name,
+        });
+      }
+    }
+    return base;
+  }, [availableDistricts, districtCounts, isGu, lang]);
+
+  // Official DOAMRF APMC list merged with live data.gov.in markets for the selected district
+  const apmcSelectOptions = useMemo(() => {
+    const scopeDist = selectedDistrict === 'all' ? '' : selectedDistrict;
+    const items = [];
+    const seenKeys = new Set();
+
+    for (const m of availableMarkets) {
+      if (!m) continue;
+      const key = normalizeOfficialApmcKey(m, scopeDist);
+      seenKeys.add(key);
+      const count = Number(marketCounts[m] || 0);
+      const baseName = getApmcYardLabel(m, scopeDist, lang);
+      items.push({
+        val: m,
+        baseName,
+        label: count > 0 ? `${baseName} (${formatNumber(count, isGu)})` : baseName,
+        count,
+        isLive: count > 0,
+      });
+    }
+
+    const catalogDists =
+      selectedDistrict !== 'all' ? [selectedDistrict] : GUJARAT_DISTRICTS.map((d) => d.district);
+
+    for (const dist of catalogDists) {
+      for (const entry of getOfficialDistrictApmcList(dist, lang)) {
+        if (!entry.key || seenKeys.has(entry.key)) continue;
+        seenKeys.add(entry.key);
+        items.push({
+          val: entry.apmc,
+          baseName: entry.label,
+          label: entry.label,
+          count: 0,
+          isLive: false,
+        });
+      }
+    }
+
+    return items;
+  }, [availableMarkets, marketCounts, selectedDistrict, isGu, lang]);
+
+  const liveApmcs = useMemo(() => apmcSelectOptions.filter((m) => m.isLive), [apmcSelectOptions]);
+  const otherOfficialApmcs = useMemo(() => apmcSelectOptions.filter((m) => !m.isLive), [apmcSelectOptions]);
+
+  // Merge live AGMARKNET commodities with full 225+ Gujarat crop catalog
+  const { liveCommodityItems, catalogCommodityGroups, totalCommodityCount } = useMemo(() => {
+    const liveItems = [];
+    const seenKeys = new Set();
+
+    for (const c of availableCommodities) {
+      if (!c) continue;
+      seenKeys.add(normalizeCommodityFilterKey(c));
+      const cnt = Number(commodityCounts[c] || 0);
+      const baseLbl = getApmcCommodityLabel(c, lang);
+      liveItems.push({
+        val: c,
+        label: cnt > 0 ? `${baseLbl} (${formatNumber(cnt, isGu)})` : baseLbl,
+      });
+    }
+
+    const groups = [];
+    let total = liveItems.length;
+    for (const g of CROP_GROUPS) {
+      const items = [];
+      for (const crop of g.crops) {
+        const key = normalizeCommodityFilterKey(crop.nameEn);
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        const queryVal = crop.nameEn.split('(')[0].split('/')[0].trim();
+        items.push({
+          val: queryVal,
+          label: isGu ? crop.nameGu : crop.nameEn,
+        });
+      }
+      if (items.length > 0) {
+        groups.push({
+          key: g.key,
+          groupLabel: isGu ? g.gu : g.en,
+          items,
+        });
+        total += items.length;
+      }
+    }
+
+    return { liveCommodityItems: liveItems, catalogCommodityGroups: groups, totalCommodityCount: total };
+  }, [availableCommodities, commodityCounts, isGu, lang]);
+
+  // Build chart data comparing real APMC modal prices across active yards
+  const { chartData, chartStats } = useMemo(() => {
+    const src = chartRows.length > 0 ? chartRows : prices.slice(0, 10);
+    const points = src.slice(0, 8).map((r) => ({
+      name: `${getApmcYardLabel(r.apmc, r.district, lang).replace(/ APMC/i, '')}`,
+      price: toDisplayRate(r.modalPrice),
+      min: toDisplayRate(r.minPrice || r.modalPrice),
+      max: toDisplayRate(r.maxPrice || r.modalPrice),
+      commodity: getApmcCommodityLabel(r.commodity, lang),
+    }));
+    if (points.length === 0) {
+      return { chartData: [], chartStats: { high: 0, low: 0, avg: 0 } };
+    }
+    const maxVal = Math.max(...points.map((p) => p.max || p.price));
+    const minVal = Math.min(...points.map((p) => p.min || p.price));
+    const avgVal = Math.round(points.reduce((s, p) => s + p.price, 0) / points.length);
+    return {
+      chartData: points,
+      chartStats: { high: maxVal, low: minVal, avg: avgVal },
+    };
+  }, [chartRows, prices, lang, toDisplayRate]);
+
   const handleShare = () => {
-    const text = encodeURIComponent(
-      lang === 'gu'
-        ? 'ગુજરાત APMC લાઈવ બજાર ભાવ જુઓ કિસાન બજાર પર: ' + window.location.href
-        : 'View Live Gujarat APMC Mandi Rates on KisanBazaar: ' + window.location.href
-    );
-    window.open(`https://wa.me/?text=${text}`, '_blank');
+    const top = prices[0];
+    const msgText = top
+      ? isGu
+        ? `ગુજરાત APMC લાઈવ ભાવ (${formatDigits(latestArrivalDate || 'આજે', true)}): ${getApmcYardLabel(top.apmc, top.district, 'gu')} - ${getApmcCommodityLabel(top.commodity, 'gu')} ${formatPrice(toDisplayRate(top.minPrice), true)} થી ${formatPrice(toDisplayRate(top.maxPrice), true)} / ${unitTag} • જુઓ: ${window.location.href}`
+        : `Gujarat Live APMC Rate (${latestArrivalDate || 'Today'}): ${top.apmc} - ${top.commodity} ${formatPrice(toDisplayRate(top.minPrice), false)} - ${formatPrice(toDisplayRate(top.maxPrice), false)} per ${unitTag} • ${window.location.href}`
+      : isGu
+      ? `ગુજરાત APMC લાઈવ બજાર ભાવ જુઓ કિસાન બજાર પર: ${window.location.href}`
+      : `View Live Gujarat APMC Mandi Rates on KisanBazaar: ${window.location.href}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msgText)}`, '_blank', 'noopener,noreferrer');
   };
 
-  const handleExport = () => {
-    toast.success(
-      lang === 'gu'
-        ? 'APMC ભાવ શીટ PDF / Excel સફળતાપૂર્વક ડાઉનલોડ થઈ'
-        : 'APMC Rate Sheet exported successfully (PDF / Excel)'
-    );
+  const handleExportCsv = () => {
+    if (prices.length === 0) {
+      toast.error(isGu ? 'એક્સપોર્ટ કરવા માટે કોઈ ડેટા નથી' : 'No price rows to export');
+      return;
+    }
+    const header = isGu
+      ? `જિલ્લો,APMC યાર્ડ,પાક,જાત,ગુણવત્તા,તારીખ,ન્યૂનતમ ભાવ (${unitTag}),મહત્તમ ભાવ (${unitTag}),મોડલ સરેરાશ ભાવ (${unitTag})\n`
+      : `District,APMC Market,Commodity,Variety,Grade,Arrival Date,Min (${unitTag}),Max (${unitTag}),Modal (${unitTag})\n`;
+    const rows = prices
+      .map((r) =>
+        [
+          `"${getDistrictLabel(r.district, lang) || ''}"`,
+          `"${getApmcYardLabel(r.apmc, r.district, lang) || ''}"`,
+          `"${getApmcCommodityLabel(r.commodity, lang) || ''}"`,
+          `"${getApmcVarietyLabel(r.variety, r.commodity, lang) || ''}"`,
+          `"${getApmcGradeLabel(r.grade, lang) || ''}"`,
+          `"${formatDigits(r.arrivalDateStr || '', isGu)}"`,
+          `"${formatDigits(toDisplayRate(r.minPrice || r.modalPrice), isGu)}"`,
+          `"${formatDigits(toDisplayRate(r.maxPrice || r.modalPrice), isGu)}"`,
+          `"${formatDigits(toDisplayRate(r.modalPrice), isGu)}"`,
+        ].join(',')
+      )
+      .join('\n');
+
+    const blob = new Blob([`\uFEFF${header}${rows}`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Gujarat_APMC_Rates_${latestArrivalDate.replace(/\//g, '-') || 'Live'}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success(isGu ? 'APMC લાઈવ ભાવ CSV / Excel શીટ ડાઉનલોડ થઈ!' : 'APMC Live Rate Sheet downloaded (CSV/Excel)!');
   };
 
-  const chartData = lang === 'gu' ? CHART_HISTORY_GU : CHART_HISTORY_EN;
+  const handleResetFilters = () => {
+    setSelectedDistrict('all');
+    setSelectedApmc('all');
+    setSelectedCommodity('all');
+    setSelectedDate('');
+    setSearchText('');
+    setCurrentPage(1);
+  };
 
   return (
     <div className="prices-pdf1-wrapper">
-      
-      {/* 1. Header Area with Share & Export */}
+      {/* 1. Header Area */}
       <div className="pp-header-section">
         <div className="pp-header-inner">
           <div>
             <div className="pp-badge">
-              ● {lang === 'gu' ? 'ગુજરાત રાજ્ય કૃષિ બજાર બોર્ડ માન્ય ડેટા' : 'Gujarat State Agricultural Marketing Board Official Data'}
+              ●{' '}
+              {isGu
+                ? `ભારત સરકાર AGMARKNET / data.gov.in સત્તાવાર લાઈવ ડેટા${latestArrivalDate ? ` (${formatDigits(latestArrivalDate, true)})` : ''}`
+                : `Official Govt of India AGMARKNET / data.gov.in Live Feed${latestArrivalDate ? ` (${latestArrivalDate})` : ''}`}
             </div>
             <h1 className="pp-main-heading">
-              {lang === 'gu'
-                ? 'ગુજરાત APMC લાઈવ બજાર ભાવ (Gujarat Live Mandi Rates)'
+              {selectedDistrict !== 'all'
+                ? isGu
+                  ? `${getDistrictLabel(selectedDistrict, 'gu')} જિલ્લાના APMC લાઈવ બજાર ભાવ`
+                  : `${getDistrictLabel(selectedDistrict, 'en')} District APMC Live Rates`
+                : isGu
+                ? 'ગુજરાત APMC લાઈવ બજાર ભાવ'
                 : 'Gujarat APMC Live Mandi Rates'}
             </h1>
             <p className="pp-sub-heading">
-              {lang === 'gu'
-                ? 'રાજકોટ, ઊંઝા, ગોંડલ, ડીસા, અમરેલી સહિત તમામ મુખ્ય માર્કેટ યાર્ડના રોજેરોજના સચોટ લાઈવ ભાવ'
-                : 'Real-time daily mandi prices across Rajkot, Unjha, Gondal, Deesa, Amreli and all major market yards'}
+              {selectedDistrict !== 'all'
+                ? isGu
+                  ? `${getDistrictLabel(selectedDistrict, 'gu')} જિલ્લાના ${formatNumber(availableMarkets.length, true)} APMC યાર્ડ • ${formatNumber(availableCommodities.length, true)} પાકના કુલ ${formatNumber(totalRecords, true)} લાઈવ ભાવ`
+                  : `${getDistrictLabel(selectedDistrict, 'en')} District — ${availableMarkets.length} APMC yards • ${totalRecords} live rates across ${availableCommodities.length} commodities`
+                : isGu
+                ? `ગુજરાતના ૩૩ જિલ્લા અને ${formatNumber(availableMarkets.length, true)} APMC યાર્ડના ${formatNumber(availableCommodities.length, true)}+ પાકના રોજેરોજના સાચા ભાવ`
+                : `Daily real-time mandi rates across 33 Gujarat districts, ${availableMarkets.length} APMC yards & ${availableCommodities.length}+ commodities`}
             </p>
           </div>
 
           <div className="pp-header-actions">
-            <button type="button" className="pp-btn-wa" onClick={handleShare}>
-              💬 {lang === 'gu' ? 'WhatsApp શેર' : 'WhatsApp Share'}
+            <button
+              type="button"
+              className="pp-btn-export"
+              disabled={syncing}
+              onClick={handleRefreshLive}
+            >
+              🔄 {syncing ? (isGu ? 'અપડેટ થાય છે...' : 'Syncing...') : isGu ? 'લાઈવ અપડેટ' : 'Refresh Live'}
             </button>
-            <button type="button" className="pp-btn-export" onClick={handleExport}>
-              ⬇ PDF / Excel
+            <button type="button" className="pp-btn-wa" onClick={handleShare}>
+              💬 {isGu ? 'WhatsApp શેર' : 'WhatsApp Share'}
+            </button>
+            <button type="button" className="pp-btn-export" onClick={handleExportCsv}>
+              ⬇ {isGu ? 'એક્સેલ / CSV ડાઉનલોડ' : 'Excel / CSV'}
             </button>
           </div>
         </div>
       </div>
 
       <div className="pp-container">
-        
-        {/* 2. Filter Bar Card */}
-        <div className="pp-filter-card">
+        {/* 2. Real Live Filter Bar */}
+        <div className="pp-filter-card" style={{ flexWrap: 'wrap' }}>
           <div className="pp-filter-col">
             <label className="pp-filter-label">
-              {lang === 'gu' ? 'APMC માર્કેટ યાર્ડ સિલેક્ટર:' : 'Select APMC Yard:'}
+              {isGu ? 'જિલ્લો પસંદ કરો (૩૩ જિલ્લા):' : 'Select District (33):'}
             </label>
+            <select
+              className="pp-select"
+              value={selectedDistrict}
+              onChange={(e) => {
+                setSelectedDistrict(e.target.value);
+                setSelectedApmc('all');
+                setSelectedCommodity('all');
+                setCurrentPage(1);
+              }}
+            >
+              <option value="all">{isGu ? 'બધા ગુજરાત જિલ્લા (૩૩)' : 'All Gujarat Districts (33)'}</option>
+              {districtSelectOptions.map((d) => (
+                <option key={d.val} value={d.val}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="pp-filter-col">
+            <label className="pp-filter-label">{isGu ? 'APMC માર્કેટ યાર્ડ:' : 'Select APMC Yard:'}</label>
             <select
               className="pp-select"
               value={selectedApmc}
-              onChange={(e) => setSelectedApmc(e.target.value)}
+              onChange={(e) => {
+                setSelectedApmc(e.target.value);
+                setSelectedCommodity('all');
+                setCurrentPage(1);
+              }}
             >
-              {APMC_OPTIONS.map((a, i) => (
-                <option key={i} value={a.gu}>
-                  {lang === 'gu' ? a.gu : a.en}
-                </option>
-              ))}
+              <option value="all">
+                {isGu
+                  ? `બધા APMC યાર્ડ (${formatNumber(apmcSelectOptions.length, true)})`
+                  : `All APMC Yards (${apmcSelectOptions.length})`}
+              </option>
+              {liveApmcs.length > 0 && (
+                <optgroup
+                  label={
+                    isGu
+                      ? `✅ આજના લાઈવ ભાવ ઉપલબ્ધ (${formatNumber(liveApmcs.length, true)})`
+                      : `✅ Live Rates Today (${liveApmcs.length})`
+                  }
+                >
+                  {liveApmcs.map((m) => (
+                    <option key={m.val} value={m.val}>
+                      {m.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {otherOfficialApmcs.length > 0 && (
+                <optgroup
+                  label={
+                    isGu
+                      ? `🏛️ ગુજરાતના અન્ય અધિકૃત યાર્ડ (${formatNumber(otherOfficialApmcs.length, true)})`
+                      : `🏛️ Other Official DOAMRF APMCs (${otherOfficialApmcs.length})`
+                  }
+                >
+                  {otherOfficialApmcs.map((m) => (
+                    <option key={m.val} value={m.val}>
+                      {m.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </select>
           </div>
 
           <div className="pp-filter-col">
-            <label className="pp-filter-label">
-              {lang === 'gu' ? 'પાક પસંદ કરો (Commodity):' : 'Select Commodity:'}
-            </label>
+            <label className="pp-filter-label">{isGu ? 'પાક પસંદ કરો:' : 'Select Commodity:'}</label>
             <select
               className="pp-select"
-              value={selectedCrop}
-              onChange={(e) => setSelectedCrop(e.target.value)}
+              value={selectedCommodity}
+              onChange={(e) => {
+                setSelectedCommodity(e.target.value);
+                setCurrentPage(1);
+              }}
             >
-              {COMMODITY_OPTIONS.map((c, i) => (
-                <option key={i} value={c.gu}>
-                  {lang === 'gu' ? c.gu : c.en}
-                </option>
+              <option value="all">
+                {isGu
+                  ? `બધા પાક (${formatNumber(totalCommodityCount, true)})`
+                  : `All Commodities (${totalCommodityCount})`}
+              </option>
+              {liveCommodityItems.length > 0 && (
+                <optgroup
+                  label={
+                    isGu
+                      ? `✅ આજના લાઈવ APMC ભાવ (${formatNumber(liveCommodityItems.length, true)})`
+                      : `✅ Live APMC Rates Today (${liveCommodityItems.length})`
+                  }
+                >
+                  {liveCommodityItems.map((c) => (
+                    <option key={c.val} value={c.val}>
+                      {c.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {catalogCommodityGroups.map((grp) => (
+                <optgroup key={grp.key} label={grp.groupLabel}>
+                  {grp.items.map((c) => (
+                    <option key={`${grp.key}-${c.val}`} value={c.val}>
+                      {c.label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
 
           <div className="pp-filter-col">
-            <label className="pp-filter-label">
-              {lang === 'gu' ? 'તારીખ પસંદગી (Date):' : 'Select Date:'}
-            </label>
+            <label className="pp-filter-label">{isGu ? 'શોધ (યાર્ડ / પાક):' : 'Search Yard / Crop:'}</label>
+            <input
+              type="text"
+              className="pp-date-input"
+              placeholder={isGu ? 'દા.ત. રાજકોટ, ઊંઝા, કપાસ...' : 'e.g. Jasdan, Unjha, Cotton...'}
+              value={searchText}
+              onChange={(e) => {
+                setSearchText(e.target.value);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+
+          <div className="pp-filter-col">
+            <label className="pp-filter-label">{isGu ? 'તારીખ (વૈકલ્પિક):' : 'Date (Optional):'}</label>
             <input
               type="date"
               className="pp-date-input"
               value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              onChange={(e) => {
+                setSelectedDate(e.target.value);
+                setCurrentPage(1);
+              }}
             />
           </div>
 
-          <button
-            type="button"
-            className="pp-filter-submit-btn"
-            onClick={() => toast.success(lang === 'gu' ? 'ભાવ ફિલ્ટર અપડેટ થયા!' : 'Filters applied!')}
-          >
-            🔍 {lang === 'gu' ? 'ભાવ ફિલ્ટર કરો' : 'Filter Rates'}
+          <button type="button" className="pp-filter-submit-btn" onClick={handleResetFilters}>
+            ↺ {isGu ? 'ફિલ્ટર સાફ' : 'Reset'}
           </button>
         </div>
 
-        {/* 3. Daily Mandi Rate Sheet (Table) */}
+        {/* Complete APMC Yards strip for the selected district */}
+        {selectedDistrict !== 'all' && apmcSelectOptions.length > 0 && (
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
+              borderRadius: 12,
+              padding: '12px 16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: '#1e293b' }}>
+                🏛️{' '}
+                {isGu
+                  ? `${getDistrictLabel(selectedDistrict, 'gu')} જિલ્લાના બધા APMC યાર્ડ (${formatNumber(apmcSelectOptions.length, true)}) — લાઈવ સક્રિય: ${formatNumber(availableMarkets.length, true)}`
+                  : `All APMC Yards in ${getDistrictLabel(selectedDistrict, 'en')} (${apmcSelectOptions.length} total • ${availableMarkets.length} live today)`}
+              </span>
+              {selectedApmc !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedApmc('all');
+                    setCurrentPage(1);
+                  }}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: '#15803d',
+                    fontWeight: 700,
+                    fontSize: 12.5,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {isGu ? 'બધા યાર્ડ બતાવો' : 'Show All Yards'}
+                </button>
+              )}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {apmcSelectOptions.map((m) => {
+                const isActive = selectedApmc === m.val;
+                return (
+                  <button
+                    key={m.val}
+                    type="button"
+                    onClick={() => {
+                      setSelectedApmc(isActive ? 'all' : m.val);
+                      setSelectedCommodity('all');
+                      setCurrentPage(1);
+                    }}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: 999,
+                      fontSize: 12.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      border: isActive
+                        ? '1px solid #15803d'
+                        : m.isLive
+                        ? '1px solid #bbf7d0'
+                        : '1px solid #e2e8f0',
+                      background: isActive ? '#15803d' : m.isLive ? '#f0fdf4' : '#f8fafc',
+                      color: isActive ? '#ffffff' : m.isLive ? '#166534' : '#64748b',
+                    }}
+                  >
+                    {m.baseName}
+                    {m.isLive ? ` (${formatNumber(m.count, isGu)})` : ''}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 3. Daily Mandi Rate Sheet Table */}
         <div className="pp-table-card">
-          <div className="pp-table-header-row">
+          <div className="pp-table-header-row" style={{ flexWrap: 'wrap', gap: 12 }}>
             <div>
               <h2 className="pp-table-title">
-                {isGu
-                  ? 'દૈનિક મંડી ભાવ પત્રક'
-                  : 'APMC Daily Rate Sheet'}
+                {isGu ? 'દૈનિક મંડી ભાવ પત્રક (AGMARKNET લાઈવ)' : 'APMC Daily Rate Sheet (AGMARKNET Live)'}
               </h2>
               <span className="pp-table-sub">
                 {isGu
-                  ? 'તમામ ભાવ ૨૦ કિલોગ્રામ (૧ મણ) દીઠ દર્શાવેલ છે. માર્કેટ યાર્ડ સત્તાવાર અહેવાલ મુજબ.'
-                  : 'All rates are per 20 kg (1 Man). Verified as per official APMC yard bulletins.'}
+                  ? `બધા ભાવ ${unitTag} દીઠ દર્શાવેલ છે • સરકારી ડેટાબેઝ મુજબ (${formatNumber(totalRecords, true)} પરિણામો)`
+                  : `All rates displayed per ${unitTag} • Live Govt Bulletin (${totalRecords} records)`}
               </span>
             </div>
 
-            <span className="pp-verified-tag">
-              {isGu ? '✓ ૭/૧૨ અને APMC માન્ય' : '✓ 7/12 & APMC Verified'}
-            </span>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setUnitMode('20kg')}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 8,
+                  border: '1px solid #cbd5e1',
+                  fontWeight: 700,
+                  fontSize: 12.5,
+                  cursor: 'pointer',
+                  background: unitMode === '20kg' ? '#15803d' : '#f8fafc',
+                  color: unitMode === '20kg' ? '#fff' : '#334155',
+                }}
+              >
+                {isGu ? '₹ / ૨૦ કિગ્રા (મણ)' : '₹ / 20kg (Man)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setUnitMode('quintal')}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 8,
+                  border: '1px solid #cbd5e1',
+                  fontWeight: 700,
+                  fontSize: 12.5,
+                  cursor: 'pointer',
+                  background: unitMode === 'quintal' ? '#15803d' : '#f8fafc',
+                  color: unitMode === 'quintal' ? '#fff' : '#334155',
+                }}
+              >
+                {isGu ? '₹ / ક્વિન્ટલ (૧૦૦ કિગ્રા)' : '₹ / Quintal (100kg)'}
+              </button>
+              <span className="pp-verified-tag">
+                {isGu ? '✓ data.gov.in લાઈવ' : '✓ data.gov.in Verified'}
+              </span>
+            </div>
           </div>
 
           <div className="pp-table-wrap">
             <table className="pp-rates-table">
               <thead>
                 <tr>
-                  <th>{isGu ? 'માર્કેટ યાર્ડ' : 'APMC Yard'}</th>
-                  <th>{isGu ? 'પાકનું નામ' : 'Crop Variety'}</th>
-                  <th>{isGu ? 'દૈનિક આવક' : 'Daily Arrival'}</th>
+                  <th>{isGu ? 'માર્કેટ યાર્ડ & જિલ્લો' : 'APMC Yard & District'}</th>
+                  <th>{isGu ? 'પાક અને જાત' : 'Crop & Variety'}</th>
+                  <th>{isGu ? 'તારીખ' : 'Arrival Date'}</th>
                   <th>{isGu ? 'ન્યૂનતમ ભાવ' : 'Min Rate'}</th>
                   <th>{isGu ? 'મહત્તમ ભાવ' : 'Max Rate'}</th>
                   <th>{isGu ? 'સરેરાશ મોડલ ભાવ' : 'Modal Avg'}</th>
-                  <th>{isGu ? '૨૪ કલાક ટ્રેન્ડ' : '24h Trend'}</th>
-                  <th>{isGu ? 'વિગત' : 'Action'}</th>
+                  <th>{isGu ? 'ટ્રેન્ડ' : 'Trend'}</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredRates.map((r) => (
-                  <tr key={r.id}>
-                    <td className="cell-apmc">
-                      🏢 {isGu ? r.apmcGu : r.apmcEn}
-                    </td>
-                    <td className="cell-crop">
-                      <div className="crop-title-bold">{isGu ? r.cropGu : r.cropEn}</div>
-                      <span className={`grade-tag ${r.gradeClass}`}>{isGu ? r.gradeGu : r.gradeEn}</span>
-                    </td>
-                    <td className="cell-arrival">
-                      {isGu ? r.arrivalGu : r.arrivalEn}
-                    </td>
-                    <td className="cell-price">
-                      {formatPrice(r.min, isGu)}
-                    </td>
-                    <td className="cell-price">
-                      {formatPrice(r.max, isGu)}
-                    </td>
-                    <td className="cell-modal">
-                      {formatPrice(r.modal, isGu)}
-                    </td>
-                    <td className="cell-trend">
-                      <span className={`trend-badge ${r.trendUp === true ? 'up' : r.trendUp === false ? 'down' : 'neutral'}`}>
-                        {r.trendUp === true ? '▲ ' : r.trendUp === false ? '▼ ' : '▬ '}
-                        {formatDigits(r.trend, isGu)}
-                      </span>
-                    </td>
-                    <td>
-                      <Link to="/listings" className="pp-row-link" title={lang === 'gu' ? 'પાક જુઓ' : 'View Listings'}>
-                        📈
-                      </Link>
+                {loading ? (
+                  <tr>
+                    <td colSpan={7} style={{ textAlign: 'center', padding: 32, color: '#64748b', fontWeight: 600 }}>
+                      {isGu ? 'ગુજરાત APMC ના લાઈવ ભાવ લોડ થઈ રહ્યા છે...' : 'Loading live Gujarat APMC prices...'}
                     </td>
                   </tr>
-                ))}
+                ) : prices.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} style={{ textAlign: 'center', padding: 32, color: '#64748b' }}>
+                      <div style={{ marginBottom: 12, fontWeight: 600 }}>
+                        {selectedCommodity !== 'all'
+                          ? isGu
+                            ? `"${getApmcCommodityLabel(selectedCommodity, 'gu')}" પાક માટે આજની (${formatDigits(latestArrivalDate || 'આજે', true)}) સરકારી data.gov.in યાદીમાં કોઈ લાઈવ હરાજી નોંધાયેલ નથી — ખેડૂત લિસ્ટિંગ બજારમાં આ પાક જોઈ શકો છો.`
+                            : `No live APMC arrivals reported for "${getApmcCommodityLabel(selectedCommodity, 'en')}" on ${latestArrivalDate || 'today'}'s data.gov.in bulletin.`
+                          : selectedApmc !== 'all'
+                          ? isGu
+                            ? `${getApmcYardLabel(selectedApmc, selectedDistrict === 'all' ? '' : selectedDistrict, 'gu')} માટે આજની (${formatDigits(latestArrivalDate || 'આજે', true)}) સરકારી data.gov.in યાદીમાં હજુ હરાજીના ભાવ અપલોડ થયા નથી.`
+                            : `No live auction arrivals uploaded yet for ${getApmcYardLabel(selectedApmc, selectedDistrict === 'all' ? '' : selectedDistrict, 'en')} on ${latestArrivalDate || 'today'}'s data.gov.in feed.`
+                          : selectedDistrict !== 'all'
+                          ? isGu
+                            ? `${getDistrictLabel(selectedDistrict, 'gu')} જિલ્લામાં આજની સરકારી AGMARKNET યાદીમાં કોઈ હરાજી નોંધાયેલ નથી (${formatDigits(latestArrivalDate || 'આજે', true)}).`
+                            : `No auction arrivals reported on today's official AGMARKNET feed for ${getDistrictLabel(selectedDistrict, 'en')} (${latestArrivalDate || 'Today'}).`
+                          : isGu
+                          ? 'આ ફિલ્ટર માટે કોઈ મંડી ભાવ મળ્યા નથી — "ફિલ્ટર સાફ" અથવા "લાઈવ અપડેટ" દબાવો.'
+                          : 'No APMC rate records match these filters — try Reset or Refresh Live.'}
+                      </div>
+                      <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                        {selectedApmc !== 'all' && selectedDistrict !== 'all' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedApmc('all');
+                              setCurrentPage(1);
+                            }}
+                            style={{
+                              padding: '8px 16px',
+                              borderRadius: 8,
+                              border: '1px solid #15803d',
+                              background: '#f0fdf4',
+                              color: '#166534',
+                              fontWeight: 700,
+                              fontSize: 13,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {isGu
+                              ? `${getDistrictLabel(selectedDistrict, 'gu')} ના બધા સક્રિય યાર્ડ જુઓ`
+                              : `View All Live Yards in ${getDistrictLabel(selectedDistrict, 'en')}`}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleResetFilters}
+                          style={{
+                            padding: '8px 16px',
+                            borderRadius: 8,
+                            border: 'none',
+                            background: '#15803d',
+                            color: '#fff',
+                            fontWeight: 700,
+                            fontSize: 13,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ↺ {isGu ? 'બધા ગુજરાત જિલ્લા જુઓ' : 'Show All Gujarat Districts'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  prices.map((r) => {
+                    const isUp = r.trend === 'up';
+                    const isDown = r.trend === 'down';
+                    const pct = r.trendPercent
+                      ? `${r.trendPercent > 0 ? '+' : ''}${formatDigits(r.trendPercent, isGu)}%`
+                      : isGu
+                      ? 'સ્થિર'
+                      : 'Live';
+                    const varietyLabel = getApmcVarietyLabel(r.variety, r.commodity, lang);
+                    const gradeLabel = getApmcGradeLabel(r.grade, lang);
+
+                    return (
+                      <tr key={r._id}>
+                        <td className="cell-apmc">
+                          <div>🏢 {getApmcYardLabel(r.apmc, r.district, lang)}</div>
+                          <small style={{ color: '#64748b', fontSize: 11.5 }}>
+                            {getDistrictLabel(r.district, lang)}
+                          </small>
+                        </td>
+                        <td className="cell-crop">
+                          <div className="crop-title-bold">{getApmcCommodityLabel(r.commodity, lang)}</div>
+                          <span className="grade-tag badge-a">
+                            {varietyLabel ? `${varietyLabel} • ` : ''}
+                            {gradeLabel}
+                          </span>
+                        </td>
+                        <td className="cell-arrival">
+                          {formatDigits(r.arrivalDateStr || new Date(r.date).toLocaleDateString('en-IN'), isGu)}
+                        </td>
+                        <td className="cell-price">{formatPrice(toDisplayRate(r.minPrice || r.modalPrice), isGu)}</td>
+                        <td className="cell-price">{formatPrice(toDisplayRate(r.maxPrice || r.modalPrice), isGu)}</td>
+                        <td className="cell-modal">{formatPrice(toDisplayRate(r.modalPrice), isGu)}</td>
+                        <td className="cell-trend">
+                          <span className={`trend-badge ${isUp ? 'up' : isDown ? 'down' : 'neutral'}`}>
+                            {isUp ? '▲ ' : isDown ? '▼ ' : '● '}
+                            {pct}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
 
-          {/* Table Bottom Meta & Pagination */}
+          {/* Real Dynamic Pagination */}
           <div className="pp-table-footer">
             <div className="pp-table-summary">
-              {lang === 'gu'
-                ? 'કુલ ૨૬ મુખ્ય પાક પૈકી ૭ દર્શાવેલ છે • રાજ્યભરની ૧૫૦+ APMC કાર્યરત'
-                : 'Showing 7 of 26 major crops • 150+ APMCs active across Gujarat'}
+              {isGu
+                ? `કુલ ${formatNumber(totalRecords, true)} લાઈવ રેકોર્ડ્સ • પેજ ${formatNumber(currentPage, true)} / ${formatNumber(totalPages, true)}`
+                : `Total ${totalRecords} live records • Page ${currentPage} of ${totalPages}`}
             </div>
 
-            <div className="pp-pagination">
-              <button
-                type="button"
-                className="pp-pg-btn"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-              >
-                {lang === 'gu' ? 'અગાઉ' : 'Prev'}
-              </button>
-              <button
-                type="button"
-                className={`pp-pg-num ${currentPage === 1 ? 'active' : ''}`}
-                onClick={() => setCurrentPage(1)}
-              >
-                1
-              </button>
-              <button
-                type="button"
-                className={`pp-pg-num ${currentPage === 2 ? 'active' : ''}`}
-                onClick={() => setCurrentPage(2)}
-              >
-                2
-              </button>
-              <button
-                type="button"
-                className={`pp-pg-num ${currentPage === 3 ? 'active' : ''}`}
-                onClick={() => setCurrentPage(3)}
-              >
-                3
-              </button>
-              <button
-                type="button"
-                className="pp-pg-btn"
-                onClick={() => setCurrentPage(p => p + 1)}
-              >
-                {lang === 'gu' ? 'આગળ' : 'Next'}
-              </button>
-            </div>
+            {totalPages > 1 && (
+              <div className="pp-pagination">
+                <button
+                  type="button"
+                  className="pp-pg-btn"
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                >
+                  {isGu ? 'અગાઉ' : 'Prev'}
+                </button>
+                {[currentPage - 1, currentPage, currentPage + 1]
+                  .filter((p) => p >= 1 && p <= totalPages)
+                  .map((p) => (
+                    <button
+                      type="button"
+                      key={p}
+                      className={`pp-pg-num ${currentPage === p ? 'active' : ''}`}
+                      onClick={() => setCurrentPage(p)}
+                    >
+                      {formatNumber(p, isGu)}
+                    </button>
+                  ))}
+                <button
+                  type="button"
+                  className="pp-pg-btn"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  {isGu ? 'આગળ' : 'Next'}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* 4. Top Mandi Highlights */}
-        <div className="pp-highlights-section">
-          <div className="pp-sec-head-row">
-            <div className="pp-sec-title">
-              📈 {lang === 'gu' ? 'મુખ્ય બજાર હાઇલાઇટ્સ (Top Mandi Highlights)' : 'Top Mandi Highlights'}
+        {/* 4. Top Live Mandi Highlights */}
+        {highlights.length > 0 && (
+          <div className="pp-highlights-section">
+            <div className="pp-sec-head-row">
+              <div className="pp-sec-title">
+                📈 {isGu ? 'મુખ્ય ગુજરાત APMC હાઇલાઇટ્સ' : 'Top Gujarat APMC Highlights'}
+              </div>
+              <div className="pp-sec-meta">
+                {latestArrivalDate
+                  ? `${isGu ? 'તારીખ:' : 'Bulletin:'} ${formatDigits(latestArrivalDate, isGu)}`
+                  : isGu
+                  ? 'લાઈવ ડેટા'
+                  : 'Live Data'}
+              </div>
             </div>
-            <div className="pp-sec-meta">
-              {lang === 'gu' ? '૨૭ મિનિટ / ૧ કલાક દીઠ ભાવ' : 'Updated 27 min ago'}
-            </div>
-          </div>
 
-          <div className="pp-highlights-grid">
-            {MANDI_HIGHLIGHTS.map((item, idx) => (
-              <div key={idx} className="pp-hl-card">
-                <div className="pp-hl-top">
-                  <span className="pp-hl-apmc">{lang === 'gu' ? item.apmcGu : item.apmcEn}</span>
-                  <span className={`pp-hl-tag ${item.tagClass}`}>{lang === 'gu' ? item.tagGu : item.tagEn}</span>
-                </div>
-                <h3 className="pp-hl-title">{lang === 'gu' ? item.titleGu : item.titleEn}</h3>
-                <div className="pp-hl-data-row">
-                  <div>
-                    <span className="hl-label">{lang === 'gu' ? 'હાજર આવક રેન્જ' : 'Price Range'}</span>
-                    <div className="hl-val-price">{lang === 'gu' ? item.priceRangeGu : item.priceRangeEn}</div>
+            <div className="pp-highlights-grid">
+              {highlights.slice(0, 3).map((item) => (
+                <div key={item._id} className="pp-hl-card">
+                  <div className="pp-hl-top">
+                    <span className="pp-hl-apmc">{getApmcYardLabel(item.apmc, item.district, lang)}</span>
+                    <span className={`pp-hl-tag ${item.trend === 'down' ? 'tag-down' : 'tag-up'}`}>
+                      {getDistrictLabel(item.district, lang)}
+                    </span>
                   </div>
-                  <div className="text-right">
-                    <span className="hl-label">{lang === 'gu' ? 'દૈનિક આવક' : 'Daily Arrival'}</span>
-                    <div className="hl-val-arr">{lang === 'gu' ? item.arrivalGu : item.arrivalEn}</div>
+                  <h3 className="pp-hl-title">{getApmcCommodityLabel(item.commodity, lang)}</h3>
+                  <div className="pp-hl-data-row">
+                    <div>
+                      <span className="hl-label">{isGu ? 'ભાવ રેન્જ' : 'Price Range'}</span>
+                      <div className="hl-val-price">
+                        {formatPrice(toDisplayRate(item.minPrice || item.modalPrice), isGu)} -{' '}
+                        {formatPrice(toDisplayRate(item.maxPrice || item.modalPrice), isGu)} /{' '}
+                        {unitMode === '20kg' ? (isGu ? 'મણ' : '20kg') : isGu ? 'ક્વિ.' : 'Qtl'}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="hl-label">{isGu ? 'મોડલ સરેરાશ' : 'Modal Avg'}</span>
+                      <div className="hl-val-arr">{formatPrice(toDisplayRate(item.modalPrice), isGu)}</div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 5. 7-Day Price Movement Chart */}
-        <div className="pp-chart-card">
-          <div className="pp-chart-header">
-            <div>
-              <h2 className="pp-chart-title">
-                {lang === 'gu'
-                  ? 'છેલ્લા ૭ દિવસનો ભાવ ટ્રેન્ડ (7-Day Price Movement)'
-                  : '7-Day Price Movement Trend'}
-              </h2>
-              <span className="pp-chart-sub">
-                {lang === 'gu'
-                  ? 'રાજકોટ માર્કેટ યાર્ડ કપાસ શંકર-૬ દૈનિક મોડલ સરેરાશ ભાવ વિશ્લેષણ'
-                  : 'Rajkot APMC Shankar-6 Cotton Daily Modal Price Trend Analysis'}
-              </span>
-            </div>
-
-            <div className="pp-chart-stats">
-              <div className="pp-chart-stat-item">
-                <span className="cs-label">{isGu ? 'સૌથી ઊંચો ભાવ' : 'Highest Rate'}</span>
-                <span className="cs-val text-green">{isGu ? '₹૧,૭૪૦' : '₹1,740'}</span>
-              </div>
-              <div className="pp-chart-stat-item">
-                <span className="cs-label">{isGu ? 'સૌથી નીચો ભાવ' : 'Lowest Rate'}</span>
-                <span className="cs-val text-red">{isGu ? '₹૧,૬૩૦' : '₹1,630'}</span>
-              </div>
-              <div className="pp-chart-stat-item">
-                <span className="cs-label">{isGu ? 'સરેરાશ મોડલ ભાવ' : 'Modal Average'}</span>
-                <span className="cs-val text-blue">{isGu ? '₹૧,૬૮૫' : '₹1,685'}</span>
-              </div>
+              ))}
             </div>
           </div>
+        )}
 
-          <div className="pp-chart-body">
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="day" stroke="#64748b" tick={{ fontSize: 12, fontWeight: 600 }} />
-                <YAxis domain={[1580, 1760]} stroke="#64748b" tick={{ fontSize: 12 }} />
-                <Tooltip
-                  formatter={(val) => [`${formatPrice(val, isGu)} ${isGu ? '/ મણ' : '/ 20kg'}`, isGu ? 'મોડલ ભાવ' : 'Modal Price']}
-                  contentStyle={{ background: '#1e293b', color: '#fff', borderRadius: '8px', border: 'none' }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="price"
-                  stroke="#15803d"
-                  strokeWidth={3}
-                  dot={{ r: 5, fill: '#15803d', stroke: '#ffffff', strokeWidth: 2 }}
-                  activeDot={{ r: 7 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+        {/* 5. Live APMC Yard Modal Price Comparison Chart */}
+        {chartData.length > 0 && (
+          <div className="pp-chart-card">
+            <div className="pp-chart-header">
+              <div>
+                <h2 className="pp-chart-title">
+                  {isGu
+                    ? 'APMC યાર્ડ મુજબ લાઈવ ભાવ સરખામણી'
+                    : 'Live APMC Yard Modal Price Comparison'}
+                </h2>
+                <span className="pp-chart-sub">
+                  {selectedDistrict !== 'all'
+                    ? isGu
+                      ? `${getDistrictLabel(selectedDistrict, 'gu')} જિલ્લાના સક્રિય APMC યાર્ડમાં ${selectedCommodity === 'all' ? 'મુખ્ય પાકના' : getApmcCommodityLabel(selectedCommodity, 'gu')} મોડલ ભાવ (${unitTag})`
+                      : `Live modal prices across ${getDistrictLabel(selectedDistrict, 'en')} APMC yards (${unitTag})`
+                    : isGu
+                    ? `ગુજરાતના સક્રિય APMC માર્કેટમાં ${selectedCommodity === 'all' ? 'મુખ્ય પાકના' : getApmcCommodityLabel(selectedCommodity, 'gu')} મોડલ ભાવ (${unitTag})`
+                    : `Live modal prices across Gujarat APMC yards (${unitTag})`}
+                </span>
+              </div>
+
+              <div className="pp-chart-stats">
+                <div className="pp-chart-stat-item">
+                  <span className="cs-label">{isGu ? 'સૌથી ઊંચો ભાવ' : 'Highest Rate'}</span>
+                  <span className="cs-val text-green">{formatPrice(chartStats.high, isGu)}</span>
+                </div>
+                <div className="pp-chart-stat-item">
+                  <span className="cs-label">{isGu ? 'સૌથી નીચો ભાવ' : 'Lowest Rate'}</span>
+                  <span className="cs-val text-red">{formatPrice(chartStats.low, isGu)}</span>
+                </div>
+                <div className="pp-chart-stat-item">
+                  <span className="cs-label">{isGu ? 'સરેરાશ મોડલ ભાવ' : 'Modal Average'}</span>
+                  <span className="cs-val text-blue">{formatPrice(chartStats.avg, isGu)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pp-chart-body">
+              <ResponsiveContainer width="100%" height={260}>
+                <LineChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                  <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 11, fontWeight: 600 }} />
+                  <YAxis
+                    stroke="#64748b"
+                    tick={{ fontSize: 12 }}
+                    tickFormatter={(val) => formatPrice(val, isGu)}
+                  />
+                  <Tooltip
+                    labelFormatter={(lbl, payload) =>
+                      payload?.[0]?.payload?.commodity
+                        ? `${lbl} • ${payload[0].payload.commodity}`
+                        : lbl
+                    }
+                    formatter={(val) => [
+                      `${formatPrice(val, isGu)} / ${unitMode === '20kg' ? (isGu ? 'મણ' : '20kg') : isGu ? 'ક્વિ.' : 'Qtl'}`,
+                      isGu ? 'મોડલ ભાવ' : 'Modal Price',
+                    ]}
+                    contentStyle={{ background: '#1e293b', color: '#fff', borderRadius: '8px', border: 'none' }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="price"
+                    stroke="#15803d"
+                    strokeWidth={3}
+                    dot={{ r: 5, fill: '#15803d', stroke: '#ffffff', strokeWidth: 2 }}
+                    activeDot={{ r: 7 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 6. Bottom Sell Crop Callout */}
         <div className="pp-callout-card">
           <div className="pp-callout-inner">
             <div>
               <span className="callout-tag">
-                {lang === 'gu' ? 'ખેડૂતો માટે ખાસ' : 'Special for Farmers'}
+                {isGu ? 'ખેડૂતો માટે ખાસ' : 'Special for Farmers'}
               </span>
               <h3 className="callout-title">
-                {lang === 'gu'
+                {isGu
                   ? 'તમારો પાક સારા ભાવે વેચવા માટે ખેડૂત લિસ્ટિંગ મૂકો'
                   : 'List Your Crop to Get Best Market Rates'}
               </h3>
               <p className="callout-desc">
-                {lang === 'gu'
-                  ? 'દલાલ કે વચેટિયા વગર ગુજરાતભરના ૧૦,૦૦૦+ ચકાસાયેલ વેપારીઓ પાસેથી સીધા તમારા ખેતર કે ગોડાઉનથી ઉત્તમ બોલીઓ મેળવો.'
-                  : 'Get direct bids from 10,000+ verified traders across Gujarat without brokers or commission directly from your farm.'}
+                {isGu
+                  ? 'દલાલ કે વચેટિયા વગર ગુજરાતભરના ચકાસાયેલ વેપારીઓ પાસેથી સીધા તમારા ખેતર કે ગોડાઉનથી ઉત્તમ બોલીઓ મેળવો.'
+                  : 'Get direct bids from verified traders across Gujarat without brokers or commission directly from your farm.'}
               </p>
             </div>
 
             <div className="callout-actions">
               <Link to="/farmer/add-crop" className="callout-btn-orange">
-                🌾 {lang === 'gu' ? 'પાક લિસ્ટ કરો (Sell Crop)' : 'List Crop (Sell)'}
+                🌾 {isGu ? 'પાક લિસ્ટ કરો' : 'List Crop (Sell)'}
               </Link>
               <a href="tel:1800543388" className="callout-btn-outline">
-                📞 {lang === 'gu' ? 'ટોલ-ફ્રી હેલ્પલાઇન' : 'Toll-Free Helpline'}
+                📞 {isGu ? 'ટોલ-ફ્રી હેલ્પલાઇન' : 'Toll-Free Helpline'}
               </a>
             </div>
           </div>
         </div>
-
       </div>
-
     </div>
   );
 };

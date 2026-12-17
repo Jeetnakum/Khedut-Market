@@ -2,23 +2,48 @@ import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { getPriceHighlights } from '../../services/api';
+import { formatPrice, formatDigits } from '../../utils/numberUtils';
+import { getApmcYardLabel } from '../../data/gujaratLocations';
+import { getApmcCommodityLabel } from '../../utils/apmcLocalization';
 import toast from 'react-hot-toast';
 import './Navbar.css';
 
-/* ---- Live APMC Ticker Data with clean bilingual support ---- */
-const TICKER_ITEMS = [
-  { apmcGu: 'રાજકોટ યાર્ડ', apmcEn: 'Rajkot Mandi', cropGu: 'કપાસ શંકર', cropEn: 'Shankar Cotton', rangeGu: '₹૧,૪૮૦ - ₹૧,૭૪૫ / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,480 - ₹1,745 / 20 kg', changeGu: '+₹૩૫', changeEn: '+₹35', up: true },
-  { apmcGu: 'ગોંડલ યાર્ડ', apmcEn: 'Gondal Mandi', cropGu: 'મગફળી G-20', cropEn: 'Groundnut G-20', rangeGu: '₹૧,૩૪૦ - ₹૧,૪૧૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,340 - ₹1,410 / 20 kg', changeGu: '+₹૧૮', changeEn: '+₹18', up: true },
-  { apmcGu: 'ઊંઝા ગંજબજાર', apmcEn: 'Unjha Market', cropGu: 'જીરૂ આબુ રોડ', cropEn: 'Cumin Seed', rangeGu: '₹૫,૨૦૦ - ₹૫,૮૫૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹5,200 - ₹5,850 / 20 kg', changeGu: '+₹૧૧૦', changeEn: '+₹110', up: true },
-  { apmcGu: 'મહુવા માર્કેટ', apmcEn: 'Mahuva Mandi', cropGu: 'સફેદ તલ', cropEn: 'White Sesame', rangeGu: '₹૨,૮૦૦ - ₹૩,૧૦૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹2,800 - ₹3,100 / 20 kg', changeGu: '+₹૪૫', changeEn: '+₹45', up: true },
-  { apmcGu: 'ડીસા યાર્ડ', apmcEn: 'Deesa Mandi', cropGu: 'રાયડો દેશી', cropEn: 'Desi Mustard', rangeGu: '₹૧,૦૮૦ - ₹૧,૧૮૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹1,080 - ₹1,180 / 20 kg', changeGu: '-₹૧૦', changeEn: '-₹10', up: false },
-  { apmcGu: 'અમરેલી યાર્ડ', apmcEn: 'Amreli Mandi', cropGu: 'તલ સફેદ', cropEn: 'Sesame White', rangeGu: '₹૨,૬૦૦ - ₹૨,૯૫૦ / ૨૦ કિ.ગ્રા.', rangeEn: '₹2,600 - ₹2,950 / 20 kg', changeGu: '+₹૨૦', changeEn: '+₹20', up: true },
+/* ---- Fallback APMC Ticker items used only while live API loads ---- */
+const FALLBACK_TICKER_ITEMS = [
+  { apmc: 'Rajkot APMC', district: 'Rajkot', commodity: 'Cotton', minPrice: 7400, maxPrice: 8725, modalPrice: 8400 },
+  { apmc: 'Gondal APMC', district: 'Rajkot', commodity: 'Groundnut', minPrice: 6700, maxPrice: 7050, modalPrice: 6850 },
+  { apmc: 'Unjha APMC', district: 'Mehsana', commodity: 'Cumin', minPrice: 26000, maxPrice: 29250, modalPrice: 27250 },
+  { apmc: 'Deesa APMC', district: 'Banaskantha', commodity: 'Mustard', minPrice: 5400, maxPrice: 5900, modalPrice: 5625 },
 ];
 
 const ApmcTicker = () => {
   const { lang } = useLanguage();
   const isGu = lang === 'gu';
-  const items = [...TICKER_ITEMS, ...TICKER_ITEMS];
+  const [liveRows, setLiveRows] = useState([]);
+  const [bulletinDate, setBulletinDate] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getPriceHighlights()
+      .then((res) => {
+        if (!active) return;
+        const rows = Array.isArray(res.data?.tickerItems) ? res.data.tickerItems : [];
+        if (rows.length > 0) {
+          setLiveRows(rows);
+        }
+        if (res.data?.latestArrivalDate) {
+          setBulletinDate(res.data.latestArrivalDate);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const baseList = liveRows.length > 0 ? liveRows : FALLBACK_TICKER_ITEMS;
+  const items = [...baseList, ...baseList];
 
   return (
     <div className="apmc-ticker">
@@ -32,23 +57,44 @@ const ApmcTicker = () => {
         {/* Scrolling Items */}
         <div className="apmc-ticker__scroll-container">
           <div className="apmc-ticker__track">
-            {items.map((item, idx) => (
-              <span key={idx} className="apmc-ticker__item">
-                <span className="apmc-ticker__market">{isGu ? item.apmcGu : item.apmcEn}:</span>
-                <span className="apmc-ticker__crop">{isGu ? item.cropGu : item.cropEn}</span>
-                <span className="apmc-ticker__price">{isGu ? item.rangeGu : item.rangeEn}</span>
-                <span className={`apmc-ticker__change ${item.up ? 'up' : 'down'}`}>
-                  {item.up ? '▲' : '▼'} {isGu ? item.changeGu : item.changeEn}
+            {items.map((item, idx) => {
+              const apmcLbl = getApmcYardLabel(item.apmc, item.district, lang);
+              const cropLbl = getApmcCommodityLabel(item.commodity, lang);
+              const min20 = Math.round(Number(item.minPrice || item.modalPrice || 0) / 5);
+              const max20 = Math.round(Number(item.maxPrice || item.modalPrice || 0) / 5);
+              const mod20 = Math.round(Number(item.modalPrice || 0) / 5);
+              const rangeStr =
+                min20 === max20
+                  ? `${formatPrice(mod20, isGu)} / ${isGu ? '૨૦ કિ.ગ્રા.' : '20 kg'}`
+                  : `${formatPrice(min20, isGu)} - ${formatPrice(max20, isGu)} / ${isGu ? '૨૦ કિ.ગ્રા.' : '20 kg'}`;
+
+              return (
+                <span key={idx} className="apmc-ticker__item">
+                  <span className="apmc-ticker__market">{apmcLbl}:</span>
+                  <span className="apmc-ticker__crop">{cropLbl}</span>
+                  <span className="apmc-ticker__price">{rangeStr}</span>
+                  <span className={`apmc-ticker__change ${item.trend === 'down' ? 'down' : 'up'}`}>
+                    {item.trend === 'down' ? '▼' : '▲'} {formatPrice(mod20, isGu)}
+                  </span>
+                  <span className="apmc-ticker__sep">|</span>
                 </span>
-                <span className="apmc-ticker__sep">|</span>
-              </span>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Pinned Right Update Timestamp */}
         <div className="apmc-ticker__timestamp">
-          <span>⏱️ {isGu ? 'અપડેટ: ૭ મિનિટ પહેલા' : 'Updated: 7 min ago'}</span>
+          <span>
+            ⏱️{' '}
+            {bulletinDate
+              ? isGu
+                ? `લાઈવ તારીખ: ${formatDigits(bulletinDate, true)}`
+                : `Live: ${bulletinDate}`
+              : isGu
+              ? 'લાઈવ AGMARKNET ફીડ'
+              : 'Live AGMARKNET Feed'}
+          </span>
         </div>
       </div>
     </div>

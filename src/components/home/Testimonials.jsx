@@ -1,4 +1,5 @@
 import { useLanguage } from '../../context/LanguageContext';
+import { formatDigits } from '../../utils/numberUtils';
 import './Testimonials.css';
 
 const TESTIMONIALS = [
@@ -62,7 +63,7 @@ const Testimonials = () => {
                 {'★'.repeat(t.stars)}
               </div>
               <p className="testi-pdf1-text">
-                "{lang === 'gu' ? t.textGu : t.textEn}"
+                "{formatDigits(lang === 'gu' ? t.textGu : t.textEn, lang === 'gu')}"
               </p>
               
               <div className="testi-pdf1-author">

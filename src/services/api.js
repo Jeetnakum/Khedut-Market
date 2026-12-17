@@ -56,6 +56,7 @@ export const getAllUsers = (params) => API.get('/users', { params });
 export const verifyUser = (id, data) => API.put(`/users/${id}/verify`, data);
 
 // Crops
+export const getPublicPlatformStats = () => API.get('/crops/public-stats');
 export const getCrops = (params) => API.get('/crops', { params });
 export const getMyCrops = (params) => API.get('/crops/my', { params });
 export const getFarmerDashboard = () => API.get('/crops/farmer/dashboard');
@@ -107,6 +108,8 @@ export const uploadAndParse712 = (file) => {
 
 // Prices
 export const getPrices = (params) => API.get('/prices', { params });
+export const getPriceHighlights = (params) => API.get('/prices/highlights', { params });
+export const syncLivePrices = () => API.post('/prices/sync');
 export const addPrice = (data) => API.post('/prices', data);
 export const updatePrice = (id, data) => API.put(`/prices/${id}`, data);
 
